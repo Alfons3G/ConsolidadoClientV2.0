@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Areas\Administracion\Views\Agencia\**" />
+    <Compile Remove="Areas\Administracion\Views\Caja\**" />
+    <Compile Remove="Areas\Administracion\Views\Cpos\**" />
+    <Compile Remove="Areas\Administracion\Views\Empresa\**" />
+    <Compile Remove="Areas\Administracion\Views\Sistema\**" />
+    <Compile Remove="Areas\Administracion\Views\Transaccion\**" />
+    <Compile Remove="Areas\Administracion\Views\Ventas\**" />
+    <Compile Remove="Areas\Contabilidad\**" />
+    <Compile Remove="Areas\Estadisticas\**" />
+    <Compile Remove="Areas\Operacion\**" />
+    <Content Remove="Areas\Administracion\Views\Agencia\**" />
+    <Content Remove="Areas\Administracion\Views\Caja\**" />
+    <Content Remove="Areas\Administracion\Views\Cpos\**" />
+    <Content Remove="Areas\Administracion\Views\Empresa\**" />
+    <Content Remove="Areas\Administracion\Views\Sistema\**" />
+    <Content Remove="Areas\Administracion\Views\Transaccion\**" />
+    <Content Remove="Areas\Administracion\Views\Ventas\**" />
+    <Content Remove="Areas\Contabilidad\**" />
+    <Content Remove="Areas\Estadisticas\**" />
+    <Content Remove="Areas\Operacion\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Agencia\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Caja\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Cpos\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Empresa\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Sistema\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Transaccion\**" />
+    <EmbeddedResource Remove="Areas\Administracion\Views\Ventas\**" />
+    <EmbeddedResource Remove="Areas\Contabilidad\**" />
+    <EmbeddedResource Remove="Areas\Estadisticas\**" />
+    <EmbeddedResource Remove="Areas\Operacion\**" />
+    <None Remove="Areas\Administracion\Views\Agencia\**" />
+    <None Remove="Areas\Administracion\Views\Caja\**" />
+    <None Remove="Areas\Administracion\Views\Cpos\**" />
+    <None Remove="Areas\Administracion\Views\Empresa\**" />
+    <None Remove="Areas\Administracion\Views\Sistema\**" />
+    <None Remove="Areas\Administracion\Views\Transaccion\**" />
+    <None Remove="Areas\Administracion\Views\Ventas\**" />
+    <None Remove="Areas\Contabilidad\**" />
+    <None Remove="Areas\Estadisticas\**" />
+    <None Remove="Areas\Operacion\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Areas\Administracion\Controllers\AgenciaController.cs" />
+    <Compile Remove="Areas\Administracion\Controllers\CajaController.cs" />
+    <Compile Remove="Areas\Administracion\Controllers\CposController.cs" />
+    <Compile Remove="Areas\Administracion\Controllers\EmpresaController.cs" />
+    <Compile Remove="Areas\Administracion\Controllers\PerfilController.cs" />
+    <Compile Remove="Areas\Administracion\Controllers\SistemaController.cs" />
+    <Compile Remove="ITWebApiConector\ConectorCliente\TransaccionCliente.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Views\Shared\_LayoutOriginal.cshtml" />
+    <Content Remove="Views\Shared\_Layout_nuevo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Views\Shared\_Layout.cshtml.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.21" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="IT.Comun">
+      <HintPath>..\IT.WebApi.Referencias\IT.Comun.dll</HintPath>
+    </Reference>
+    <Reference Include="IT.Model">
+      <HintPath>..\IT.WebApi.Referencias\IT.Model.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,404 @@
+﻿@model CposCliente.Model.Transacciones.METransaccion
+
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                AUTORIZACI&Oacute;N ANULACI&Oacute;N DE <span class="fw-300"><i>TRANSACCIONES</i></span>
+            </h2>
+            <div class="panel-toolbar">
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div class="panel-content">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-row">
+
+                        <div class="form-group col-md-6 mb-4" style="display: none;">
+                            <label class="form-label" for="Id">Id</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Id</span>
+                                </div>
+                                <input required type="text" id="Id" name="Id" class="form-control" aria-label="Id" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.Id)" readonly>
+                                <div class="invalid-tooltip">
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="NumeroAutorizacion">No. Autorizaci&oacute;n</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="NumeroAutorizacion" name="NumeroAutorizacion" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NumeroAutorizacion)" readonly>
+                                <div class="invalid-tooltip">
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="ReferenciaSecuencialTransaccion">No. Referencia</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="ReferenciaSecuencialTransaccion" name="ReferenciaSecuencialTransaccion" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.ReferenciaSecuencialTransaccion)" readonly>
+                                <div class="invalid-tooltip">
+
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="NombreGrupoTarjeta">Grupo tarjeta</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="NombreGrupoTarjeta" name="NombreGrupoTarjeta" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NombreGrupoTarjeta)" readonly>
+                                <div class="invalid-tooltip">
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="ChipAppName">Chip</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="ChipAppName" name="ChipAppName" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.ChipAppName)" readonly>
+                                <div class="invalid-tooltip">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="NombreTarjetaHabiente">Tarjeta Habiente</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="NombreTarjetaHabiente" name="NombreTarjetaHabiente" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NombreTarjetaHabiente)" readonly>
+                                <div class="invalid-tooltip">
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="NumeroTarjetaTruncado">No. Tarjeta</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">#</span>
+                                </div>
+                                <input required type="text" id="NumeroTarjetaTruncado" name="NumeroTarjetaTruncado" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NumeroTarjetaTruncado)" readonly>
+                                <div class="invalid-tooltip">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="NumeroTerminalTid">Terminal</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="NumeroTerminalTid" name="NumeroTerminalTid" class="form-control" aria-label="NumeroTerminalTid" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NumeroTerminalTid)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="CodigoComercioMid">Comercio</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="CodigoComercioMid" name="CodigoComercioMid" class="form-control" aria-label="CodigoComercioMid" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.CodigoComercioMid)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="MontoTotalTransaccion">Monto Total</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="MontoTotalTransaccion" name="MontoTotalTransaccion" class="form-control" aria-label="MontoTotalTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.MontoTotalTransaccion)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="IvaTransaccion">Iva</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="IvaTransaccion" name="IvaTransaccion" class="form-control" aria-label="IvaTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.IvaTransaccion)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="MontoBaseGrabaIva">Monto Graba Iva</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="MontoBaseGrabaIva" name="MontoBaseGrabaIva" class="form-control" aria-label="MontoBaseGrabaIva" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.MontoBaseGrabaIva)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="MontoBaseNoGrabaIva">Monto No Graba Iva</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="MontoBaseNoGrabaIva" name="MontoBaseNoGrabaIva" class="form-control" aria-label="MontoBaseNoGrabaIva" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.MontoBaseNoGrabaIva)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="CodigoDiferido">Diferido</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="CodigoDiferido" name="CodigoDiferido" class="form-control" aria-label="CodigoDiferido" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.CodigoDiferido)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="PlazoDiferido">Plazo (Meses)</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="PlazoDiferido" name="PlazoDiferido" class="form-control" aria-label="PlazoDiferido" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.PlazoDiferido)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="FechaTransaccion">Fecha</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="FechaTransaccion" name="FechaTransaccion" class="form-control" aria-label="FechaTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.FechaTransaccion)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="HoraTransaccion">Hora</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="HoraTransaccion" name="HoraTransaccion" class="form-control" aria-label="HoraTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.HoraTransaccion)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="text-align: right;">
+                        <input type="submit" value="Cancelar" class="btn btn-warning waves-effect waves-themed" onclick="EjecutarAccionFormulario('../../Administracion/Transaccion/Cancelar', 'post', 'frGenerico'); return false;" />
+                        @if (@Model.Id == 0)
+                        {
+                            <input type="submit" value="Guardar" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Administracion/Transaccion/Create', 'post', 'frGenerico'); return false;" />
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#example-modal-backdrop-transparent">Autorizar Anulaci&oacute;n</button>
+                        }
+                    </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-backdrop-transparent" id="example-modal-backdrop-transparent" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Informaci&oacute;n de la Transacci&oacute;n</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true"><i class="fal fa-times"></i></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <form asp-action="Administracion/Caja/Create" id="frGenerico" class="needs-validation" novalidate autocomplete="off">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-row">
+
+                            <div class="form-group col-md-6 mb-4" style="display: none;">
+                                <label class="form-label" for="TransaccionPagoId">TransaccionPagoId</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">Id</span>
+                                    </div>
+                                    <input required type="text" id="TransaccionPagoId" name="TransaccionPagoId" class="form-control" aria-label="TransaccionPagoId" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.Id)" readonly>
+                                    <input required type="text" id="UsuarioSolicitanteId" name="UsuarioSolicitanteId" class="form-control" aria-label="UsuarioSolicitanteId" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.UsuarioId)" readonly>
+                                    <div class="invalid-tooltip">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="NumeroAutorizacion_A">No. Autorizaci&oacute;n</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="NumeroAutorizacion_A" name="NumeroAutorizacion_A" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NumeroAutorizacion)" readonly>
+                                    <div class="invalid-tooltip">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="ReferenciaSecuencialTransaccion_A">No. Referencia</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="ReferenciaSecuencialTransaccion_A" name="ReferenciaSecuencialTransaccion_A" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.ReferenciaSecuencialTransaccion)" readonly>
+                                    <div class="invalid-tooltip">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="NombreGrupoTarjeta_A">Grupo tarjeta</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="NombreGrupoTarjeta_A" name="NombreGrupoTarjeta_A" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NombreGrupoTarjeta)" readonly>
+                                    <div class="invalid-tooltip">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="ChipAppName_A">Chip</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="ChipAppName_A" name="ChipAppName_A" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.ChipAppName)" readonly>
+                                    <div class="invalid-tooltip">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="NombreTarjetaHabiente_A">Tarjeta Habiente</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="NombreTarjetaHabiente_A" name="NombreTarjetaHabiente_A" class="form-control" aria-label="NumeroAutorizacion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NombreTarjetaHabiente)" readonly>
+                                    <div class="invalid-tooltip">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6 mb-4">
+                                <label class="form-label" for="NumeroTarjetaTruncado_A">No. Tarjeta</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <input required type="text" id="NumeroTarjetaTruncado_A" name="NumeroTarjetaTruncado_A" class="form-control" aria-label="ReferenciaSecuencialTransaccion" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.NumeroTarjetaTruncado)" readonly>
+                                    <div class="invalid-tooltip">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-12 mb-8">
+                                <label class="form-label" for="ComentarioSolicitud">Observaciones</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <textarea required type="text" cols="100" rows="4" id="ComentarioSolicitud" name="ComentarioSolicitud" class="form-control" aria-label="ComentarioSolicitud" aria-describedby="basic-addon1" readonly>Devolución del producto, se solicitada autorización para la anulación del pago</textarea>
+                                    <div class="invalid-tooltip">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-12 mb-8">
+                                <label class="form-label" for="ComentarioAutorizacion">Observaciones</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">#</span>
+                                    </div>
+                                    <textarea required type="text" cols="100" rows="4" id="ComentarioAutorizacion" name="ComentarioAutorizacion" class="form-control" aria-label="ComentarioAutorizacion" aria-describedby="basic-addon1" value="" />
+                                    <div class="invalid-tooltip">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" data-backdrop="false" onclick="EjecutarAccionFormulario('../../Operacion/Autorizacion/Edit', 'post', 'frGenerico'); $(this).modal('hide');">Autorizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    InicializarFormulario("frGenerico");
+</script>
+
+<script>
+    // Example starter JavaScript for disabling form submissions if there are invalid fields
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+            // Fetch all the forms we want to apply custom Bootstrap validation styles to
+            var forms = document.getElementsByClassName('needs-validation');
+            // Loop over them and prevent submission
+            var validation = Array.prototype.filter.call(forms, function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

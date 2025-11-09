@@ -1,0 +1,56 @@
+﻿@model IEnumerable<CposCliente.Model.Entidades.MEConsolidacionTransaccionPago>
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                CONSOLIDACION DE <span class="fw-300"><i>TRANSACCIONES</i></span>
+            </h2>
+            <div class="panel-toolbar">
+                <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+                <button class="btn btn-panel" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></button>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="border px-3 pt-3 pb-0 rounded">
+                    <ul class="nav nav-pills" role="tablist">
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-home mr-1"></i>Consolidaci&oacute;n</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-user mr-1"></i>Transacciones Consolidadas</a></li>
+                    </ul>
+                    <div class="tab-content py-3">
+                        <div class="tab-pane fade show active" id="js_pill_border_icon-1" role="tabpanel">
+                            @if (Model.Count() > 0 && Model.ToList()[0].TransaccionesAConsolidar > 0)
+                            {
+
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="card m-auto border">
+                                            <div class="card-body">
+                                                <h5 class="card-title">Existen Registros por consolidar</h5>
+                                                <p class="card-text">Haga clic sobre el bot&oacute;n siguiente:</p>
+                                                <div style="text-align: center">
+                                                    <form asp-action="Administracion/Caja/Create" id="frGenerico" autocomplete="off">
+                                                        <div class="form-group" style="text-align: right;">
+                                                            @Html.AntiForgeryToken()
+
+                                                        </div>
+                                                        <input type="submit" value="CONSOLIDAR TRANSACCIONES" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Contabilidad/Consolidacion/Create', 'post', 'frGenerico'); return false;" />
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                                @await Html.PartialAsync("~/Areas/Contabilidad/Views/Consolidacion/Consolidado.cshtml")
+                            </div>
+                        <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

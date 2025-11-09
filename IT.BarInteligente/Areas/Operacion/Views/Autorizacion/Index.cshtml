@@ -1,0 +1,71 @@
+﻿@model IEnumerable<CposCliente.Model.Entidades.MEAutorizacion>
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                AUTORIZAR ANULACI&Oacute;N DE <span class="fw-300"><i>TRANSACCIONES</i></span>
+            </h2>
+            <div class="panel-toolbar">
+
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.UsuarioSolicitanteId)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.TransaccionPagoId)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.HoraSolicitud)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ComentarioSolicitud)
+                            </th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Id)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.UsuarioSolicitanteId)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.TransaccionPagoId)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.HoraSolicitud)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ComentarioSolicitud)
+                            </td>
+                            <td>
+                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Autorizacion/Edit/@item.TransaccionPagoId', 'get')" role="button">
+                                    <i class="fal fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+<script>
+    InicializarTabla("../../Operacion/Transaccion/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

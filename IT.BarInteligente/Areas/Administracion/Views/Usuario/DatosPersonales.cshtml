@@ -1,0 +1,167 @@
+﻿@model IT.Model.Entidades.MEUsuario
+
+@{ 
+    var clase = "";
+    if (@Model.Id == 0)
+    {
+        clase = " requerido ";
+    }
+}
+
+<form asp-action="Administracion/Usuario/Create" id="frGenerico" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @Html.AntiForgeryToken()
+
+
+    <div class="form-row">
+
+        <div class="form-group col-md-6 mb-4" style="display: none;">
+            <label class="form-label" for="Id">Id</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text">@@</span>
+                </div>
+                <input type="text" id="Id" name="Id" class="form-control" aria-label="Id" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.Id)" readonly>
+            </div>
+        </div>
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="Email">Empresa</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                </div>
+                @*<input type="text" id="EmpresaId" name="EmpresaId" class="form-control" aria-label="EmpresaId" aria-describedby="basic-addon1" minlength="2" maxlength="35" value="@Html.DisplayFor(model => model.EmpresaId)">*@
+
+                @Html.DropDownListFor(x => Model.EmpresaId, new SelectList(Model.ListaEmpresas, "Id", "Nombre", Model.EmpresaId), "Seleccione...", htmlAttributes: new { @class = "form-control requerido", Name = "EmpresaId" })
+
+            </div>
+        </div>
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="PerfilId">Perfil</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <label class="input-group-text" for="PerfilId"><i class="fal fa-list fs-xl"></i></label>
+                </div>
+                @Html.DropDownListFor(x => Model.PerfilId, new SelectList(Model.ListaPerfiles, "Id", "Nombre", Model.PerfilId), "Seleccione...", htmlAttributes: new { @class = "form-control requerido", Name = "PerfilId" })
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="form-row">
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="Apellidos">Apellidos</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                </div>
+                <input type="text" id="Apellidos" name="Apellidos" class="form-control requerido" aria-label="Apelidos" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.Apellidos)">
+            </div>
+        </div>
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="Nombres">Nombres</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                </div>
+                <input type="text" id="Nombres" name="Nombres" class="form-control requerido" aria-label="Nombres" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.Nombres)">
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="form-row">
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="NombreUsuario">Nombre de Usuario</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                </div>
+
+                <input type="text" id="NombreUsuario" name="NombreUsuario" class="form-control requerido " aria-label="NombreUsuario" aria-describedby="basic-addon1" minlength="2" maxlength="50" value="@Html.DisplayFor(model => model.NombreUsuario)">
+
+            </div>
+        </div>
+
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="Email">Correo Electr&oacute;nico</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                </div>
+
+                <input type="email" id="Email" name="Email" class="form-control requerido emailvalido" aria-label="Email" aria-describedby="basic-addon1" minlength="2" maxlength="100" value="@Html.DisplayFor(model => model.Email)">
+
+            </div>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="TelefonoLocal">Tel&eacute;fono Local</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                </div>
+
+                <input type="text" id="TelefonoLocal" name="TelefonoLocal" class="form-control requerido " aria-label="TelefonoLocal" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.TelefonoLocal)">
+
+            </div>
+        </div>
+
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="TelefonoCelular">Tel&eacute;fono Celular</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                </div>
+
+                <input type="text" id="TelefonoCelular" name="TelefonoCelular" class="form-control requerido " aria-label="Email" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.TelefonoCelular)">
+
+            </div>
+        </div>
+    </div>
+
+    <div><hr /></div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="Clave">Contrase&ntilde;a</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="fal fa-key fs-xl"></i></span>
+                </div>
+                <input type="password" id="Clave" name="Clave" class="form-control iguales @clase" aria-label="Clave" minlength="2" maxlength="250"aria-describedby="basic-addon1" >
+            </div>
+        </div>
+
+        <div class="form-group col-md-6 mb-4">
+            <label class="form-label" for="ConfirmarClave">Confirme la Contrase&ntilde;a</label>
+            <div class="input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text"><i class="fal fa-key fs-xl"></i></span>
+                </div>
+                <input type="password" id="ConfirmarClave" name="ConfirmarClave" class="form-control iguales @clase" aria-label="ConfirmarClave" minlength="2" maxlength="250" aria-describedby="basic-addon1">
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group" style="text-align: right;">
+        <input type="submit" value="Cancelar" class="btn btn-warning waves-effect waves-themed" style="margin: 15px" onclick="EjecutarAccionFormularioAtras('../../Administracion/Usuario/Cancelar', 'post', 'frGenerico'); return false;" />
+        @if (@Model.Id == 0)
+        {
+            <input type="submit" value="Guardar" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Administracion/Usuario/Create', 'post', 'frGenerico'); return false;" />
+        }
+        else
+        {
+            <input type="submit" value="Actualizar" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Administracion/Usuario/Edit', 'post', 'frGenerico'); return false;" />
+        }
+    </div>
+</form>

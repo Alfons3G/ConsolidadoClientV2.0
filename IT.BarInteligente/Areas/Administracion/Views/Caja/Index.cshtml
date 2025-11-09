@@ -1,0 +1,120 @@
+﻿@model IEnumerable<CposCliente.Model.Entidades.MECaja>
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                ADMINISTRACI&Oacute;N PUNTOS DE VENTA<span class="fw-300"><i></i></span>
+            </h2>
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Caja/Create', 'get')" role="button">
+                    Nuevo Punto de Venta
+                </a>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div class="panel-content">
+               
+                
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+                            <th>
+                                Agencia
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Nombre)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.NombreResponsable)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.NumeroTelefono)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Email)
+                            </th>
+
+                            <th></th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.DireccionMac)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.CodigoCpos)
+                            </th>
+
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Id)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Agencia.Nombre)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombre)
+                            </td>
+
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.NombreResponsable)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.NumeroTelefono)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Email)
+                            </td>
+
+
+                            <td style="width: 46px;">
+                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Caja/Edit/@item.Id', 'get')" role="button">
+                                    <i class="fal fa-edit"></i>
+                                </a>
+                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                    <i class="fal fa-times"></i>
+                                </a>
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.DireccionMac)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.CodigoCpos)
+                            </td>
+
+
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Caja/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

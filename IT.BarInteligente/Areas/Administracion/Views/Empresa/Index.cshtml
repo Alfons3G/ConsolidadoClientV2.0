@@ -1,0 +1,108 @@
+﻿@model IEnumerable<CposCliente.Model.Entidades.MEEmpresa>
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                ADMINISTRACI&Oacute;N DE EMPRESAS <span class="fw-300"><i></i></span>
+            </h2>
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Create', 'get')" role="button">
+                    Nueva Empresa
+                </a>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100 " id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Nombre)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Direccion)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Ciudad)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.TelefonoCelular)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.TelefonoFijo)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Email)
+                            </th>
+
+
+                            <th>
+                               
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Id)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombre)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Direccion)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Ciudad.Nombre)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.TelefonoCelular)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.TelefonoFijo)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Email)
+                            </td>
+
+                            <td style="width: 46px;">
+                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Edit/@item.Id', 'get')" role="button">
+                                    <i class="fal fa-edit"></i>
+                                </a>
+                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                    <i class="fal fa-times"></i>
+                                </a>
+                            </td>
+
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

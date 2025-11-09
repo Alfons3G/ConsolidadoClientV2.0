@@ -1,0 +1,117 @@
+﻿@model IEnumerable<CposCliente.Model.Entidades.MEConsolidacionTransaccionPago>
+
+<table class="table table-bordered table-hover table-striped w-100 dataTable dtr-inline" id="dtGenerico">
+    <thead class="bg-primary-600">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Id)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.UsuarioId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CajaId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CposId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FechaProceso)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TipoTransaccion)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.CodigoDiferido)
+            </th>
+            <th>
+
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TotalTransacciones)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NumeroLote)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MontoTotalTransaccion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MontoBaseGrabaIva)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MontoBaseNoGrabaIva)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IvaTransaccion)
+            </th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.UsuarioId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CajaId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CposId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FechaProceso)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TipoTransaccion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CodigoDiferido)
+            </td>
+            <td style="width: 46px; text-align: center;">
+                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarConsolidado('../../Contabilidad/Consolidacion/TransaccionesConsolidadas/@item.Id', 'get'); InicializarTablaReportes('dtConsolidado');" role="button">
+                    <i class="fal fa-edit"></i>
+                </a>
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TotalTransacciones)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.NumeroLote)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MontoTotalTransaccion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MontoBaseGrabaIva)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MontoBaseNoGrabaIva)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IvaTransaccion)
+            </td>
+        </tr>
+        }
+    </tbody>
+</table>
+<form asp-action="Administracion/Caja/Create" id="frGenerico" autocomplete="off">
+    <div class="form-group" style="text-align: right;">
+        @Html.AntiForgeryToken()
+        @if (Model.Count() == 0)
+        {
+        <input type="submit" value="Consolidar Transacciones" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Contabilidad/Consolidacion/Create', 'post', 'frGenerico'); return false;" />
+        }
+    </div>
+
+</form>
+
+<script>
+    InicializarTablaConsolidacion("dtGenerico");
+</script>

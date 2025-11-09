@@ -1,0 +1,57 @@
+﻿@* @model CposCliente.Model.Entidades.MEUsuario *@
+
+<div id="panel-11" class="panel col-md-12">
+    <div class="panel-hdr">
+        <h2>
+            ADMINISTRACI&Oacute;N DE USUARIOS<span class="fw-300"><i></i></span>
+        </h2>
+
+        <!--   <div class="panel-toolbar">
+        <button class="btn btn-panel waves-effect waves-themed" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+        <button class="btn btn-panel waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></button>
+        <button class="btn btn-panel waves-effect waves-themed" data-action="panel-close" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></button>
+    </div>  -->
+
+    </div>
+    <div class="panel-container show">
+        <div class="panel-content">
+            <div class="border px-3 pt-3 pb-0 rounded">
+
+                <!--     <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-home mr-1"></i>Datos Personales</a></li>
+        <li class="nav-item" style="display: none"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-user mr-1"></i>Cuenta</a></li>
+        <li class="nav-item" style="display: none"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Estadísticas</a></li>
+    </ul> -->
+                <div class="tab-content py-3">
+
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                        @await Html.PartialAsync("~/Areas/Administracion/Views/Usuario/DatosPersonales.cshtml")
+                    </div>
+
+                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+                        @await Html.PartialAsync("~/Areas/Administracion/Views/Cpos/Selecciona.cshtml")
+                    </div>
+
+                    <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+                        Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                    </div>
+
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <script>
+        InicializarFormulario("frGenerico");
+    </script>
+
+
+
+
+    @section Scripts {
+        @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    }

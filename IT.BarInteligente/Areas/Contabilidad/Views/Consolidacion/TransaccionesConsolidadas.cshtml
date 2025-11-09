@@ -1,0 +1,85 @@
+﻿@model IEnumerable<CposCliente.Model.Transacciones.METransaccion>
+
+<table class="table table-bordered table-hover table-striped w-100 dataTable dtr-inline" id="dtConsolidado">
+    <thead class="bg-primary-600">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Id)
+            </th>
+            <th>
+                Usuario
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TipoTransaccion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CodigoDiferido)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MontoTotalTransaccion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NumeroLote)
+            </th>
+
+            <th>
+                @Html.DisplayNameFor(model => model.HoraTransaccion)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NombreGrupoTarjeta)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ChipAppName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NombreTarjetaHabiente)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.NumeroTarjetaTruncado)
+            </th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Id)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.UsuarioId)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.TipoTransaccion)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.CodigoDiferido)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.MontoTotalTransaccion)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NumeroLote)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.HoraTransaccion)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NombreGrupoTarjeta)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.ChipAppName)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NombreTarjetaHabiente)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NumeroTarjetaTruncado)
+                </td>
+
+            </tr>
+        }
+    </tbody>
+</table>

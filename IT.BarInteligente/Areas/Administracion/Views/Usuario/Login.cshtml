@@ -1,0 +1,49 @@
+﻿prueba
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="row">
+
+<div class="blankpage-form-field">
+    <div class="page-logo m-0 w-100 align-items-center justify-content-center rounded border-bottom-left-radius-0 border-bottom-right-radius-0 px-4">
+        <a href="javascript:void(0)" class="page-logo-link press-scale-down d-flex align-items-center">
+            <img src="~/Recursos/img/logo.png" alt="SmartAdmin WebApp" aria-roledescription="logo">
+            <span class="page-logo-text mr-1">Cpos - Cliente Web V.1.0</span>
+            <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
+        </a>
+    </div>
+    <div class="card p-4 border-top-left-radius-0 border-top-right-radius-0">
+        <form id="account" method="post" action="../../Administracion/Usuario/Autenticar" autocomplete="off">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="form-group">
+                <label class="form-label" asp-for="NombreUsuario">Usuario</label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                    </div>
+                        <input id="NombreUsuario" autocomplete="off" name="NombreUsuario" asp-for="NombreUsuario" class="form-control" minlength="5" maxlength="50" placeholder="" value="rick_rio" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Clave">Clave</label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fal fa-key fs-xl"></i></span>
+                    </div>
+                    <input autocomplete="off" type="password" id="Clave" name="Clave" asp-for="Clave" minlength="5" maxlength="250" class="form-control" placeholder="" value="123456"  />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary float-right">Ingresar</button>
+            </div>
+        </form>
+
+        @ViewBag.error
+    </div>
+</div>
+</div>
+

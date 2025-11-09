@@ -1,0 +1,85 @@
+﻿@model IEnumerable<IT.Model.Entidades.MEUsuario>
+
+
+
+    <div id="panel-1" class="panel col-xl-12">
+        <div class="panel-hdr">
+            <h2>
+                ADMINISTRACI&Oacute;N DE USUARIOS<span class="fw-300"><i></i></span>
+            </h2>
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Usuario/Create', 'get')" role="button">
+                    Nuevo Usuario
+                </a>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div class="panel-content">
+
+
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Empresa.Nombre)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Perfil)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.NombreUsuario)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Apellidos)
+                            </th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Id)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Empresa.Nombre)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Perfil.Nombre)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.NombreUsuario)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Nombres) &nbsp; @Html.DisplayFor(modelItem => item.Apellidos)
+                            </td>
+                            <td style="width: 46px;">
+                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Usuario/Edit/@item.Id', 'get')" role="button">
+                                    <i class="fal fa-edit"></i>
+                                </a>
+                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                    <i class="fal fa-times"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+
+            </div>
+        </div>
+    </div>
+
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Usuario/Delete/", "post", "frGenerico", "dtGenerico");
+</script>
