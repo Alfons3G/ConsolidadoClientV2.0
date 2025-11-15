@@ -13,7 +13,7 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
     {
         private readonly HttpClient _httpClient;
         private Uri BaseEndpoint { get; set; }
-        private MEUsuario mEUsuario = new MEUsuario();
+        private DtoUsuario mEUsuario = new DtoUsuario();
 
         public ApiClient(Uri baseEndpoint)
         {
@@ -56,9 +56,10 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             AddHeaders();
             try
             {
-                var response = await _httpClient.PostAsync(requestUrl.ToString(), CreateHttpContent<T>(content));                
-                response.EnsureSuccessStatusCode();
+                var response = await _httpClient.PostAsync(requestUrl.ToString(), CreateHttpContent<T>(content));
                 var data = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                    throw new HttpRequestException($"Status {(int)response.StatusCode}: {data}");
                 return JsonConvert.DeserializeObject<MEMensaje<T>>(data);
             }catch(Exception ex)
             {
@@ -83,6 +84,14 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             return uriBuilder.Uri;
         }
 
+        private Uri CrearPeticionUrl(params string[] pathSegments)
+        {
+            if (pathSegments == null || pathSegments.Length == 0)
+                return BaseEndpoint;
+
+            var fullPath = string.Join("/", pathSegments.Select(s => s.Trim('/')));
+            return new Uri(BaseEndpoint, fullPath);
+        }
         private void AddHeaders()
         {
             //_httpClient.DefaultRequestHeaders.Remove("userIP");

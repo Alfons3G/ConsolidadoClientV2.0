@@ -1,0 +1,161 @@
+﻿@model IT.Model.Entidades.DtoReservacion
+
+
+
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+
+        <div class="panel-hdr">
+            <h2>
+                ADMINISTRAR RESERVAS<span class="fw-300"><i></i></span>
+            </h2>
+            <div class="panel-toolbar">
+            </div>
+        </div>
+
+
+        <div class="panel-container show">
+            <div class="panel-content">
+
+                <form asp-action="Administracion/Empresa/create" id="frGenerico"  class="needs-validation" autocomplete="off">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    @Html.AntiForgeryToken()
+
+
+
+                    <div class="form-row">
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Id">Id</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">@@</span>
+                                </div>
+                                <input type="text" id="Id" name="Id" class="form-control" aria-label="Id" aria-describedby="basic-addon1" value="@Html.DisplayFor(model => model.Id)" readonly>
+                            </div>
+                        </div>
+                                               
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Fecha">Fecha Reservada</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="Nombre" name="Nombre" class="form-control requerido" aria-label="Nombre" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.FechaReserva)">
+                            </div>
+                        </div>
+
+                    </div>
+
+                                       
+                    <div class="form-row">
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="CantidadPersona">Total Invitados</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-directions fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="Direccion" name="Direccion" class="form-control requerido" aria-label="CantidadPersona" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.CantidadPersonas)">
+                            </div>
+                        </div>
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Identificacion">Identificación</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <label class="input-group-text" for="Identificacion"><i class="fal fa-list fs-xl"></i></label>
+                                </div>
+                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido" aria-label="Identificacion" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.Identificacion)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Representante">Nombre Representante</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-phone fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="Representante" name="Representante" class="form-control requerido" aria-label="Representante" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.Representante)">
+
+                              </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Telefono">Tel&eacute;fono</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fal fa-blackberry fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="Telefono" name="Telefono" class="form-control requerido numeroTelefono" aria-label="TelefonoCelular" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.Telefono)"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="email">Correo Electr&oacute;nico</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
+                                </div>
+                                <input type="email" id="email" name="email" class="form-control requerido emailvalido" aria-label="email" aria-describedby="basic-addon1" minlength="2" maxlength="50" value="@Html.DisplayFor(model => model.Email)"/>
+                                
+                            </div>
+                        </div>
+
+                        <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Observaciones">Observaciones</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                </div>
+                                <input type="text" id="Observaciones" name="Observaciones" class="form-control " aria-label="Observaciones" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.Observaciones)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <br>
+
+                    <div class="form-group" style="text-align: right;">
+                        <input type="submit" value="Cancelar" style="margin: 15px" class="btn btn-warning waves-effect waves-themed" onclick="EjecutarAccionFormularioAtras('../../Administracion/Reserva/Cancelar', 'post', 'frGenerico'); return false;" />
+
+                        @if (@Model.Id == 0)
+                        {
+                            <input type="submit" value="Guardar" class="btn btn-primary calendar-table" onclick="EjecutarAccionFormulario('../../Administracion/Empresa/Create', 'post', 'frGenerico'); return false;" />
+
+
+                        }
+                        else
+                        {
+
+                            <input type="submit" value="Actualizar" class="btn btn-primary" onclick="EjecutarAccionFormulario('../../Administracion/Empresa/Edit', 'post', 'frGenerico'); return false;" />
+                        }
+                    </div>
+
+                </form>
+
+
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+
+<script languaje="javascript">
+
+    InicializarFormulario("frGenerico");
+</script>
+
+ 
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+

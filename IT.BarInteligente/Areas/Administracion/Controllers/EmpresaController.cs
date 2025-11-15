@@ -1,25 +1,14 @@
-﻿using CposCliente.Bll.Administracion;
-using CposCliente.Model.Entidades;
-using CposCliente.Model.Transacciones;
-using CposCliente.Web.ConectorWebApi;
-using CposCliente.Web.ConectorWebApi.ConectorCliente;
-using Microsoft.AspNetCore.Http;
+﻿using IT.Model.Entidades;
+using IT.Model.Transacciones;
+using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Threading.Tasks;
 
-namespace CposCliente.Web.Areas.Administracion.Controllers
+namespace IT.Web.Areas.Administracion.Controllers
 {
     [Area("Administracion")]
     public class EmpresaController : BaseController
     {
-        private AdministrarCiudades bllCiudad = new AdministrarCiudades();        
-        private AdministrarEmpresas bllEmpresa = new AdministrarEmpresas();
-
-
         public EmpresaController(IOptions<MySettingsModel> app)
         {
             appSettings = app;

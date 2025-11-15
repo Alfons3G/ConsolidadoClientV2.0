@@ -15,7 +15,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
     <title>
         Cpos - Cliente Web V. 1.0
     </title>
-    <base href="http://localhost:49675/">
+    <base href="http://localhost:5113/">
     <meta name="description" content="Generate Table Style">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no, minimal-ui">
@@ -100,8 +100,8 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
             <aside class="page-sidebar">
                 <div class="page-logo">
                     <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-                        <img src="~/Recursos/img/logo.png" alt="Cpos Cliente Web" aria-roledescription="logo">
-                        <span class="page-logo-text mr-1">Cpos Cliente Web</span>
+                        <img src="~/Recursos/img/logo1.png" alt="Bar Inteligente 1.0" aria-roledescription="logo">
+                        <span class="page-logo-text mr-1">Bar Inteligente 1.0</span>
                         <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
                         <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
                     </a>
@@ -125,11 +125,11 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                         <img src="~/Recursos/img/demo/avatars/avatar.png" class="profile-image rounded-circle" alt="Dr. Codex Lantern">
                         <div class="info-card-text">
 
-                            
-                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg"> <strong>@ViewBag.UsuarioLogin.Empresa.Nombre</strong></span>
+
+                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg"> <strong>@(Model?.Any() == true ? Model.First().NombreEmpresa : "SIN PERFIL ASIGNADO")</strong></span>
 
                                 <br>
-                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @ViewBag.UsuarioLogin.Nombres @ViewBag.UsuarioLogin.Apellidos  </span>
+                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-xl">  @ViewBag.UsuarioLogin.Nombres @ViewBag.UsuarioLogin.Apellidos  </span>
                                 <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @ViewBag.UsuarioLogin.Email   </span>
                                 <br>
                                 <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @ViewBag.UsuarioLogin.NombreUsuario  </span>
@@ -147,37 +147,37 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                         @for (int i = 0; i < Model.Count(); i++)
                         {
 
-                            @if (Model.ToList()[i].tieneOpcion == 0)
+                            @if (Model.ToList()[i].TieneOpcion == 0)
                             {
                                 <li>
-                                    <a href="#" title="@Model.ToList()[i].menuNombre" data-filter-tags="ui @Model.ToList()[i].menuNombre">
+                                    <a href="#" title="@Model.ToList()[i].MenuNombre" data-filter-tags="ui @Model.ToList()[i].MenuNombre">
                                         <i class="@Model.ToList()[i].Icono"></i>
-                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].menuNombre</span>
+                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].MenuNombre</span>
                                     </a>
                                 </li>
                             }
                             else
                             {
                                 <li>
-                                    <a href="#" title="@Model.ToList()[i].menuNombre" data-filter-tags="ui @Model.ToList()[i].menuNombre">
+                                    <a href="#" title="@Model.ToList()[i].MenuNombre" data-filter-tags="ui @Model.ToList()[i].MenuNombre">
                                         <i class="@Model.ToList()[i].Icono"></i>
-                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].menuNombre</span>
+                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].MenuNombre</span>
                                     </a>
                                     <ul>
 
-                                        @for (int j = i; j < i + Model.ToList()[i].tieneOpcion; j++)
+                                        @for (int j = i; j < i + Model.ToList()[i].TieneOpcion; j++)
                                         {
                                             <li>
 
                                                 <a href="javascript:EjecutarAccion('@Model.ToList()[j].UrlOpcion', 'get')" title="Alerts" data-filter-tags="ui components alerts">
 
-                                                    <span class="nav-link-text" data-i18n="nav.ui_components_alerts">@Model.ToList()[j].opcionNombre</span>
+                                                    <span class="nav-link-text" data-i18n="nav.ui_components_alerts">@Model.ToList()[j].OpcionNombre</span>
                                                 </a>
                                             </li>
                                         }
                                     </ul>
                                 </li>
-                                i = (i + (Convert.ToInt16(Model.ToList()[i].tieneOpcion.ToString()) - 1));
+                                i = (i + (Convert.ToInt16(Model.ToList()[i].TieneOpcion.ToString()) - 1));
                             }
                         }
 
@@ -195,7 +195,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                     <!-- we need this logo when user switches to nav-function-top -->
                     <div class="page-logo">
                         <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-                            <img src="~/Recursos/img/logo.png" alt="Cpos Cliente Web" aria-roledescription="logo">
+                            <img src="~/Recursos/img/logo.png" alt="Bar Inteligente 1.0" aria-roledescription="logo">
                             <span class="page-logo-text mr-1">Pos Cliente Web</span>
                             <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
                             <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
@@ -227,7 +227,9 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                     </div>
                     <div class="search">
                         <!-----REVISAR----><form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
-                            <b>Perfil:  </b> <span>@ViewBag.UsuarioLogin.Perfil.Nombre</span>
+                            <b>Perfil:  </b> <span>
+                                @(Model?.Any() == true ? Model.First().NombrePerfil : "SIN PERFIL ASIGNADO")
+                            </span>
 
 
                             <a href="#" onclick="return false;" class="btn-danger btn-search-close js-waves-off d-none" data-action="toggle" data-class="mobile-search-on">
@@ -554,7 +556,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                 <!-- BEGIN Page Footer -->
                 <footer class="page-footer" role="contentinfo">
                     <div class="d-flex align-items-center flex-1 text-muted">
-                        <span class="hidden-md-down fw-700">2019 © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='Top Tech Advisors' target='_blank'>Top Tech Advisors</a></span>
+                        <span class="hidden-md-down fw-700">2019 © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='FinanTime' target='_blank'>FinanTime</a></span>
                     </div>
                     <div>
                         <ul class="list-table m-0">

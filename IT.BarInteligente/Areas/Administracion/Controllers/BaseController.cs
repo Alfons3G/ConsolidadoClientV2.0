@@ -6,7 +6,7 @@ using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-namespace CposCliente.Web.Areas.Administracion.Controllers
+namespace IT.Web.Areas.Administracion.Controllers
 {
     public class BaseController : Controller
     {

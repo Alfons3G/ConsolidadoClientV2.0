@@ -45,6 +45,15 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -53,13 +62,14 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/error");
 }
 
-
 app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication();
+// Registrar el middleware de sesión antes de usar HttpContext.Session
+app.UseSession();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

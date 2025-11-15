@@ -1,0 +1,93 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                FECHA RESERVACIONES:  <span class="fw-300">@DateTime.Now.ToString("yyyy-MM-dd")</span>
+            </h2>
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Reserva/Create', 'get')" role="button">
+                    Nueva Reservación
+                </a>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.FechaReserva)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Identificacion)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Representante)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Email)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Telefono)
+                            </th>
+                            <th></th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Id)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.FechaReserva)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Identificacion)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Representante)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Email)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Telefono)
+                                </td>
+
+                                <td style="width: 46px;">
+                                    <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/@item.Id', 'get')" role="button">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                        <i class="fal fa-times"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

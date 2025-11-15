@@ -1,25 +1,15 @@
-﻿using CposCliente.Bll.Administracion;
-using CposCliente.Model.Entidades;
-using CposCliente.Model.Transacciones;
-using CposCliente.Web.ConectorWebApi;
-using CposCliente.Web.ConectorWebApi.ConectorCliente;
-using CposCliente.Web.Helpers;
-using Microsoft.AspNetCore.Http;
+﻿using IT.Model.Entidades;
+using IT.Model.Transacciones;
+using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Threading.Tasks;
 
-namespace CposCliente.Web.Areas.Administracion.Controllers
+namespace IT.Web.Areas.Administracion.Controllers
 {
     [Area("Administracion")]
     public class CajaController : BaseController
     {
-        private AdministrarAgencias bllAgencia = new AdministrarAgencias();
-        private AdministrarCajas bllCaja = new AdministrarCajas();
-        private MEUsuario mEUsuario = new MEUsuario();
+        private DtoUsuario mEUsuario = new DtoUsuario();
 
         public CajaController(IOptions<MySettingsModel> app)
         {
@@ -31,7 +21,7 @@ namespace CposCliente.Web.Areas.Administracion.Controllers
         // GET: AspNetCaja
         public async Task<IActionResult> Index()
         {
-            mEUsuario = HttpContext.Session.GetObjectFromJson<MEUsuario>("Usuario");
+            mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
 
             MEMensaje<MECaja> lstCajas = await ApiClientFactory.Instance.RetornarListaEntidades<MECaja>(new MECaja() { EmpresaId = mEUsuario.EmpresaId }, Entidad);
             return View(lstCajas.DataList);
@@ -40,7 +30,7 @@ namespace CposCliente.Web.Areas.Administracion.Controllers
         // GET: AspNetCaja/Create
         public async Task<IActionResult> Create(MECaja objCaja)
         {
-            mEUsuario = HttpContext.Session.GetObjectFromJson<MEUsuario>("Usuario");
+            mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             MEMensaje<MEAgencia> lstCaja = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { EmpresaId = mEUsuario.EmpresaId }, "Agencias");
             objCaja.ListaAgencias = lstCaja.DataList;
 

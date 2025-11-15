@@ -7,59 +7,52 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Areas\Administracion\Views\Agencia\**" />
-    <Compile Remove="Areas\Administracion\Views\Caja\**" />
     <Compile Remove="Areas\Administracion\Views\Cpos\**" />
-    <Compile Remove="Areas\Administracion\Views\Empresa\**" />
     <Compile Remove="Areas\Administracion\Views\Sistema\**" />
     <Compile Remove="Areas\Administracion\Views\Transaccion\**" />
     <Compile Remove="Areas\Administracion\Views\Ventas\**" />
     <Compile Remove="Areas\Contabilidad\**" />
     <Compile Remove="Areas\Estadisticas\**" />
-    <Compile Remove="Areas\Operacion\**" />
-    <Content Remove="Areas\Administracion\Views\Agencia\**" />
-    <Content Remove="Areas\Administracion\Views\Caja\**" />
+    <Compile Remove="Areas\Operacion\Views\Autorizacion\**" />
+    <Compile Remove="Areas\Operacion\Views\Transaccion\**" />
     <Content Remove="Areas\Administracion\Views\Cpos\**" />
-    <Content Remove="Areas\Administracion\Views\Empresa\**" />
     <Content Remove="Areas\Administracion\Views\Sistema\**" />
     <Content Remove="Areas\Administracion\Views\Transaccion\**" />
     <Content Remove="Areas\Administracion\Views\Ventas\**" />
     <Content Remove="Areas\Contabilidad\**" />
     <Content Remove="Areas\Estadisticas\**" />
-    <Content Remove="Areas\Operacion\**" />
-    <EmbeddedResource Remove="Areas\Administracion\Views\Agencia\**" />
-    <EmbeddedResource Remove="Areas\Administracion\Views\Caja\**" />
+    <Content Remove="Areas\Operacion\Views\Autorizacion\**" />
+    <Content Remove="Areas\Operacion\Views\Transaccion\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Cpos\**" />
-    <EmbeddedResource Remove="Areas\Administracion\Views\Empresa\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Sistema\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Transaccion\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Ventas\**" />
     <EmbeddedResource Remove="Areas\Contabilidad\**" />
     <EmbeddedResource Remove="Areas\Estadisticas\**" />
-    <EmbeddedResource Remove="Areas\Operacion\**" />
-    <None Remove="Areas\Administracion\Views\Agencia\**" />
-    <None Remove="Areas\Administracion\Views\Caja\**" />
+    <EmbeddedResource Remove="Areas\Operacion\Views\Autorizacion\**" />
+    <EmbeddedResource Remove="Areas\Operacion\Views\Transaccion\**" />
     <None Remove="Areas\Administracion\Views\Cpos\**" />
-    <None Remove="Areas\Administracion\Views\Empresa\**" />
     <None Remove="Areas\Administracion\Views\Sistema\**" />
     <None Remove="Areas\Administracion\Views\Transaccion\**" />
     <None Remove="Areas\Administracion\Views\Ventas\**" />
     <None Remove="Areas\Contabilidad\**" />
     <None Remove="Areas\Estadisticas\**" />
-    <None Remove="Areas\Operacion\**" />
+    <None Remove="Areas\Operacion\Views\Autorizacion\**" />
+    <None Remove="Areas\Operacion\Views\Transaccion\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="Areas\Administracion\Controllers\AgenciaController.cs" />
-    <Compile Remove="Areas\Administracion\Controllers\CajaController.cs" />
     <Compile Remove="Areas\Administracion\Controllers\CposController.cs" />
-    <Compile Remove="Areas\Administracion\Controllers\EmpresaController.cs" />
     <Compile Remove="Areas\Administracion\Controllers\PerfilController.cs" />
     <Compile Remove="Areas\Administracion\Controllers\SistemaController.cs" />
+    <Compile Remove="Areas\Operacion\Controllers\AutorizacionController.cs" />
+    <Compile Remove="Areas\Operacion\Controllers\TransaccionController.cs" />
     <Compile Remove="ITWebApiConector\ConectorCliente\TransaccionCliente.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Areas\Administracion\Views\Usuario\DatosPersonales.cshtml" />
+    <Content Remove="Areas\Administracion\Views\Usuario\Index.cshtml" />
     <Content Remove="Views\Shared\_LayoutOriginal.cshtml" />
     <Content Remove="Views\Shared\_Layout_nuevo.cshtml" />
   </ItemGroup>
