@@ -1,0 +1,913 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoProducto>
+
+<div class="container mt-5">
+    <div class="d-flex align-items-center justify-content-between mb-5 p-3 bg-light rounded shadow-sm">
+        <!-- Título a la izquierda -->
+        <div class="flex-grow-1 text-start">
+            @if (Model != null && Model.Any())
+            {
+                <h2 class="section-title m-0">CATEGORÍA DE PRODUCTOS: <span class="text-primary">@Model.FirstOrDefault().Nombre</span></h2>
+            }
+            else
+            {
+                <h2 class="section-title m-0">SUB CATEGORÍA</h2>
+            }
+        </div>
+
+        <!-- Botón a la derecha -->
+        <div class="ms-3">
+            <button class="btn btn-outline-primary btn-lg d-flex align-items-center"
+                    onclick="javascript:EjecutarAccion('../../Administracion/SubCategoria/ConsultarSubCategoriasCategoriaId?CategoriaId=@Model.FirstOrDefault().SubCategoria.CategoriaId','GET')">
+                <i class="fas fa-arrow-left me-2"></i> Volver
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+
+        @foreach (var item in Model)
+        {
+            <!-- Plato 1 -->
+            
+            <div class="col-lg-3 col-md-4 mb-2" style="cursor: pointer">
+                @* <a href="javascript:parent.EjecutarAccion('../../Administracion/Producto/ConsultarProductosSubCategoriaId?CategoriaId=@item.Id', 'get')"> *@
+                    <div class="card h-100 shadow-sm">
+                    <div class="image-container" style="position: relative;" onclick="event.preventDefault(); event.stopPropagation(); escanearQRProducto('@item.Nombre', '@item.Id');">
+                            <!-- Imagen principal del producto -->
+                            <img src="@item.RutaImagen"
+                                 class="card-img-top"
+                                 alt="@item.Nombre"
+                                 loading="lazy">
+
+                            <!-- Icono QR en esquina superior derecha -->
+                            <div class="qr-icon-overlay"
+                                 style="position: absolute; top: 10px; right: 10px; z-index: 10;"
+                                 >
+                                <div class="qr-icon-container"
+                                     style="background: rgba(52, 152, 219, 0.9); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: all 0.3s ease;">
+                                    <i class="fas fa-qrcode" style="color: white; font-size: 18px;"></i>
+                                </div>
+
+                                <!-- Tooltip (visible al pasar el mouse) -->
+                                <div class="qr-tooltip"
+                                     style="position: absolute; top: 100%; right: 0; margin-top: 5px; background: #2c3e50; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.3s; z-index: 20;">
+                                    Escanear QR
+                                </div>
+                            </div>
+
+                            <!-- Overlay de carga para QR -->
+                            <div class="qr-loading-overlay"
+                                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.9); display: none; align-items: center; justify-content: center; z-index: 15;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="sr-only">Escaneando...</span>
+                                </div>
+                                <span style="margin-left: 10px; color: #3498db; font-weight: 500;">Escaneando...</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Nombre</h5>
+                            <p class="card-text">@item.Descripcion</p>
+                        </div>
+                    </div>
+                @* </a> *@
+            </div>
+            
+        }
+
+    </div>
+</div>
+
+
+
+<!-- Modal para escanear QR de producto -->
+<div class="modal fade" id="productQRModal" tabindex="-1" role="dialog" aria-labelledby="productQRModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 700px;">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="productQRModalLabel">
+                    <i class="fas fa-qrcode mr-2"></i> Escanear Código QR - <span id="currentProductNameHeader"></span>
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="row">
+                    <!-- Columna izquierda: Información del producto -->
+                    <div class="col-md-5 pr-md-4 border-right">
+                        <div class="product-info-card p-3" style="background: #f8f9fa; border-radius: 8px;">
+                            <h6 class="mb-3 text-primary">
+                                <i class="fas fa-box mr-2"></i> Producto Seleccionado
+                            </h6>
+
+                            <div class="product-image-container mb-3">
+                                <div id="productModalImage" class="text-center">
+                                    <div class="placeholder-image" style="width: 100%; height: 150px; background: #e9ecef; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                        <i class="fas fa-box-open fa-3x text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="product-details">
+                                <h6 id="modalProductName" class="font-weight-bold text-dark mb-2"></h6>
+                                <p id="modalProductDescription" class="text-muted small mb-2"></p>
+                                <div class="product-id mb-3">
+                                    <span class="badge badge-light">
+                                        <i class="fas fa-hashtag mr-1"></i>
+                                        <span id="modalProductId"></span>
+                                    </span>
+                                </div>
+
+                                <div class="product-status mt-3">
+                                    <small class="text-muted d-block mb-1">Estado actual del código QR:</small>
+                                    <span id="qrStatusBadge" class="badge badge-warning">
+                                        <i class="fas fa-question-circle mr-1"></i> No asignado
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Código QR ingresado manualmente -->
+                        <div class="manual-qr-input mt-4">
+                            <h6 class="mb-2 text-primary">
+                                <i class="fas fa-keyboard mr-2"></i> Ingresar código manualmente
+                            </h6>
+                            <div class="input-group">
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="manualQRCode"
+                                       placeholder="Ej: PROD-001-QR">
+                                <div class="input-group-append">
+                                    <button class="btn btn-sm btn-outline-primary" type="button" onclick="usarCodigoManual()">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="form-text text-muted">O ingresa el código QR directamente</small>
+                        </div>
+                    </div>
+
+                    <!-- Columna derecha: Escáner QR -->
+                    <div class="col-md-7 pl-md-4">
+                        <!-- Contenedor del escáner -->
+                        <div id="productQRScanner" style="position: relative; width: 100%;">
+                            <div class="scanner-header mb-3">
+                                <h6 class="mb-1 text-primary">
+                                    <i class="fas fa-camera mr-2"></i> Escáner de Código QR
+                                </h6>
+                                <p class="small text-muted mb-3">Coloca el código QR dentro del marco para escanearlo</p>
+                            </div>
+
+                            <div class="scanner-container" style="position: relative; margin: 0 auto;">
+                                <video id="productQRVideo" style="width: 100%; border-radius: 8px; background: #000;"></video>
+                                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70%; height: 70%; border: 3px solid #3498db; border-radius: 8px; box-shadow: 0 0 0 1000px rgba(0,0,0,0.5);"></div>
+                                </div>
+
+                                <!-- Indicador de estado del escáner -->
+                                <div id="scannerStatus" class="text-center mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-circle text-success mr-1"></i>
+                                        <span id="scannerStatusText">Listo para escanear</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controles del escáner -->
+                        <div class="scanner-controls mt-4">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-block"
+                                            onclick="detenerProductScanner()"
+                                            id="stopScannerBtn">
+                                        <i class="fas fa-stop mr-2"></i> Detener Escáner
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-block"
+                                            onclick="alternarCamara()"
+                                            id="switchCameraBtn"
+                                            style="display: none;">
+                                        <i class="fas fa-sync-alt mr-2"></i> Cambiar Cámara
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resultado del escaneo -->
+                        <div id="productScanResult" class="mt-4" style="display: none;">
+                            <div class="result-card p-3" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745;">
+                                <h6 class="mb-2 text-success">
+                                    <i class="fas fa-check-circle mr-2"></i> Código QR detectado
+                                </h6>
+
+                                <div class="qr-result-details">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="mr-3">
+                                            <i class="fas fa-qrcode fa-2x text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 font-weight-bold" id="productQRResultText"></p>
+                                            <small class="text-muted">Código escaneado</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="association-info mt-3 p-2" style="background: white; border-radius: 6px;">
+                                        <small class="d-block text-muted mb-1">Este código será asociado a:</small>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="font-weight-bold" id="associationProductName"></span>
+                                            <span class="badge badge-primary">
+                                                <i class="fas fa-link mr-1"></i> Asociar
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensajes y advertencias -->
+                        <div id="productScannerMessage" class="alert alert-info mt-3" style="display: none;">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span id="productScannerMessageText"></span>
+                        </div>
+
+                        <div id="productNoCameraWarning" class="alert alert-warning mt-3" style="display: none;">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle mr-2"></i> Cámara no disponible
+                            </h6>
+                            <p class="mb-2 small">No se puede acceder a la cámara. Por favor verifica:</p>
+                            <ul class="small mb-0 pl-3">
+                                <li>Permisos del navegador</li>
+                                <li>Que la cámara no esté en uso por otra aplicación</li>
+                                <li>Que estés en una conexión HTTPS (requerido)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer del modal con botones principales -->
+            <div class="modal-footer" style="background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="status-indicator">
+                                <small>
+                                    <i class="fas fa-circle mr-1" id="globalStatusIcon" style="color: #6c757d;"></i>
+                                    <span id="globalStatusText">Listo para escanear</span>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <button type="button" class="btn btn-light mr-2" data-dismiss="modal">
+                                <i class="fas fa-times mr-2"></i> Cancelar
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="asociarQRProducto()" id="associateBtn" style="display: none;">
+                                <i class="fas fa-link mr-2"></i> Registrar Pedido
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="iniciarProductQRScanner()" id="startScannerBtn">
+                                <i class="fas fa-play mr-2"></i> Iniciar Escáner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos adicionales -->
+<style>
+    /* Estilos generales del modal */
+    #productQRModal .modal-lg {
+        max-width: 700px !important;
+    }
+
+    .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    /* Estilos para el video del escáner */
+    #productQRVideo {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: #1a1a1a;
+    }
+
+    /* Estilos para los botones */
+    .btn {
+        transition: all 0.2s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+    /* Estilos para las cards */
+    .product-info-card {
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .product-info-card:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+    .result-card {
+        border: 1px solid #e9ecef;
+        animation: fadeIn 0.5s ease;
+    }
+
+    /* Animaciones */
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .fade-in {
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Estilos para el estado del escáner */
+    #scannerStatus {
+        padding: 5px;
+        border-radius: 4px;
+        background: rgba(248, 249, 250, 0.8);
+    }
+
+    /* Estilos para el footer del modal */
+    .modal-footer {
+        padding: 1rem 1.5rem;
+    }
+
+    .status-indicator {
+        padding: 5px 10px;
+        background: white;
+        border-radius: 20px;
+        display: inline-block;
+        border: 1px solid #dee2e6;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        #productQRModal .modal-lg
+
+    {
+        max-width: 95% !important;
+        margin: 10px auto;
+    }
+
+    .modal-body {
+        max-height: 80vh;
+    }
+
+    .border-right {
+        border-right: none !important;
+        border-bottom: 1px solid #dee2e6;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+    }
+
+    #productQRVideo {
+        height: 200px;
+    }
+
+    .modal-footer .row > div {
+        margin-bottom: 10px;
+    }
+
+    .modal-footer .col-md-6 {
+        width: 100%;
+        text-align: center !important;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        #productQRVideo
+
+    {
+        height: 180px;
+    }
+
+    .modal-footer {
+        flex-direction: column;
+    }
+
+        .modal-footer .btn {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+    }
+</style>
+
+<script>
+    // Variables para el escáner de producto
+    let productQRStream = null;
+    let productScanning = false;
+    let currentProductId = '';
+    let currentProductName = '';
+    let currentProductDescription = '';
+    let currentProductImage = '';
+    let lastScannedProductQR = '';
+    let cameras = [];
+    let currentCameraIndex = 0;
+
+    // Función para iniciar escaneo QR para un producto específico
+    function escanearQRProducto(nombre, id) {
+        // Guardar información del producto actual
+        currentProductId = id;
+        currentProductName = nombre;
+
+        // Actualizar header del modal
+        document.getElementById('currentProductNameHeader').textContent = nombre;
+        document.getElementById('modalProductName').textContent = nombre;
+        document.getElementById('modalProductId').textContent = 'ID: ' + id;
+        document.getElementById('associationProductName').textContent = nombre;
+
+        // Intentar obtener descripción e imagen del producto
+        const card = event.currentTarget.closest('.card');
+        const description = card.querySelector('.card-text')?.textContent || 'Sin descripción';
+        const imageSrc = card.querySelector('img')?.src || '';
+
+        currentProductDescription = description;
+        currentProductImage = imageSrc;
+
+        document.getElementById('modalProductDescription').textContent = description;
+
+        // Actualizar imagen del producto en el modal si existe
+        const productImageContainer = document.getElementById('productModalImage');
+        if (imageSrc) {
+            productImageContainer.innerHTML = `
+                <img src="${imageSrc}"
+                     style="width: 100%; height: 150px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;"
+                     alt="${nombre}">
+            `;
+        }
+
+        // Mostrar overlay de carga en la card del producto
+        const loadingOverlay = event.currentTarget.closest('.image-container').querySelector('.qr-loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'flex';
+        }
+
+        // Mostrar modal después de un pequeño delay
+        setTimeout(() => {
+            $('#productQRModal').modal('show');
+            if (loadingOverlay) {
+                loadingOverlay.style.display = 'none';
+            }
+        }, 300);
+    }
+
+    // Iniciar escáner cuando se muestra el modal
+    $('#productQRModal').on('shown.bs.modal', function () {
+        // Resetear estado
+        resetProductScanner();
+        actualizarEstadoGlobal('ready', 'Listo para escanear');
+
+        // Cargar cámaras disponibles
+        cargarCamarasDisponibles();
+    });
+
+    // Detener escáner cuando se cierra el modal
+    $('#productQRModal').on('hidden.bs.modal', function () {
+        detenerProductScanner();
+        actualizarEstadoGlobal('stopped', 'Escáner detenido');
+    });
+
+    // Función para resetear el estado del escáner
+    function resetProductScanner() {
+        document.getElementById('productScanResult').style.display = 'none';
+        document.getElementById('productNoCameraWarning').style.display = 'none';
+        document.getElementById('productScannerMessage').style.display = 'none';
+        document.getElementById('associateBtn').style.display = 'none';
+        document.getElementById('startScannerBtn').style.display = 'inline-block';
+        document.getElementById('stopScannerBtn').style.display = 'none';
+        document.getElementById('switchCameraBtn').style.display = 'none';
+
+        // Limpiar video
+        const video = document.getElementById('productQRVideo');
+        video.srcObject = null;
+    }
+
+    // Función para actualizar el estado global
+    function actualizarEstadoGlobal(status, text) {
+        const icon = document.getElementById('globalStatusIcon');
+        const statusText = document.getElementById('globalStatusText');
+
+        statusText.textContent = text;
+
+        switch(status) {
+            case 'ready':
+                icon.style.color = '#28a745';
+                break;
+            case 'scanning':
+                icon.style.color = '#17a2b8';
+                break;
+            case 'success':
+                icon.style.color = '#28a745';
+                break;
+            case 'error':
+                icon.style.color = '#dc3545';
+                break;
+            case 'stopped':
+                icon.style.color = '#6c757d';
+                break;
+        }
+    }
+
+    // Función para cargar cámaras disponibles
+    async function cargarCamarasDisponibles() {
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            cameras = devices.filter(device => device.kind === 'videoinput');
+
+            if (cameras.length > 1) {
+                document.getElementById('switchCameraBtn').style.display = 'inline-block';
+            }
+        } catch (error) {
+            console.error('Error al cargar cámaras:', error);
+        }
+    }
+
+    // Función para iniciar el escáner QR de producto
+    async function iniciarProductQRScanner() {
+        actualizarEstadoGlobal('scanning', 'Escaneando...');
+
+        // Actualizar controles
+        document.getElementById('startScannerBtn').style.display = 'none';
+        document.getElementById('stopScannerBtn').style.display = 'inline-block';
+        document.getElementById('associateBtn').style.display = 'none';
+
+        // Configurar cámara
+        const constraints = {
+            video: {
+                facingMode: "environment",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        };
+
+        // Usar cámara específica si hay múltiples
+        if (cameras.length > 0 && cameras[currentCameraIndex]) {
+            constraints.video = {
+                deviceId: { exact: cameras[currentCameraIndex].deviceId }
+            };
+        }
+
+        try {
+            // Solicitar acceso a la cámara
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+            productQRStream = stream;
+            const video = document.getElementById('productQRVideo');
+            video.srcObject = stream;
+            video.setAttribute("playsinline", true);
+
+            // Esperar a que el video esté listo
+            video.onloadedmetadata = () => {
+                video.play();
+                productScanning = true;
+
+                // Actualizar estado
+                document.getElementById('scannerStatusText').textContent = 'Escaneando...';
+                document.querySelector('#scannerStatus i').className = 'fas fa-circle text-success mr-1';
+
+                // Iniciar escaneo
+                escanearProductQRCode();
+            };
+
+        } catch (error) {
+            console.error("Error al acceder a la cámara:", error);
+
+            // Mostrar advertencia
+            document.getElementById('productNoCameraWarning').style.display = 'block';
+            productScanning = false;
+
+            actualizarEstadoGlobal('error', 'Error de cámara');
+            document.getElementById('scannerStatusText').textContent = 'Error de cámara';
+            document.querySelector('#scannerStatus i').className = 'fas fa-circle text-danger mr-1';
+
+            // Restaurar botones
+            document.getElementById('startScannerBtn').style.display = 'inline-block';
+            document.getElementById('stopScannerBtn').style.display = 'none';
+        }
+    }
+
+    // Función para alternar entre cámaras
+    function alternarCamara() {
+        if (cameras.length > 1) {
+            currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+
+            if (productScanning) {
+                detenerProductScanner();
+                setTimeout(iniciarProductQRScanner, 500);
+            }
+        }
+    }
+
+    // Función para escanear códigos QR
+    function escanearProductQRCode() {
+        if (!productScanning) return;
+
+        const video = document.getElementById('productQRVideo');
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+            if (code) {
+                // Código QR detectado
+                lastScannedProductQR = code.data;
+                mostrarProductQRResult(code.data);
+                detenerProductScanner();
+            }
+        }
+
+        if (productScanning) {
+            requestAnimationFrame(escanearProductQRCode);
+        }
+    }
+
+    // Función para mostrar el resultado del escaneo de producto
+    function mostrarProductQRResult(codigo) {
+        actualizarEstadoGlobal('success', 'Código detectado');
+
+        const resultDiv = document.getElementById('productScanResult');
+        const resultText = document.getElementById('productQRResultText');
+
+        resultDiv.style.display = 'block';
+        resultDiv.classList.add('fade-in');
+        resultText.textContent = codigo;
+
+        // Actualizar estado del escáner
+        document.getElementById('scannerStatusText').textContent = 'Código detectado';
+        document.querySelector('#scannerStatus i').className = 'fas fa-circle text-success mr-1';
+
+        // Mostrar botón para asociar
+        document.getElementById('associateBtn').style.display = 'inline-block';
+        document.getElementById('stopScannerBtn').style.display = 'none';
+        document.getElementById('startScannerBtn').style.display = 'inline-block';
+    }
+
+    // Función para detener el escáner de producto
+    function detenerProductScanner() {
+        productScanning = false;
+
+        if (productQRStream) {
+            productQRStream.getTracks().forEach(track => track.stop());
+            productQRStream = null;
+        }
+
+        // Actualizar controles
+        document.getElementById('startScannerBtn').style.display = 'inline-block';
+        document.getElementById('stopScannerBtn').style.display = 'none';
+
+        // Actualizar estado
+        document.getElementById('scannerStatusText').textContent = 'Escáner detenido';
+        document.querySelector('#scannerStatus i').className = 'fas fa-circle text-secondary mr-1';
+
+        actualizarEstadoGlobal('stopped', 'Escáner detenido');
+    }
+
+    // Función para usar código ingresado manualmente
+    function usarCodigoManual() {
+        const manualCode = document.getElementById('manualQRCode').value.trim();
+
+        if (manualCode) {
+            lastScannedProductQR = manualCode;
+            mostrarProductQRResult(manualCode);
+
+            // Limpiar campo
+            document.getElementById('manualQRCode').value = '';
+        } else {
+            Swal.fire('Error', 'Por favor ingresa un código válido', 'warning');
+        }
+    }
+
+    // Función para asociar el código QR al producto
+    function asociarQRProducto() {
+        if (lastScannedProductQR && currentProductId) {
+            mostrarConfirmacion(
+                'Confirmar Asociación',
+                `
+                <div class="text-left">
+                    
+                    <div class="alert alert-light p-3 mt-2">
+                        <p class="mb-1"><strong>Código QR:</strong> ${lastScannedProductQR}</p>
+                        <p class="mb-1"><strong>Producto:</strong> ${currentProductName}</p>
+                            <p class="mb-0"><strong>ID:</strong> ${currentProductId}</p>
+                            <p class="mb-1"><strong>Cantidad:</strong> <input type="text" id="cantidad" name="cantidad" value="1" style="width: 40px" /></p>
+                        </div>
+                    
+                </div>
+                `,
+                function() {
+                    // =====================================================
+                    // AQUÍ VA LA LLAMADA REAL AL SERVIDOR (REEMPLAZA ESTO)
+                    // =====================================================
+
+                    // Configurar la llamada AJAX real
+                    $.ajax({
+                        url: '../../Operacion/Pedido/GuardarPedido',
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({
+                            ProductoId: currentProductId,
+                            CodigoQR: lastScannedProductQR,
+                            FechaAsociacion: new Date().toISOString()
+                        }),
+                        headers: {
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        beforeSend: function() {
+                            // Mostrar indicador de carga
+                            mostrarAlerta('Procesando', 'Asociando código QR al producto...', 'info');
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                mostrarAlerta('¡Éxito!',
+                                    `<div class="text-center">
+                                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                        <p>${response.message || 'Código QR asociado correctamente'}</p>
+                                        <div class="alert alert-success mt-3">
+                                            <p class="mb-0">
+                                                <strong>${currentProductName}</strong>
+                                                ahora tiene el código QR:
+                                                <strong>${lastScannedProductQR}</strong>
+                                            </p>
+                                            ${response.codigoAsignado ?
+                                                `<small class="d-block mt-2">Código asignado: ${response.codigoAsignado}</small>` : ''}
+                                        </div>
+                                    </div>`,
+                                    'success');
+
+                                // Opcional: Actualizar la interfaz si es necesario
+                                actualizarInterfazDespuesDeAsociar(response);
+
+                            } else {
+                                mostrarAlerta('Error',
+                                    response.message || 'No se pudo asociar el código QR',
+                                    'error');
+                            }
+
+                            // Cerrar modal principal después de 3 segundos si fue éxito
+                            if (response.success) {
+                                setTimeout(() => {
+                                    $('#productQRModal').modal('hide');
+                                }, 3000);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            let mensajeError = 'Error al conectar con el servidor';
+
+                            if (xhr.responseJSON && xhr.responseJSON.message) {
+                                mensajeError = xhr.responseJSON.message;
+                            } else if (xhr.status === 401) {
+                                mensajeError = 'No autorizado. Por favor, inicia sesión nuevamente.';
+                            } else if (xhr.status === 403) {
+                                mensajeError = 'No tienes permisos para realizar esta acción.';
+                            } else if (xhr.status === 404) {
+                                mensajeError = 'El servicio no está disponible.';
+                            }
+@* 
+                            mostrarAlerta('Error del Servidor',
+                                `${mensajeError}<br><small>Código de error: ${xhr.status}</small>`,
+                                'error'); *@
+                        },
+                        complete: function() {
+                            // Aquí puedes limpiar o resetear si es necesario
+                        }
+                    });
+
+                    // =====================================================
+                    // FIN DE LA LLAMADA REAL - ELIMINA LA SIMULACIÓN
+                    // =====================================================
+                }
+            );
+        } else {
+            mostrarAlerta('Error', 'No hay código QR para asociar. Primero escanea o ingresa un código.', 'error');
+        }
+    }
+
+        // Función para mostrar confirmación personalizada
+    function mostrarConfirmacion(titulo, mensaje, callbackConfirmado) {
+        const confirmModal = document.createElement('div');
+        confirmModal.className = 'modal fade';
+        confirmModal.id = 'customConfirmModal';
+        confirmModal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-question-circle mr-2"></i>
+                            ${titulo}
+                        </h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        ${mensaje}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="confirmActionBtn">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Agregar al body y mostrar
+        document.body.appendChild(confirmModal);
+        $(confirmModal).modal('show');
+
+        // Configurar evento del botón confirmar
+        $(confirmModal).on('shown.bs.modal', function() {
+            document.getElementById('confirmActionBtn').onclick = function() {
+                $(confirmModal).modal('hide');
+                if (callbackConfirmado) callbackConfirmado();
+            };
+        });
+
+        // Remover del DOM cuando se cierre
+        $(confirmModal).on('hidden.bs.modal', function () {
+            document.body.removeChild(confirmModal);
+        });
+    }
+
+        function mostrarAlerta(titulo, mensaje, tipo = 'info') {
+        // Crear modal de alerta personalizado
+        const alertModal = document.createElement('div');
+        alertModal.className = 'modal fade';
+        alertModal.id = 'customAlertModal';
+        alertModal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-${tipo} text-white">
+                        <h5 class="modal-title">
+                            <i class="fas ${getIconByType(tipo)} mr-2"></i>
+                            ${titulo}
+                        </h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        ${mensaje}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-${tipo}" data-dismiss="modal">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Agregar al body y mostrar
+        document.body.appendChild(alertModal);
+        $(alertModal).modal('show');
+
+        // Remover del DOM cuando se cierre
+        $(alertModal).on('hidden.bs.modal', function () {
+            document.body.removeChild(alertModal);
+        });
+    }
+
+        // Función para obtener icono según tipo
+    function getIconByType(tipo) {
+        switch(tipo) {
+            case 'success': return 'fa-check-circle';
+            case 'error': return 'fa-exclamation-circle';
+            case 'warning': return 'fa-exclamation-triangle';
+            case 'info':
+            default: return 'fa-info-circle';
+        }
+    }
+
+    </script>

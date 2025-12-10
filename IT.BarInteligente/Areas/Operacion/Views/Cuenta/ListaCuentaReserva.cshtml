@@ -1,0 +1,97 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                FECHA RESERVACIÓN:  <span class="fw-300">@DateTime.Now.ToString("yyyy-MM-dd")</span>
+            </h2>
+            <div class="panel-toolbar">
+
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Fecha)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Identificacion)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Representante)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Email)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Telefono)
+                            </th>
+                            <th>METODO PAGO</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Id)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Fecha)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Identificacion)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Representante)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Email)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Telefono)
+                                </td>
+
+                                <td style="width: 116px;">
+                                    <a class="btn btn-warning btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaIndividualCaja', 'get')" role="button" title="PAGO TOTAL" data-toggle='confirmation'>
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaIndividualCaja', 'get')" role="button" title="PAGO INDIVIDUAL">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaConjuntaCaja', 'get')" role="button" title="PAGO DIVIDIDO">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-danger btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaAgrupadaCaja', 'get')" role="button" title="PAGO AGRUPADO">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

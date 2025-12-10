@@ -1,0 +1,178 @@
+﻿@using IT.Model.Enumerados
+@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+<style>
+    .panel-hdr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.375rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        margin-bottom: 1rem;
+    }
+
+    .form-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    .btn-dark {
+        background-color: #343a40;
+        border-color: #343a40;
+    }
+
+        .btn-dark:hover {
+            background-color: #23272b;
+            border-color: #1d2124;
+        }
+
+    .form-control:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    @@media (max-width: 768px) {
+        .panel-hdr
+
+    {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .form-section {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    }
+</style>
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+
+        <div class="panel-hdr d-flex justify-content-between align-items-center">
+            <!-- Controles a la izquierda -->
+            <div class="form-group mb-0 d-flex align-items-center">
+                <label class="form-label mr-2" for="Fecha">Fecha: </label>
+                <div class="input-group">
+                    <input type="text" id="Fecha" name="Fecha" class="form-control" value="@(ViewBag.Fecha ?? "")" readonly />
+                    <div class="input-group-append">
+                        <a class="btn btn-sm btn-success waves-effect waves-themed"
+                           href="javascript:EjecutarAccion('../../Operacion/Reservacion/ListaReservaSalida?Fecha=' + $('#Fecha').val(), 'get')"
+                           role="button">
+                            Buscar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón a la derecha -->
+            <div class="panel-toolbar">
+            </div>
+        </div>
+
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.Fecha)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Identificacion)
+                            </th>
+                            <th>
+                                Cliente
+                            </th>
+
+                            <th>
+                                Cuenta Pagada
+                            </th>
+
+                            <th>MARCAR SALIDA</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Id)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Fecha)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Identificacion)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Representante)
+                                </td>
+                                <td>
+                                    @if (item.Pago == true)
+                                    {
+                                        <button type="button" class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="NO PAGADO" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="NO PAGADO" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                    }
+                                </td>
+                                <td style="width: 46px;">
+                                    @if (item.Pago == true)
+                                    {
+                                        <a class="btn btn-danger btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                           data-id="@item.Id"
+                                           data-current-state="P"
+                                           href="javascript:void(0)"
+                                           onclick="toggleEstadoSalida(this, '@item.Id')"
+                                           role="button">
+                                            <i class="fal fa-edit"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-danger btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                           data-id="@item.Id"
+                                           data-current-state="S"
+                                           href="javascript:void(0)"
+                                           onclick="alert('Hay valores pendientes de pago')"
+                                           role="button">
+                                            <i class="fal fa-stop"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">
+    @Html.AntiForgeryToken()
+    <div class="panel-hdr">
+        <div class="panel-toolbar">
+            <input type="hidden" id="Id" name="Id" class="form-control">
+            <input type="hidden" id="EstadoCatalogoDetalle" name="EstadoCatalogoDetalle" class="form-control">
+        </div>
+    </div>
+</form>
+
+<script>
+    InicializarTabla("#", "put", "frGenerico", "dtGenerico");
+    InicializarDatePicker("Fecha");
+</script>

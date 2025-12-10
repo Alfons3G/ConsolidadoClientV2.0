@@ -3,6 +3,7 @@ using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace IT.BarInteligente.Areas.Operacion.Controllers
@@ -26,10 +27,22 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View(lstClientes);
         }
 
-        public async Task<IActionResult> Qr()
+        public async Task<IActionResult> CodigoQr()
         {
-            //List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Entidad);
-            return View();
+
+            DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+            DtoReservacionPersona dtoReservacionPersona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacionPersona>(mEUsuario.PersonaId, "Reservaciones/ConsultarCodigoQr");
+
+            // Ejemplo: obtener los bytes desde la base de datos
+            var qrBytes = dtoReservacionPersona.CodigoQr;
+
+            if (qrBytes != null)
+            {
+                string base64String = Convert.ToBase64String(qrBytes);
+                ViewBag.QrImage = $"data:image/png;base64,{base64String}";
+            }
+
+            return View("CodigoQr", dtoReservacionPersona);
         }
 
         public async Task<IActionResult> Pedido()
@@ -37,6 +50,51 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             List<DtoPersonaPedido> lstPersonaPedido = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersonaPedido>(mEUsuario.Id, Entidad + "/ConsultarPersonaPedido");
             return View("Pedido", lstPersonaPedido);
+        }
+
+        public async Task<IActionResult> CerrarCuenta()
+        {
+            List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>("Reservaciones");
+            return View(lstReservacions);
+        }
+
+        /// <summary>
+        /// Perfil Servicio - Mesero
+        /// </summary>
+        /// <returns></returns>
+        public async Task<IActionResult> RegistroPedido()
+        {
+            List<DtoCategoria> lstCategorias = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCategoria>("Categorias/RetornarCategorias");
+            return View("RetornarCategorias", lstCategorias);
+        }
+
+        public async Task<IActionResult> DetallePedido()
+        {
+            DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+            List<DtoPersonaPedido> lstPersonaPedido = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersonaPedido>(22, Entidad + "/ConsultarPersonaPedido");
+            return View("DetallePedido", lstPersonaPedido);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuardarPedido(DtoReservacion frmCollection)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(frmCollection, Entidad + "/GuardarReservacion");
+
+                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+                    return View("ListaReserva", lstReservacions);
+                }
+                else
+                    return View();
+            }
+            catch (Exception ex)
+            {
+                return View();
+            }
         }
 
         //// GET: AspNetCliente/Create

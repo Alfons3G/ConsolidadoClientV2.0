@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos Consumidos - Detalle de Pedidos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+                background: linear-gradient(to right, #4a6fa5, #6a9bd8, #4a6fa5);
+            }
+
+            .header h1 {
+                color: #2c3e50;
+                font-size: 2.5rem;
+                margin-bottom: 10px;
+                font-weight: 700;
+            }
+
+            .header p {
+                color: #7f8c8d;
+                font-size: 1.1rem;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #4a6fa5;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+            }
+
+            .card h3 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                font-size: 1.2rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .card .value {
+                font-size: 2.2rem;
+                font-weight: 700;
+                color: #4a6fa5;
+            }
+
+            .card .subtext {
+                color: #7f8c8d;
+                font-size: 0.9rem;
+                margin-top: 5px;
+            }
+
+        .orders-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f1f1;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px #f1f1f1;
+        }
+
+            .orders-table thead {
+                background-color: #4a6fa5;
+                color: white;
+            }
+
+            .orders-table th {
+                padding: 18px 15px;
+                text-align: left;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+            }
+
+            .orders-table tbody tr {
+                border-bottom: 1px solid #f1f1f1;
+                transition: background-color 0.2s ease;
+            }
+
+                .orders-table tbody tr:hover {
+                    background-color: #f9fbfd;
+                }
+
+            .orders-table td {
+                padding: 16px 15px;
+                color: #555;
+            }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .product-info h4 {
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .product-info p {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 20px;
+                color: #ddd;
+            }
+
+        @@media (max-width: 992px) {
+            .orders-table
+
+        {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        .summary-cards {
+            grid-template-columns: 1fr;
+        }
+
+        }
+
+        @@media (max-width: 576px) {
+            .container
+
+        {
+            padding: 10px;
+        }
+
+        .header, .orders-section {
+            padding: 20px 15px;
+        }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+        .card {
+            padding: 20px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-shopping-cart"></i> Productos Consumidos</h1>
+            <p>CUENTA INDIVIDUAL</p>
+        </header>
+
+        <main class="dashboard-container">
+            <div class="summary-cards">
+                <div class="card">
+                    <h3><i class="fas fa-box-open"></i> Total Productos</h3>
+                    <div class="value">3</div>
+                    <div class="subtext">Productos diferentes consumidos</div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-dollar-sign"></i> Valor Total</h3>
+                    <div class="value">$105.00</div>
+                    <div class="subtext">Valor total de productos consumidos</div>
+                </div>
+            </div>
+
+            <section class="orders-section">
+                <h2 class="section-title"><i class="fas fa-list-alt"></i> Detalle de Pedidos</h2>
+
+                <div class="table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID Pedido</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Valor Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD-78901</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>ENSALADA VERDE</h4>
+                                            <p>Plato Fuerte</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span class="">$10.00</span></td>
+                                <td class="price">$10.00</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-78902</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>LOMO DE ATÚN (120 GR)</h4>
+                                            <p>Plato Fuerte</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span>$45.00</span></td>
+                                <td class="price">$45.00</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-78903</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>LICOR 43 BOT</h4>
+                                            <p>Bebidas</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span>$50.00</span></td>
+                                <td class="price">$50.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+@*                 <div class="empty-state" style="text-align: right;">                    
+                    <input type="submit" value="Pagar Cuenta" class="btn btn-primary calendar-table" onclick="EjecutarAccionFormulario('../../Operacion/Reservacion/GuardarReservacion', 'post', 'frGenerico'); return false;" />
+                </div> *@
+
+                <!-- Estado vacío (comentado, solo para demostración) -->
+                <!--
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>No hay pedidos para mostrar</h3>
+                    <p>Los pedidos aparecerán aquí cuando sean realizados por los clientes.</p>
+                </div>
+                -->
+            </section>
+        </main>
+
+    </div>
+
+    <script>
+        // Script para resaltar filas al pasar el mouse
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('.orders-table tbody tr');
+
+            rows.forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#f0f7ff';
+                });
+
+                row.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+            });
+
+            // Simulación de actualización de datos
+            function updateTime() {
+                const now = new Date();
+                const options = {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                };
+                const timeString = now.toLocaleDateString('es-ES', options);
+
+                // Actualizar el pie de página con la hora actual
+                document.querySelector('.footer p').innerHTML =
+                    `Sistema de Gestión de Productos Consumidos &copy; 2023 | Actualizado: ${timeString}`;
+            }
+
+            // Actualizar cada minuto
+            updateTime();
+            setInterval(updateTime, 60000);
+        });
+    </script>
+</body>
+</html>

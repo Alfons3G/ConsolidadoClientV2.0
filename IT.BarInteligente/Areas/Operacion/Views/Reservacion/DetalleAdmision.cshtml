@@ -1,92 +1,256 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoPersonaReservacion>
+﻿@model IT.Model.Entidades.DtoReservacion
 <div class="col-xl-12">
-    <div id="panel-1" class="panel">
+
         <div class="panel-hdr">
             <h2>
-                RESERVA ID:  <span class="fw-300">@Model.First().Id</span>
+                RESERVA ID:  <span class="fw-300">@Model.Id</span>
             </h2>
-            <div class="panel-toolbar">
-                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Create', 'get')" role="button">
-                    Nueva Reservación
-                </a>
-            </div>
         </div>
-        <div class="panel-container show">
-            <div   class="panel-content">
-                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
-                    <thead class="bg-primary-600">
-                        <tr>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Id)
-                            </th>
-
-                            <th>
-                                @Html.DisplayNameFor(model => model.FechaReserva)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Identificacion)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Nombre)
-                            </th>
-
-                            <th>
-                                @Html.DisplayNameFor(model => model.Email)
-                            </th>
-
-                            <th>
-                                @Html.DisplayNameFor(model => model.Telefono)
-                            </th>
-                            <th></th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Id)
-                                </td>
-
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.FechaReserva)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Identificacion)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Nombre)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Email)
-                                </td>
-
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Telefono)
-                                </td>
-
-                                <td style="width: 46px;">
-                                    <!-- a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Reservacion/Edit/@item.Id', 'get')" role="button">
-                                        <i class="fal fa-edit"></i>
-                                    </a-->
-                                    <input type="checkbox"  />
-
-                                </td>
-
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <div class="panel-container show">
+        <div class="panel-content">
+            <!-- Botón para agregar nueva fila -->
+            <div class="text-right mb-3">
+                <button type="button" id="btnAgregarFila" class="btn btn-success">
+                    <i class="fal fa-plus"></i> Agregar Persona
+                </button>
             </div>
+
+            <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                <thead class="bg-primary-600">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Id)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Identificacion)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Apellido)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Telefono)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Rol)</th>
+                        <th>Eliminar</th>
+                    </tr>
+                </thead>
+                <tbody id="tblPersonas">
+                    @foreach (var item in Model.ReservacionPersona)
+                    {
+                        <tr data-id="@item.Id">
+                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Identificacion)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Nombre)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Apellido)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Telefono)</td>
+                            <td>
+                                @if(item.Rol == 1){
+                                    <button type="button" class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Representante" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                }else{
+                                    <button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Invitado" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                }                            
+                            </td>
+                            <td style="width: 100px;">
+                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                    <i class="fal fa-times"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
-<form id="frGenerico">@Html.AntiForgeryToken()</form>
+    </div>
 
+<form id="frGenerico">@Html.AntiForgeryToken()
+    <input type="hidden" id="ReservacionId" name="ReservacionId" value="@Model.Id" />
+    <input type="hidden" id="Id" name="Id" value="" />
+</form>
 
+<script>
+    InicializarTabla("../../Operacion/Reservacion/EliminarReservacionPersona", "put", "frGenerico", "dtGenerico");
+</script>
+
+<!-- Template para nueva fila (oculto) -->
+<script type="text/template" id="templateNuevaFila">
+    <tr data-id="0" data-nuevo="true">
+        <td><span class="nuevo-id">Nuevo</span></td>
+        <td><input type="text" class="form-control input-sm campo-editable" data-field="identificacion" placeholder="Identificación" onblur="javascript:ConsultarDatosPorCedulaGrid('../../Administracion/Persona/GuardarReservaPersonaGrid?ReservaId=' + @Model.Id + '&Identificacion=' + this.value, 'GET', 'frGenerico', this);"></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td style="width: 100px;">
+            <button class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed btn-cancelar">
+                <i class="fal fa-times"></i>
+            </button>
+        </td>
+    </tr>
+</script>
 
 
 <script>
-    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+    // Inicializar cuando se carga la vista parcial
+    $(function() {
+        inicializarTablaPersonas();
+
+        // También inicializar si se carga dinámicamente
+        if (typeof inicializarTablaPersonas === 'function') {
+            inicializarTablaPersonas();
+        }
+    });
+
+    function inicializarTablaPersonas() {
+        console.log('Inicializando tabla de personas...');
+
+        // Variable para controlar si ya hay una fila en edición
+        var filaEnEdicion = false;
+
+        // Agregar nueva fila
+        $('#btnAgregarFila').off('click').on('click', function() {
+            if (filaEnEdicion) {
+                alert('Ya hay una fila en edición. Guarda o cancela primero.');
+                return;
+            }
+
+            var template = $('#templateNuevaFila').html();
+            $('#tblPersonas').append(template);
+
+            filaEnEdicion = true;
+
+            // Enfocar el primer campo
+            setTimeout(function() {
+                $('#tblPersonas tr[data-nuevo="true"]').find('input').first().focus();
+            }, 100);
+        });
+
+        // Guardar nueva fila
+        $(document).off('click', '.btn-guardar-nuevo').on('click', '.btn-guardar-nuevo', function() {
+            var fila = $(this).closest('tr');
+            var datos = obtenerDatosFila(fila);
+
+            // Validar campos requeridos
+            if (!validarDatos(datos)) {
+                alert('Por favor complete todos los campos requeridos');
+                return;
+            }
+
+            // Deshabilitar botones durante el guardado
+            var $btn = $(this);
+            $btn.prop('disabled', true);
+            fila.find('.btn-cancelar').prop('disabled', true);
+
+            // Enviar datos por AJAX
+            $.ajax({
+                url: '@Url.Action("CrearReservacionPersona", "TuControlador")',
+                type: 'POST',
+                data: {
+                    Identificacion: datos.identificacion,
+                    Nombre: datos.nombre,
+                    Apellido: datos.apellido,
+                    Telefono: datos.telefono,
+                    Rol: datos.rol,
+                    ReservacionId: @Model.Id
+                },
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        actualizarFilaConRespuesta(fila, response.data);
+                        convertirFilaAVisualizacion(fila);
+                        filaEnEdicion = false;
+                        alert('Persona agregada exitosamente');
+                    } else {
+                        alert('Error: ' + response.message);
+                        $btn.prop('disabled', false);
+                        fila.find('.btn-cancelar').prop('disabled', false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al guardar: ' + error);
+                    $btn.prop('disabled', false);
+                    fila.find('.btn-cancelar').prop('disabled', false);
+                }
+            });
+        });
+
+        // Cancelar nueva fila
+        $(document).off('click', '.btn-cancelar').on('click', '.btn-cancelar', function() {
+            $(this).closest('tr').remove();
+            filaEnEdicion = false;
+        });
+
+        // Eliminar fila existente
+        $(document).off('click', '.btn-eliminar').on('click', '.btn-eliminar', function() {
+            if (!confirm('¿Está seguro de eliminar esta persona?')) {
+                return;
+            }
+
+            var fila = $(this).closest('tr');
+            var id = fila.data('id');
+
+            $.ajax({
+                url: '@Url.Action("EliminarReservacionPersona", "TuControlador")/' + id,
+                type: 'DELETE',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        fila.remove();
+                        alert('Persona eliminada exitosamente');
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error al eliminar: ' + error);
+                }
+            });
+        });
+
+        // Funciones auxiliares
+        function obtenerDatosFila(fila) {
+            return {
+                identificacion: fila.find('[data-field="identificacion"]').val(),
+                nombre: fila.find('[data-field="nombre"]').val(),
+                apellido: fila.find('[data-field="apellido"]').val(),
+                telefono: fila.find('[data-field="telefono"]').val(),
+                rol: fila.find('[data-field="rol"]').val()
+            };
+        }
+
+        function validarDatos(datos) {
+            if (!datos.identificacion || datos.identificacion.trim() === '') return false;
+            if (!datos.nombre || datos.nombre.trim() === '') return false;
+            if (!datos.apellido || datos.apellido.trim() === '') return false;
+            if (!datos.rol || datos.rol.trim() === '') return false;
+            return true;
+        }
+
+        function actualizarFilaConRespuesta(fila, data) {
+            fila.removeAttr('data-nuevo');
+            fila.attr('data-id', data.id);
+
+            fila.find('td').eq(0).html('<span>' + data.id + '</span>');
+            fila.find('td').eq(1).html('<span>' + data.identificacion + '</span>');
+            fila.find('td').eq(2).html('<span>' + data.nombre + '</span>');
+            fila.find('td').eq(3).html('<span>' + data.apellido + '</span>');
+            fila.find('td').eq(4).html('<span>' + data.telefono + '</span>');
+            fila.find('td').eq(5).html('<span>' + data.rol + '</span>');
+
+            fila.find('td').eq(6).html(`
+                <button class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed btn-eliminar">
+                    <i class="fal fa-times"></i>
+                </button>
+            `);
+        }
+
+        function convertirFilaAVisualizacion(fila) {
+            fila.find('.campo-editable').each(function() {
+                var valor = $(this).val();
+                $(this).replaceWith('<span>' + valor + '</span>');
+            });
+        }
+    }
+
+    // Exportar función para poder llamarla desde fuera
+    if (typeof window.inicializarTablaPersonas === 'undefined') {
+        window.inicializarTablaPersonas = inicializarTablaPersonas;
+    }
 </script>

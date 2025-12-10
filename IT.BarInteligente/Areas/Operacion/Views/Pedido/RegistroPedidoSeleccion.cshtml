@@ -1,0 +1,1013 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Pedidos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .panel-hdr {
+            background: linear-gradient(135deg, var(--secondary), var(--dark));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .panel-hdr h2 {
+                font-size: 1.8rem;
+                font-weight: 600;
+            }
+
+        .panel-toolbar {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background-color: #2980b9;
+                transform: translateY(-2px);
+            }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+            .btn-success:hover {
+                background-color: #27ae60;
+                transform: translateY(-2px);
+            }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+            .btn-warning:hover {
+                background-color: #e67e22;
+                transform: translateY(-2px);
+            }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+            .btn-danger:hover {
+                background-color: #c0392b;
+                transform: translateY(-2px);
+            }
+
+        .btn:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary);
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+
+        .col-md-6 {
+            flex: 0 0 50%;
+            padding: 0 10px;
+        }
+
+        .col-md-4 {
+            flex: 0 0 33.333%;
+            padding: 0 10px;
+        }
+
+        .col-md-3 {
+            flex: 0 0 25%;
+            padding: 0 10px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+            .table th, .table td {
+                padding: 12px 15px;
+                text-align: left;
+                border-bottom: 1px solid #eee;
+            }
+
+            .table th {
+                background-color: #f8f9fa;
+                font-weight: 600;
+                color: var(--dark);
+            }
+
+            .table tr:hover {
+                background-color: #f8f9fa;
+            }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .qr-scanner-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        #qr-video {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .qr-frame {
+            width: 70%;
+            height: 70%;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
+            box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.5);
+        }
+
+        .scanner-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background-color: var(--success);
+        }
+
+        .status-inactive {
+            background-color: var(--danger);
+        }
+
+        .camera-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+        }
+
+        .camera-icon {
+            font-size: 1.5rem;
+        }
+
+        .camera-checking {
+            color: var(--warning);
+        }
+
+        .camera-available {
+            color: var(--success);
+        }
+
+        .camera-unavailable {
+            color: var(--danger);
+        }
+
+        .permission-request {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .camera-selection {
+            margin-top: 10px;
+        }
+
+        .camera-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+
+        @@media (max-width: 768px) {
+            .col-md-6, .col-md-4, .col-md-3
+
+        {
+            flex: 0 0 100%;
+        }
+
+        .panel-hdr {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .scanner-controls {
+            flex-direction: column;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel-hdr">
+            <h2>REGISTRAR PEDIDOS<span class="fw-300"><i></i></span></h2>
+            <div class="panel-toolbar">
+                Agregar Funcionalidad para abrir la camara y leer un código qr
+            </div>
+        </div>
+
+        <div class="alert alert-success" id="successAlert">
+            <i class="fas fa-check-circle"></i> <span id="successMessage">Pedido registrado exitosamente.</span>
+        </div>
+
+        <div class="alert alert-danger" id="errorAlert">
+            <i class="fas fa-exclamation-circle"></i> <span id="errorMessage">Error al procesar el pedido. Inténtelo de nuevo.</span>
+        </div>
+
+        <div class="alert alert-warning" id="cameraAlert">
+            <i class="fas fa-exclamation-triangle"></i> <span id="cameraMessage">Verificando disponibilidad de cámara...</span>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Información del Pedido</div>
+                <div>
+                    <button class="btn btn-primary" id="scanQRBtn" disabled>
+                        <i class="fas fa-qrcode"></i> Escanear Código QR
+                    </button>
+                </div>
+            </div>
+
+            <div class="camera-status">
+                <i class="fas fa-camera camera-icon camera-checking" id="cameraStatusIcon"></i>
+                <div>
+                    <strong>Estado de la cámara:</strong>
+                    <span id="cameraStatusText">Verificando...</span>
+                </div>
+            </div>
+
+            <div class="permission-request" id="permissionRequest">
+                <p><strong>Permiso de cámara requerido</strong></p>
+                <p>Para escanear códigos QR, necesitamos acceso a tu cámara. Por favor, permite el acceso cuando se te solicite.</p>
+                <div class="camera-selection" id="cameraSelection" style="display: none;">
+                    <label class="form-label" for="cameraSelect">Seleccionar cámara:</label>
+                    <select class="camera-select" id="cameraSelect"></select>
+                </div>
+                <button class="btn btn-primary" id="requestPermissionBtn" style="margin-top: 10px;">
+                    <i class="fas fa-camera"></i> Permitir Acceso a la Cámara
+                </button>
+            </div>
+
+            <div class="qr-scanner-container" id="qrScanner">
+                <video id="qr-video"></video>
+                <div class="qr-overlay">
+                    <div class="qr-frame"></div>
+                </div>
+                <div class="scanner-controls">
+                    <button class="btn btn-warning" id="switchCameraBtn" style="display: none;">
+                        <i class="fas fa-sync-alt"></i> Cambiar Cámara
+                    </button>
+                    <button class="btn btn-danger" id="stopScannerBtn">
+                        <i class="fas fa-stop"></i> Detener Escáner
+                    </button>
+                </div>
+            </div>
+
+            <form id="orderForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="orderId">ID del Pedido</label>
+                            <input type="text" class="form-control" id="orderId" placeholder="Ingrese ID del pedido" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="clientName">Nombre del Cliente</label>
+                            <input type="text" class="form-control" id="clientName" placeholder="Ingrese nombre del cliente">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="orderDate">Fecha del Pedido</label>
+                            <input type="date" class="form-control" id="orderDate">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="deliveryDate">Fecha de Entrega</label>
+                            <input type="date" class="form-control" id="deliveryDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label" for="productCode">Código del Producto</label>
+                            <input type="text" class="form-control" id="productCode" placeholder="Código del producto">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label" for="productName">Nombre del Producto</label>
+                            <input type="text" class="form-control" id="productName" placeholder="Nombre del producto">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label" for="quantity">Cantidad</label>
+                            <input type="number" class="form-control" id="quantity" placeholder="Cantidad" min="1" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="notes">Notas Adicionales</label>
+                    <textarea class="form-control" id="notes" rows="3" placeholder="Agregue notas adicionales aquí"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <button type="button" class="btn btn-success" id="addProductBtn">
+                        <i class="fas fa-plus"></i> Agregar Producto
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <!-- Los productos agregados aparecerán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group" style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-warning" id="clearFormBtn">
+                        <i class="fas fa-undo"></i> Limpiar Formulario
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Registrar Pedido
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Pedidos Registrados</div>
+                <div>
+                    <span class="status-indicator status-active"></span>
+                    <span>Activo</span>
+                    <span class="status-indicator status-inactive" style="margin-left: 15px;"></span>
+                    <span>Inactivo</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID Pedido</th>
+                            <th>Cliente</th>
+                            <th>Fecha Pedido</th>
+                            <th>Fecha Entrega</th>
+                            <th>Productos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ORD-001</td>
+                            <td>Juan Pérez</td>
+                            <td>15/06/2023</td>
+                            <td>20/06/2023</td>
+                            <td>3 productos</td>
+                            <td><span class="badge badge-success">Completado</span></td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 5px 10px;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>ORD-002</td>
+                            <td>María González</td>
+                            <td>16/06/2023</td>
+                            <td>22/06/2023</td>
+                            <td>2 productos</td>
+                            <td><span class="badge badge-warning">Pendiente</span></td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 5px 10px;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>ORD-003</td>
+                            <td>Carlos Rodríguez</td>
+                            <td>17/06/2023</td>
+                            <td>25/06/2023</td>
+                            <td>5 productos</td>
+                            <td><span class="badge badge-danger">Cancelado</span></td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 5px 10px;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generar ID de pedido automáticamente
+            document.getElementById('orderId').value = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+
+            // Establecer fecha actual como fecha de pedido
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('orderDate').value = today;
+
+            // Establecer fecha de entrega predeterminada (5 días después)
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + 5);
+            document.getElementById('deliveryDate').value = deliveryDate.toISOString().split('T')[0];
+
+            // Referencias a elementos
+            const scanQRBtn = document.getElementById('scanQRBtn');
+            const qrScanner = document.getElementById('qrScanner');
+            const stopScannerBtn = document.getElementById('stopScannerBtn');
+            const switchCameraBtn = document.getElementById('switchCameraBtn');
+            const video = document.getElementById('qr-video');
+            const orderForm = document.getElementById('orderForm');
+            const addProductBtn = document.getElementById('addProductBtn');
+            const clearFormBtn = document.getElementById('clearFormBtn');
+            const productTableBody = document.getElementById('productTableBody');
+            const successAlert = document.getElementById('successAlert');
+            const errorAlert = document.getElementById('errorAlert');
+            const cameraAlert = document.getElementById('cameraAlert');
+            const cameraStatusIcon = document.getElementById('cameraStatusIcon');
+            const cameraStatusText = document.getElementById('cameraStatusText');
+            const permissionRequest = document.getElementById('permissionRequest');
+            const requestPermissionBtn = document.getElementById('requestPermissionBtn');
+            const cameraSelection = document.getElementById('cameraSelection');
+            const cameraSelect = document.getElementById('cameraSelect');
+
+            let stream = null;
+            let scanning = false;
+            let cameras = [];
+            let currentCameraIndex = 0;
+
+            // Verificar disponibilidad de cámara al cargar la página
+            checkCameraAvailability();
+
+            // Función para verificar la disponibilidad de la cámara
+            async function checkCameraAvailability() {
+                updateCameraStatus('checking', 'Verificando disponibilidad de cámara...');
+
+                if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                    updateCameraStatus('unavailable', 'API de medios no disponible en este navegador');
+                    showCameraAlert('error', 'Tu navegador no soporta la funcionalidad de cámara.');
+                    return;
+                }
+
+                try {
+                    // Verificar si ya tenemos permisos enumerando dispositivos
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoDevices = devices.filter(device => device.kind === 'videoinput');
+
+                    if (videoDevices.length === 0) {
+                        updateCameraStatus('unavailable', 'No se detectaron cámaras');
+                        showCameraAlert('error', 'No se detectaron cámaras en tu dispositivo.');
+                        permissionRequest.style.display = 'block';
+                        return;
+                    }
+
+                    // Verificar si tenemos permisos (los dispositivos tendrán label si tenemos permisos)
+                    const hasPermission = videoDevices.some(device => device.label);
+
+                    if (hasPermission) {
+                        updateCameraStatus('available', 'Cámara disponible');
+                        scanQRBtn.disabled = false;
+                        loadCameras();
+                    } else {
+                        updateCameraStatus('permission-needed', 'Permiso de cámara requerido');
+                        showCameraAlert('warning', 'Se necesita permiso para acceder a la cámara.');
+                        permissionRequest.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error al verificar cámaras:', error);
+                    updateCameraStatus('unavailable', 'Error al verificar cámaras');
+                    showCameraAlert('error', 'Error al verificar la disponibilidad de la cámara.');
+                    permissionRequest.style.display = 'block';
+                }
+            }
+
+            // Función para cargar la lista de cámaras disponibles
+            async function loadCameras() {
+                try {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    cameras = devices.filter(device => device.kind === 'videoinput');
+
+                    if (cameras.length > 1) {
+                        cameraSelection.style.display = 'block';
+                        cameraSelect.innerHTML = '';
+
+                        cameras.forEach((camera, index) => {
+                            const option = document.createElement('option');
+                            option.value = index;
+                            option.textContent = camera.label || `Cámara ${index + 1}`;
+                            cameraSelect.appendChild(option);
+                        });
+
+                        cameraSelect.addEventListener('change', function() {
+                            currentCameraIndex = parseInt(this.value);
+                            if (scanning) {
+                                stopQRScanner();
+                                startQRScanner();
+                            }
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error al cargar cámaras:', error);
+                }
+            }
+
+            // Función para actualizar el estado de la cámara en la UI
+            function updateCameraStatus(status, text) {
+                cameraStatusText.textContent = text;
+
+                // Remover todas las clases de estado
+                cameraStatusIcon.classList.remove('camera-checking', 'camera-available', 'camera-unavailable');
+
+                switch(status) {
+                    case 'checking':
+                        cameraStatusIcon.classList.add('camera-checking');
+                        break;
+                    case 'available':
+                        cameraStatusIcon.classList.add('camera-available');
+                        break;
+                    case 'unavailable':
+                    case 'permission-needed':
+                        cameraStatusIcon.classList.add('camera-unavailable');
+                        break;
+                }
+            }
+
+            // Función para mostrar alertas de cámara
+            function showCameraAlert(type, message) {
+                cameraAlert.style.display = 'block';
+                cameraAlert.className = `alert alert-${type}`;
+                document.getElementById('cameraMessage').textContent = message;
+            }
+
+            // Función para ocultar alertas de cámara
+            function hideCameraAlert() {
+                cameraAlert.style.display = 'none';
+            }
+
+            // Función para solicitar permisos de cámara
+            async function requestCameraPermission() {
+                try {
+                    updateCameraStatus('checking', 'Solicitando permiso de cámara...');
+
+                    // Solicitar acceso a la cámara
+                    const testStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: "environment" }
+                    });
+
+                    // Detener el stream de prueba
+                    testStream.getTracks().forEach(track => track.stop());
+
+                    // Actualizar estado
+                    updateCameraStatus('available', 'Cámara disponible');
+                    hideCameraAlert();
+                    permissionRequest.style.display = 'none';
+                    scanQRBtn.disabled = false;
+
+                    // Cargar lista de cámaras
+                    loadCameras();
+
+                    showAlert(successAlert, 'Permiso de cámara concedido correctamente.');
+                } catch (error) {
+                    console.error('Error al solicitar permiso de cámara:', error);
+                    updateCameraStatus('unavailable', 'Permiso de cámara denegado');
+
+                    let errorMessage = 'No se pudo acceder a la cámara. ';
+
+                    if (error.name === 'NotAllowedError') {
+                        errorMessage += 'Permiso denegado por el usuario.';
+                    } else if (error.name === 'NotFoundError') {
+                        errorMessage += 'No se encontró ninguna cámara.';
+                    } else if (error.name === 'NotSupportedError') {
+                        errorMessage += 'El navegador no soporta esta funcionalidad.';
+                    } else if (error.name === 'NotReadableError') {
+                        errorMessage += 'La cámara ya está en uso por otra aplicación.';
+                    } else {
+                        errorMessage += 'Error desconocido.';
+                    }
+
+                    showCameraAlert('error', errorMessage);
+                }
+            }
+
+            // Función para iniciar el escáner QR
+            function startQRScanner() {
+                if (!scanQRBtn.disabled) {
+                    qrScanner.style.display = 'block';
+
+                    const constraints = {
+                        video: {
+                            facingMode: "environment"
+                        }
+                    };
+
+                    // Si hay múltiples cámaras, usar la seleccionada
+                    if (cameras.length > 0 && cameras[currentCameraIndex]) {
+                        constraints.video = {
+                            deviceId: { exact: cameras[currentCameraIndex].deviceId }
+                        };
+                    }
+
+                    navigator.mediaDevices.getUserMedia(constraints)
+                        .then(function(mediaStream) {
+                            stream = mediaStream;
+                            video.srcObject = stream;
+                            video.setAttribute("playsinline", true);
+                            video.play();
+                            scanning = true;
+
+                            // Mostrar botón para cambiar cámara si hay más de una
+                            if (cameras.length > 1) {
+                                switchCameraBtn.style.display = 'inline-flex';
+                            }
+
+                            requestAnimationFrame(scanQRCode);
+                        })
+                        .catch(function(err) {
+                            console.error("Error al acceder a la cámara: ", err);
+                            showAlert(errorAlert, "No se pudo acceder a la cámara. Asegúrese de permitir el acceso a la cámara.");
+                            stopQRScanner();
+                        });
+                }
+            }
+
+            // Función para detener el escáner QR
+            function stopQRScanner() {
+                scanning = false;
+                qrScanner.style.display = 'none';
+                switchCameraBtn.style.display = 'none';
+
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+            }
+
+            // Función para cambiar entre cámaras
+            function switchCamera() {
+                if (cameras.length > 1) {
+                    currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+
+                    if (scanning) {
+                        stopQRScanner();
+                        startQRScanner();
+                    }
+                }
+            }
+
+            // Función para escanear códigos QR
+            function scanQRCode() {
+                if (!scanning) return;
+
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                    if (code) {
+                        // Simular que el código QR contiene información del producto
+                        const productData = parseQRData(code.data);
+                        document.getElementById('productCode').value = productData.code;
+                        document.getElementById('productName').value = productData.name;
+
+                        stopQRScanner();
+                        showAlert(successAlert, "Código QR escaneado correctamente.");
+                    }
+                }
+
+                requestAnimationFrame(scanQRCode);
+            }
+
+            // Función para simular el análisis de datos QR
+            function parseQRData(qrData) {
+                // En una implementación real, aquí se procesaría el contenido del QR
+                // Por ahora, simulamos datos de producto
+                const products = [
+                    { code: "PROD-001", name: "Laptop Dell XPS 13" },
+                    { code: "PROD-002", name: "Mouse Inalámbrico Logitech" },
+                    { code: "PROD-003", name: "Teclado Mecánico RGB" },
+                    { code: "PROD-004", name: "Monitor 24\" Full HD" },
+                    { code: "PROD-005", name: "Disco Duro Externo 1TB" }
+                ];
+
+                // Simulamos que el QR contiene un índice de producto
+                const productIndex = Math.floor(Math.random() * products.length);
+                return products[productIndex];
+            }
+
+            // Función para mostrar alertas
+            function showAlert(alertElement, message) {
+                const messageElement = alertElement.querySelector('span');
+                if (messageElement) {
+                    messageElement.textContent = message;
+                }
+                alertElement.style.display = 'block';
+                setTimeout(() => {
+                    alertElement.style.display = 'none';
+                }, 5000);
+            }
+
+            // Función para agregar producto a la tabla
+            function addProductToTable() {
+                const code = document.getElementById('productCode').value;
+                const name = document.getElementById('productName').value;
+                const quantity = document.getElementById('quantity').value;
+
+                if (!code || !name || !quantity) {
+                    showAlert(errorAlert, "Por favor, complete todos los campos del producto.");
+                    return;
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${code}</td>
+                    <td>${name}</td>
+                    <td>${quantity}</td>
+                    <td>
+                        <button class="btn btn-danger" style="padding: 5px 10px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+
+                // Agregar evento para eliminar producto
+                row.querySelector('button').addEventListener('click', function() {
+                    row.remove();
+                });
+
+                productTableBody.appendChild(row);
+
+                // Limpiar campos del producto
+                document.getElementById('productCode').value = '';
+                document.getElementById('productName').value = '';
+                document.getElementById('quantity').value = '1';
+
+                showAlert(successAlert, "Producto agregado correctamente.");
+            }
+
+            // Función para limpiar el formulario
+            function clearForm() {
+                orderForm.reset();
+                productTableBody.innerHTML = '';
+
+                // Generar nuevo ID de pedido
+                document.getElementById('orderId').value = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+
+                // Restablecer fechas
+                document.getElementById('orderDate').value = today;
+                const newDeliveryDate = new Date();
+                newDeliveryDate.setDate(newDeliveryDate.getDate() + 5);
+                document.getElementById('deliveryDate').value = newDeliveryDate.toISOString().split('T')[0];
+
+                showAlert(successAlert, "Formulario limpiado correctamente.");
+            }
+
+            // Event Listeners
+            scanQRBtn.addEventListener('click', startQRScanner);
+            stopScannerBtn.addEventListener('click', stopQRScanner);
+            switchCameraBtn.addEventListener('click', switchCamera);
+            requestPermissionBtn.addEventListener('click', requestCameraPermission);
+            addProductBtn.addEventListener('click', addProductToTable);
+            clearFormBtn.addEventListener('click', clearForm);
+
+            orderForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                // Validar que hay productos en la tabla
+                if (productTableBody.children.length === 0) {
+                    showAlert(errorAlert, "Debe agregar al menos un producto al pedido.");
+                    return;
+                }
+
+                // Simular envío del formulario
+                setTimeout(() => {
+                    showAlert(successAlert, "Pedido registrado exitosamente.");
+                    clearForm();
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

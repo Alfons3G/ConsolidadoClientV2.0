@@ -1,93 +1,196 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+﻿@model IT.Model.Entidades.DtoReservacion;
+
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
+
         <div class="panel-hdr">
             <h2>
-                FECHA RESERVACIONES:  <span class="fw-300">@DateTime.Now.ToString("yyyy-MM-dd")</span>
+                ADMINISTRAR ADMINISONES<span class="fw-300"><i></i></span>
             </h2>
             <div class="panel-toolbar">
-                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Reserva/Create', 'get')" role="button">
-                    Nueva Reservación
-                </a>
             </div>
         </div>
+
+
         <div class="panel-container show">
-            <div   class="panel-content">
-                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
-                    <thead class="bg-primary-600">
-                        <tr>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Id)
-                            </th>
 
-                            <th>
-                                @Html.DisplayNameFor(model => model.FechaReserva)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Identificacion)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Representante)
-                            </th>
+            <div id="panel-5" class="panel">
+                <div class="panel-hdr">
+                    <div class="panel-toolbar">
+                        <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+                        <button class="btn btn-panel" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></button>
+                    </div>
+                </div>
+                <div class="panel-container show">
+                    <div class="panel-content">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#tab_borders_icons-1" role="tab"><i class="fal fa-home mr-1"></i>Registro Individual</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#tab_borders_icons-2" role="tab"><i class="fal fa-user mr-1"></i> Carga por Archivo</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content border border-top-0 p-3">
+                            <div class="tab-pane fade show active" id="tab_borders_icons-1" role="tabpanel">
+                                <form asp-action="Administracion/Empresa/create" id="frGenerico" class="needs-validation" autocomplete="off">
 
-                            <th>
-                                @Html.DisplayNameFor(model => model.Email)
-                            </th>
+                                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                                    @Html.AntiForgeryToken()
 
-                            <th>
-                                @Html.DisplayNameFor(model => model.Telefono)
-                            </th>
-                            <th></th>
 
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model)
-                        {
-                            <tr>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Id)
-                                </td>
 
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.FechaReserva)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Identificacion)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Representante)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Email)
-                                </td>
+                                    <div class="form-row">
 
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Telefono)
-                                </td>
+                                        <div class="form-group col-md-6 mb-4">
+                                            <label class="form-label" for="Id">Reserva Id</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text">@@</span>
+                                                </div>
+                                                <input type="hidden"
+                                                       id="Id"
+                                                       name="Id"
+                                                       class="form-control"
+                                                       value="@Html.DisplayFor(model => model.Id)"
+                                                       readonly>
+                                            </div>
+                                        </div>
 
-                                <td style="width: 46px;">
-                                    <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/@item.Id', 'get')" role="button">
-                                        <i class="fal fa-edit"></i>
-                                    </a>
-                                    <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
-                                        <i class="fal fa-times"></i>
-                                    </a>
-                                </td>
+                                        <div class="form-group col-md-6 mb-4">
+                                            <label class="form-label" for="Fecha">Fecha Reserva</label>
+                                            <div class="input-group">
+                                                <input type="text" id="Fecha" name="Fecha" class="form-control" value="">
+                                            </div>
+                                        </div>
 
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4 mb-3">
+                                            <label class="form-label" for="Identificacion">Identificación</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                                </div>
+                                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido" minlength="2" maxlength="250" onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/GuardarReservaPersonaGrid?Identificacion=' + this.value, 'GET', 'frGenerico');">
+                                                <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control requerido" minlength="2" maxlength="20">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-md-4 mb-3">
+                                            <label class="form-label" for="Apellidos">Apellidos</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                                </div>
+                                                <input type="text" id="Apellidos" name="Apellidos" class="form-control requerido" aria-label="Apellidos" aria-describedby="basic-addon1" minlength="2" maxlength="250">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-md-4 mb-3">
+                                            <label class="form-label" for="Nombres">Nombres</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
+                                                </div>
+                                                <input type="text" id="Nombres" name="Nombres" class="form-control requerido" aria-label="Nombres" aria-describedby="basic-addon1" minlength="2" maxlength="250" >
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+
+                                    <div class="form-group" style="text-align: right;">
+                                       
+                                        <input type="submit" value="Cancelar" style="margin: 15px" class="btn btn-warning waves-effect waves-themed" onclick="EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/@Model.Id', 'GET'); return false;" />
+
+
+                                        <input type="submit" value="Guardar" class="btn btn-primary calendar-table" onclick="EjecutarAccionFormulario('../../Operacion/Reservacion/GuardarReservacion', 'post', 'frGenerico'); return false;" />
+
+                                    </div>
+
+                                </form>
+
+                            </div>
+                            <div class="tab-pane fade" id="tab_borders_icons-2" role="tabpanel">
+                                <form asp-action="../../Operacion/Reservacion/SubirExcel" method="post" enctype="multipart/form-data">
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <div class="form-text">
+                                                <input type="hidden"
+                                                       id="Id"
+                                                       name="Id"
+                                                       class="form-control"
+                                                       value="@Html.DisplayFor(model => model.Id)"
+                                                       readonly>
+                                                El archivo Excel debe contener las columnas: Identificación, Nombres, Apellidos, Anfitrión
+                                            </div>
+                                        </div>
+                                        <div class="card-body" style="text-align: right;">
+                                            <div class="mb-3">
+                                                <label asp-for="ArchivoExcel" class="form-label"></label>
+                                                <input asp-for="ArchivoExcel" type="file" class="form-control"
+                                                       accept=".xlsx,.xls" />
+                                                <span asp-validation-for="ArchivoExcel" class="text-danger"></span>
+
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-upload"></i> Subir y Procesar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
-<form id="frGenerico">@Html.AntiForgeryToken()</form>
 
 
+<script languaje="javascript">
+    if($("#Id").val() == "")
+        $("#Id").val("0");
 
+    InicializarFormulario("frGenerico");
+</script>
 
 <script>
-    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+            Identificacion.addEventListener('blur', function() {
+                const cedula = cedulaInput.value.trim();
+
+                alert("llega");
+                
+            });
+
+        });
+
+        $("#Fecha").datepicker({
+            dateFormat: 'yyyy-MM-dd',
+            onSelect: function(dateText, inst) {
+                const fecha = $(this).datepicker('getDate');
+                if (fecha) {
+                    const anio = fecha.getFullYear();
+                    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+                    const dia = String(fecha.getDate()).padStart(2, '0');
+                    $("#FechaReserva").val(anio + "-" + mes + "-" + dia);
+                }
+            }
+        });
+
 </script>
+
+ 
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+

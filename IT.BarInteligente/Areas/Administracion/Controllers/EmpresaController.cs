@@ -49,7 +49,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 {
                     objEmpresa = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objEmpresa) as MEEmpresa;
                     objEmpresa.Estado = true;
-                    MEMensaje<MEEmpresa> lstEmpresa = await ApiClientFactory.Instance.InsertarEntidad<MEEmpresa>(objEmpresa, Entidad);
+                    MEEmpresa lstEmpresa = await ApiClientFactory.Instance.InsertarEntidad<MEEmpresa>(objEmpresa, Entidad);
 
                     return RedirectToAction(nameof(Index));
                 }
@@ -89,7 +89,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Entidad);
                 objEmpresa = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objEmpresa) as MEEmpresa;
 
-                MEMensaje<MEEmpresa> msjEmpresa = await ApiClientFactory.Instance.ActualizarEntidad<MEEmpresa>(objEmpresa, Entidad);
+                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.ActualizarEntidad<MEEmpresa>(objEmpresa, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }
@@ -109,7 +109,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 MEEmpresa objEmpresa = new MEEmpresa();
                 objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Entidad);
                 objEmpresa.Estado = false;
-                MEMensaje<MEEmpresa> msjEmpresa = await ApiClientFactory.Instance.EliminarEntidad(objEmpresa, Entidad);
+                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.EliminarEntidad(objEmpresa, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }

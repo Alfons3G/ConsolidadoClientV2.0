@@ -1,0 +1,391 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoCategoria>
+
+@* @page
+@model MenuModel
+@{
+    ViewData["Title"] = "Menú - Bebidas y Platos";
+} *@
+
+<div class="container mt-5">
+    <h1 class="text-center mb-5 text-primary">🍽️ Nuestro Menú Especial</h1>
+
+    <!-- Sección de Platos Principales -->
+    <h2 class="section-title mb-4">🍛 Platos a la Carta</h2>
+    <div class="row">
+        <!-- Plato 1 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Pizza Margherita"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Pizza Margherita')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Pizza Margherita</h5>
+                    <p class="card-text">Clásica pizza italiana con tomate, mozzarella y albahaca fresca.</p>
+                    <span class="badge bg-success">$18.99</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plato 2 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Hamburguesa Gourmet"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Hamburguesa Gourmet')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Hamburguesa Gourmet</h5>
+                    <p class="card-text">Carne angus, queso cheddar, tocino y vegetales frescos.</p>
+                    <span class="badge bg-success">$15.50</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plato 3 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Pasta Carbonara"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Pasta Carbonara')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Pasta Carbonara</h5>
+                    <p class="card-text">Spaghetti con salsa cremosa de huevo, queso pecorino y pancetta.</p>
+                    <span class="badge bg-success">$16.75</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plato 4 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Salmón a la Plancha"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Salmón a la Plancha')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Salmón a la Plancha</h5>
+                    <p class="card-text">Salmón fresco con hierbas aromáticas y vegetales al vapor.</p>
+                    <span class="badge bg-success">$22.99</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plato 5 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Ensalada César"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Ensalada César')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Ensalada César</h5>
+                    <p class="card-text">Lechuga romana, crutones, parmesano y aderezo césar clásico.</p>
+                    <span class="badge bg-success">$12.99</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de Bebidas -->
+    <h2 class="section-title mb-4 mt-5">🥤 Bebidas Refrescantes</h2>
+    <div class="row">
+        <!-- Bebida 1 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Cóctel Mojito"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Mojito Clásico')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Mojito Clásico</h5>
+                    <p class="card-text">Ron, hierbabuena, lima, azúcar y soda. Refrescante y aromático.</p>
+                    <span class="badge bg-info">$8.99</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bebida 2 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1579632652768-6cb9dcf85912?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Vino Tinto"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Vino Tinto Reserva')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Vino Tinto Reserva</h5>
+                    <p class="card-text">Selección premium de uvas cabernet sauvignon. Copa/Botella.</p>
+                    <span class="badge bg-info">$9.50/$32.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bebida 3 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1534353473418-4cfa6c56fd38?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Cerveza Artesanal"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Cerveza Artesanal IPA')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Cerveza Artesanal IPA</h5>
+                    <p class="card-text">Cerveza local con lúpulo aromático y amargor balanceado.</p>
+                    <span class="badge bg-info">$6.50</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bebida 4 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Café Espresso"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Café Espresso')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Café Espresso</h5>
+                    <p class="card-text">Café 100% arábica, tostado y molido al momento.</p>
+                    <span class="badge bg-info">$3.75</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bebida 5 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&h=300&fit=crop"
+                         class="card-img-top"
+                         alt="Jugo Natural"
+                         loading="lazy">
+                    <div class="card-header-overlay">
+                        <div>
+                            <button class="btn btn-primary btn-sm" onclick="scanQR('Jugo de Naranja Natural')">
+                                <i class="fas fa-qrcode"></i> Escanear QR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">Jugo de Naranja Natural</h5>
+                    <p class="card-text">Exprimido al momento, rico en vitamina C y antioxidantes.</p>
+                    <span class="badge bg-info">$5.25</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para mostrar información del QR -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrModalLabel">Información del Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalProductInfo"></p>
+                <div class="text-center">
+                    <div id="qrcode" class="mb-3"></div>
+                    <p class="text-muted">Escanea este código QR para más información</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .section-title {
+        color: #2c3e50;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 15px;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        }
+
+    .card-img-top {
+        height: 250px;
+        object-fit: cover;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    .badge {
+        font-size: 1rem;
+        padding: 8px 15px;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    /* Estilos para el contenedor de imagen y overlay */
+    .image-container {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-header-overlay {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 8px 12px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        backdrop-filter: blur(5px);
+        transition: all 0.3s ease;
+    }
+
+        .card-header-overlay:hover {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .card-header-overlay .btn {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            white-space: nowrap;
+        }
+
+    /* Efecto de hover en la imagen */
+    .image-container:hover .card-header-overlay {
+        transform: scale(1.05);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Función para simular el escaneo de QR
+        function scanQR(productName) {
+            // En una aplicación real, aquí integrarías con una librería de escaneo QR
+            // Por ahora, mostramos un modal con información simulada
+
+            document.getElementById('modalProductInfo').innerHTML =
+                `<strong>${productName}</strong><br>
+                 Código QR generado para: ${productName}<br>
+                 <small class="text-muted">ID: ${Math.random().toString(36).substr(2, 9).toUpperCase()}</small>`;
+
+            // Simular generación de QR (en realidad sería un código real)
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = `
+                <div style="width: 200px; height: 200px; margin: 0 auto; background: #f8f9fa; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6; border-radius: 10px;">
+                    <div style="text-align: center;">
+                        <i class="fas fa-qrcode fa-3x text-primary mb-2"></i>
+                        <br>
+                        <small>Simulación de QR</small>
+                    </div>
+                </div>
+            `;
+
+            // Mostrar el modal
+            const modal = new bootstrap.Modal(document.getElementById('qrModal'));
+            modal.show();
+
+            // En una aplicación real, aquí iniciarías el escáner de cámara
+            console.log(`Iniciando escaneo QR para: ${productName}`);
+        }
+
+        // Opcional: Inicializar botones al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Página de menú cargada - Botones QR listos');
+        });
+    </script>
+}

@@ -1,0 +1,182 @@
+﻿@* @page
+@model Microsoft.AspNetCore.Mvc.RazorPages.PageModel
+@{
+    ViewData["Title"] = "Formulario de Persona";
+} *@
+
+
+<div id="panel-11" class="panel col-md-12">
+    <div class="panel-hdr">
+        <h2>
+            Reservaciones Ephimero Control - Representante<span class="fw-300"><i></i></span>
+        </h2>
+
+        <!--   <div class="panel-toolbar">
+            <button class="btn btn-panel waves-effect waves-themed" data-action="panel-collapse" data-toggle="tooltip" data-offset="0,10" data-original-title="Collapse"></button>
+            <button class="btn btn-panel waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10" data-original-title="Fullscreen"></button>
+            <button class="btn btn-panel waves-effect waves-themed" data-action="panel-close" data-toggle="tooltip" data-offset="0,10" data-original-title="Close"></button>
+        </div>  -->
+
+    </div>
+    <div class="panel-container show">
+        <div class="panel-content">
+            <div class="border px-3 pt-3 pb-0 rounded">
+
+                <div class="form-container">
+
+                    @if (!string.IsNullOrEmpty(ViewData["Mensaje"] as string))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @ViewData["Mensaje"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(ViewData["Error"] as string))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @ViewData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="Identificacion" class="form-label">Identificación *</label>
+                                    <input type="text" class="form-control" id="Identificacion" name="Identificacion"
+                                           value="" required>
+                                    <button type="button" class="search-btn">
+                                        <i class="bi bi-search"></i> Buscar
+                                    </button>
+
+                                    <div class="invalid-feedback">
+                                        Por favor ingrese su identificación.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="Nombres" class="form-label">Nombres *</label>
+                                    <input type="text" class="form-control" id="Nombres" name="Nombres"
+                                           value="" required>
+                                    <div class="invalid-feedback">
+                                        Por favor ingrese sus nombres.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="Apellidos" class="form-label">Apellidos *</label>
+                                    <input type="text" class="form-control" id="Apellidos" name="Apellidos"
+                                           value="" required>
+                                    <div class="invalid-feedback">
+                                        Por favor ingrese sus apellidos.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="Telefono" class="form-label">Teléfono *</label>
+                                    <input type="tel" class="form-control" id="Telefono" name="Telefono"
+                                           value="" required>
+                                    <div class="invalid-feedback">
+                                        Por favor ingrese su teléfono.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="Email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="Email" name="Email"
+                                           value="" required>
+                                    <div class="invalid-feedback">
+                                        Por favor ingrese un email válido.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="ArchivoExcel" class="form-label">Subir Archivo Excel Invitados</label>
+                                    <input type="file" class="form-control" id="ArchivoExcel" name="ArchivoExcel"
+                                           accept=".xlsx,.xls">
+                                    <div class="form-text">
+                                        Formatos permitidos: .xlsx, .xls (Máximo 5MB)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="reset" class="btn btn-secondary me-md-2">Limpiar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    InicializarFormulario("frGenerico");
+</script>
+
+    <script>
+        // Validación del lado del cliente
+        (function () {
+            'use strict'
+
+            // Fetch all the forms we want to apply custom Bootstrap validation styles to
+            var forms = document.querySelectorAll('.needs-validation')
+
+            // Loop over them and prevent submission
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+
+                        // Validación adicional del archivo
+                        var fileInput = document.getElementById('ArchivoExcel');
+                        if (fileInput.files.length > 0) {
+                            var file = fileInput.files[0];
+                            var allowedExtensions = /(\.xlsx|\.xls)$/i;
+                            var maxSize = 5 * 1024 * 1024; // 5MB
+
+                            if (!allowedExtensions.exec(file.name)) {
+                                alert('Solo se permiten archivos Excel (.xlsx, .xls)');
+                                event.preventDefault();
+                                event.stopPropagation();
+                                return false;
+                            }
+
+                            if (file.size > maxSize) {
+                                alert('El archivo no puede ser mayor a 5MB');
+                                event.preventDefault();
+                                event.stopPropagation();
+                                return false;
+                            }
+                        }
+
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })();
+
+        // Mostrar nombre del archivo seleccionado
+        document.getElementById('ArchivoExcel').addEventListener('change', function(e) {
+            var fileName = e.target.files[0]?.name || 'Ningún archivo seleccionado';
+            var nextElement = e.target.nextElementSibling;
+            if (!nextElement || !nextElement.classList.contains('form-text')) {
+                var fileText = document.createElement('div');
+                fileText.className = 'form-text';
+                fileText.textContent = 'Archivo seleccionado: ' + fileName;
+                e.target.parentNode.appendChild(fileText);
+            } else {
+                nextElement.textContent = 'Archivo seleccionado: ' + fileName;
+            }
+        });
+    </script>

@@ -1,0 +1,900 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos Consumidos - Detalle de Pedidos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ESTILOS PREVIOS IGUALES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+                background: linear-gradient(to right, #4a6fa5, #6a9bd8, #4a6fa5);
+            }
+
+            .header h1 {
+                color: #2c3e50;
+                font-size: 2.5rem;
+                margin-bottom: 10px;
+                font-weight: 700;
+            }
+
+            .header p {
+                color: #7f8c8d;
+                font-size: 1.1rem;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #4a6fa5;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+            }
+
+            .card h3 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                font-size: 1.2rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .card .value {
+                font-size: 2.2rem;
+                font-weight: 700;
+                color: #4a6fa5;
+            }
+
+            .card .subtext {
+                color: #7f8c8d;
+                font-size: 0.9rem;
+                margin-top: 5px;
+            }
+
+        .orders-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f1f1;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px #f1f1f1;
+            margin-bottom: 30px;
+        }
+
+            .orders-table thead {
+                background-color: #4a6fa5;
+                color: white;
+            }
+
+            .orders-table th {
+                padding: 18px 15px;
+                text-align: left;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+            }
+
+            .orders-table tbody tr {
+                border-bottom: 1px solid #f1f1f1;
+                transition: background-color 0.2s ease;
+            }
+
+                .orders-table tbody tr:hover {
+                    background-color: #f9fbfd;
+                }
+
+            .orders-table td {
+                padding: 16px 15px;
+                color: #555;
+            }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .product-info h4 {
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .product-info p {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .price {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Botón de pago */
+        .payment-container {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .pay-button {
+            background: linear-gradient(to right, #4a6fa5, #6a9bd8);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(74, 111, 165, 0.3);
+        }
+
+            .pay-button:hover {
+                background: linear-gradient(to right, #3d5c8a, #5a8ad0);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(74, 111, 165, 0.4);
+            }
+
+            .pay-button:active {
+                transform: translateY(0);
+            }
+
+        /* Modal de pago - ESTILOS MÁS SIMPLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+            .modal-overlay.show {
+                display: flex;
+                animation: fadeIn 0.3s;
+            }
+
+        @@keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+
+        }
+
+        .payment-modal {
+            background-color: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(to right, #4a6fa5, #6a9bd8);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+
+            .modal-header h2 {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.5rem;
+                margin: 0;
+            }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+            .close-modal:hover {
+                background-color: rgba(255, 255, 255, 0.2);
+            }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .total-label {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+            .total-label h3 {
+                color: #7f8c8d;
+                font-size: 1.1rem;
+                margin-bottom: 8px;
+            }
+
+        .total-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4a6fa5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: #2c3e50;
+                font-weight: 600;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #4a6fa5;
+                box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+            }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 20px 25px;
+            background-color: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-cancel {
+            background-color: #f1f1f1;
+            color: #555;
+        }
+
+            .btn-cancel:hover {
+                background-color: #e0e0e0;
+            }
+
+        .btn-pay {
+            background: linear-gradient(to right, #4a6fa5, #6a9bd8);
+            color: white;
+            box-shadow: 0 4px 10px rgba(74, 111, 165, 0.3);
+        }
+
+            .btn-pay:hover {
+                background: linear-gradient(to right, #3d5c8a, #5a8ad0);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(74, 111, 165, 0.4);
+            }
+
+        /* Mensajes de confirmación */
+        .message {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @@keyframes slideInRight {
+            from
+
+        {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        }
+
+        .message-success {
+            background-color: #2ecc71;
+        }
+
+        .message-error {
+            background-color: #e74c3c;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        @@media (max-width: 992px) {
+            .orders-table
+
+        {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        .summary-cards {
+            grid-template-columns: 1fr;
+        }
+
+        }
+
+        @@media (max-width: 576px) {
+            .container
+
+        {
+            padding: 10px;
+        }
+
+        .header, .orders-section {
+            padding: 20px 15px;
+        }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+        .card {
+            padding: 20px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-modal {
+            width: 95%;
+        }
+
+        .modal-footer {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-shopping-cart"></i> Productos Consumidos</h1>
+            <div class="form-group">
+                <h2 class="section-title"> CUENTA INDIVIDUAL</h2>
+                <select class="form-control" id="ReservaPersonaId" style="height:40px; line-height:40px; padding: 5px; ">
+                    <option value="1">MORAIMA VIZUETE</option>
+                    <option value="2">ABIGAIL IZURIETA</option>
+                    <option value="3">GUERRERO ROMERO ODALYS NICOLE</option>
+                    <option value="4">JOSE TORRES</option>
+                </select>
+            </div>
+        </header>
+
+        <main class="dashboard-container">
+            <div class="summary-cards">
+                <div class="card">
+                    <h3><i class="fas fa-box-open"></i> Total Productos</h3>
+                    <div class="value">3</div>
+                    <div class="subtext">Productos diferentes consumidos</div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-dollar-sign"></i> Valor Total</h3>
+                    <div class="value">$105.00</div>
+                    <div class="subtext">Valor total de productos consumidos</div>
+                </div>
+            </div>
+
+            <section class="orders-section">
+                <h2 class="section-title"><i class="fas fa-list-alt"></i> Detalle de Pedidos</h2>
+
+                <div class="table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID Pedido</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Valor Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD-78901</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>ENSALADA VERDE</h4>
+                                            <p>Plato Fuerte</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span class="">$10.00</span></td>
+                                <td class="price">$10.00</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-78902</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>LOMO DE ATÚN (120 GR)</h4>
+                                            <p>Plato Fuerte</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span>$45.00</span></td>
+                                <td class="price">$45.00</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-78903</td>
+                                <td>
+                                    <div class="product-cell">
+
+                                        <div class="product-info">
+                                            <h4>LICOR 43 BOT</h4>
+                                            <p>Bebidas</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>1</td>
+                                <td><span>$50.00</span></td>
+                                <td class="price">$50.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- Botón de pago -->
+                <div class="payment-container">
+                    <button class="pay-button" id="payButton">
+                        <i class="fas fa-credit-card"></i> Realizar Pago
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modal de pago - AHORA CON ID MÁS SIMPLE -->
+        <div id="paymentModal" class="modal-overlay">
+            <div class="payment-modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-credit-card"></i> Proceso de Pago</h2>
+                    <button class="close-modal" id="closeModal">&times;</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="total-label">
+                        <h3>Total a pagar</h3>
+                        <div class="total-amount" id="totalAmount">$0.00</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentMethod"><i class="fas fa-wallet"></i> Método de Pago</label>
+                        <select class="form-control" id="paymentMethod" style="height:40px; line-height:40px; padding: 5px; ">
+                            <option value="">Seleccione un método de pago</option>
+                            <option value="tarjeta">Tarjeta de Crédito/Débito</option>
+                            <option value="transferencia">Transferencia Bancaria</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="paypal">PayPal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productQuantity"><i class="fas fa-boxes"></i> Cantidad de Productos</label>
+                            <input type="number" class="form-control" id="productQuantity" value="3" min="0" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="totalPayment"><i class="fas fa-calculator"></i> Total</label>
+                            <input type="text" class="form-control" id="totalPayment" value="$0.00" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" id="cancelPayment">Cancelar</button>
+                    <button class="btn btn-pay" id="confirmPayment">
+                        <i class="fas fa-check-circle"></i> Confirmar Pago
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensaje de confirmación -->
+        <div class="message message-success" id="successMessage">
+            <i class="fas fa-check-circle"></i> ¡Pago realizado exitosamente!
+        </div>
+
+        <div class="message message-error" id="errorMessage">
+            <i class="fas fa-exclamation-circle"></i> Error: Seleccione un método de pago
+        </div>
+
+        <footer class="footer">
+            <p>Sistema de Gestión de Productos Consumidos &copy; 2023 | Actualizado: <span id="currentDate"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // SCRIPT SIMPLIFICADO Y ROBUSTO - Funciona incluso con carga dinámica
+        (function() {
+            'use strict';
+
+            // Variables globales
+            let modal = null;
+            let payButton = null;
+
+            // Función para inicializar la funcionalidad
+            function initPaymentSystem() {
+                console.log('Inicializando sistema de pagos...');
+
+                // Obtener elementos del DOM
+                modal = document.getElementById('paymentModal');
+                payButton = document.getElementById('payButton');
+
+                // Verificar que existan los elementos esenciales
+                if (!modal || !payButton) {
+                    console.error('No se encontraron elementos esenciales del modal');
+                    setTimeout(initPaymentSystem, 100); // Reintentar después de 100ms
+                    return;
+                }
+
+                console.log('Elementos del DOM encontrados correctamente');
+
+                // Calcular totales iniciales
+                calculateTotals();
+
+                // Configurar evento para abrir modal
+                payButton.addEventListener('click', openModal);
+
+                // Configurar eventos de cierre
+                document.getElementById('closeModal').addEventListener('click', closeModal);
+                document.getElementById('cancelPayment').addEventListener('click', closeModal);
+
+                // Configurar evento para confirmar pago
+                document.getElementById('confirmPayment').addEventListener('click', confirmPayment);
+
+                // Cerrar modal al hacer clic fuera
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        closeModal();
+                    }
+                });
+
+                // Cerrar modal con tecla ESC
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && modal.classList.contains('show')) {
+                        closeModal();
+                    }
+                });
+
+                // Actualizar fecha actual
+                updateCurrentDate();
+
+                console.log('Sistema de pagos inicializado correctamente');
+            }
+
+            // Función para abrir el modal
+            function openModal() {
+                console.log('Abriendo modal...');
+
+                // Recalcular totales
+                calculateTotals();
+
+                // Mostrar modal
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+
+                console.log('Modal abierto correctamente');
+            }
+
+            // Función para cerrar el modal
+            function closeModal() {
+                console.log('Cerrando modal...');
+                modal.classList.remove('show');
+                document.body.style.overflow = 'auto';
+            }
+
+            // Función para calcular totales
+            function calculateTotals() {
+                try {
+                    const rows = document.querySelectorAll('.orders-table tbody tr');
+                    let totalQuantity = 0;
+                    let totalAmount = 0;
+
+                    rows.forEach(row => {
+                        const quantityCell = row.querySelector('td:nth-child(5)');
+                        const priceCell = row.querySelector('.price');
+
+                        if (quantityCell && priceCell) {
+                            const quantity = parseInt(quantityCell.textContent) || 0;
+                            const priceText = priceCell.textContent.replace('$', '').replace(',', '');
+                            const price = parseFloat(priceText) || 0;
+
+                            totalQuantity += quantity;
+                            totalAmount += price;
+                        }
+                        totalQuantity = 3;
+                    });
+
+                    // Actualizar elementos del modal
+                    document.getElementById('productQuantity').value = totalQuantity;
+                    document.getElementById('totalPayment').value = `$${totalAmount.toFixed(2)}`;
+                    document.getElementById('totalAmount').textContent = `$${totalAmount.toFixed(2)}`;
+
+                    console.log(`Totales calculados: ${totalQuantity} productos, $${totalAmount.toFixed(2)}`);
+
+                    return { totalQuantity, totalAmount };
+                } catch (error) {
+                    console.error('Error calculando totales:', error);
+                    return { totalQuantity: 0, totalAmount: 0 };
+                }
+            }
+
+            // Función para confirmar pago
+            function confirmPayment() {
+                const paymentMethod = document.getElementById('paymentMethod').value;
+
+                if (!paymentMethod) {
+                    showMessage('error', 'Por favor, seleccione un método de pago');
+                    return;
+                }
+
+                const totalAmount = document.getElementById('totalAmount').textContent;
+                const methodText = getPaymentMethodText(paymentMethod);
+
+                showMessage('success', `¡Pago de ${totalAmount} realizado con ${methodText}!`);
+                closeModal();
+
+                // Reiniciar formulario
+                document.getElementById('paymentMethod').value = '';
+
+                // Actualizar estados de pedidos
+                updateOrderStatuses();
+            }
+
+            // Función para obtener texto del método de pago
+            function getPaymentMethodText(value) {
+                const methods = {
+                    'tarjeta': 'Tarjeta',
+                    'transferencia': 'Transferencia',
+                    'efectivo': 'Efectivo',
+                    'paypal': 'PayPal'
+                };
+                return methods[value] || value;
+            }
+
+            // Función para mostrar mensajes
+            function showMessage(type, text) {
+                const messageElement = type === 'success'
+                    ? document.getElementById('successMessage')
+                    : document.getElementById('errorMessage');
+
+                // Actualizar texto del mensaje
+                const icon = messageElement.querySelector('i');
+                messageElement.innerHTML = '';
+                messageElement.appendChild(icon);
+                messageElement.appendChild(document.createTextNode(` ${text}`));
+
+                // Mostrar mensaje
+                messageElement.style.display = 'flex';
+
+                // Ocultar después de 5 segundos
+                setTimeout(() => {
+                    messageElement.style.display = 'none';
+                }, 5000);
+            }
+
+            // Función para actualizar estados de pedidos
+            function updateOrderStatuses() {
+                const pendingStatuses = document.querySelectorAll('.status-pending, .status-processing');
+
+                pendingStatuses.forEach(status => {
+                    status.textContent = 'Completado';
+                    status.className = 'status status-completed';
+                });
+
+                console.log(`${pendingStatuses.length} pedidos actualizados a "Completado"`);
+            }
+
+            // Función para actualizar fecha actual
+            function updateCurrentDate() {
+                const now = new Date();
+                const options = {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+
+                const dateString = now.toLocaleDateString('es-ES', options);
+                document.getElementById('currentDate').textContent = dateString;
+            }
+
+            // Inicializar cuando el DOM esté listo
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPaymentSystem);
+            } else {
+                initPaymentSystem();
+            }
+
+            // También intentar inicializar después de un tiempo por si es carga dinámica
+            setTimeout(initPaymentSystem, 500);
+
+        })();
+    </script>
+</body>
+</html>

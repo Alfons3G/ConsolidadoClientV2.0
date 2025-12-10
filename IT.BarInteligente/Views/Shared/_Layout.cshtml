@@ -1,4 +1,7 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoPerfilMenuOpcion>
+﻿@model IT.Model.Entidades.DtoUsuario
+@using IT.Web.ConectorWebApi
+@using Microsoft.Extensions.Options
+@inject IOptions<MySettingsModel> AppSettingsOptions
 
 <!DOCTYPE html>
 <!--
@@ -13,9 +16,9 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
 <head>
     <meta charset="utf-8">
     <title>
-        Cpos - Cliente Web V. 1.0
+        Ephimero Control 1.0
     </title>
-    <base href="http://localhost:5113/">
+    <base href="@AppSettingsOptions.Value.BaseUrl" />
     <meta name="description" content="Generate Table Style">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=no, minimal-ui">
@@ -37,6 +40,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
     <link rel="mask-icon" href="~/Recursos/img/favicon/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="stylesheet" media="screen, print" href="~/Recursos/css/themes/cust-theme-5.css">
     <link rel="stylesheet" media="screen, print" href="~/css/site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 <body class="mod-bg-1 ">
     <!-- DOC: script to save and load page settings -->
@@ -100,8 +104,8 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
             <aside class="page-sidebar">
                 <div class="page-logo">
                     <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-                        <img src="~/Recursos/img/logo1.png" alt="Bar Inteligente 1.0" aria-roledescription="logo">
-                        <span class="page-logo-text mr-1">Bar Inteligente 1.0</span>
+                        <img src="~/Recursos/img/logo1.png" alt="Ephimero Control 1.0" aria-roledescription="logo">
+                        <span class="page-logo-text mr-1">Ephimero Control 1.0</span>
                         <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
                         <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
                     </a>
@@ -122,17 +126,17 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                     </div>
                     <div class="info-card">
 
-                        <img src="~/Recursos/img/demo/avatars/avatar.png" class="profile-image rounded-circle" alt="Dr. Codex Lantern">
+                        <img src="~/Recursos/img/demo/avatars/avatar.png" class="profile-image rounded-circle" alt="">
                         <div class="info-card-text">
 
 
-                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg"> <strong>@(Model?.Any() == true ? Model.First().NombreEmpresa : "SIN PERFIL ASIGNADO")</strong></span>
+                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg"> <strong>@(Model?.ListaPerfilesOpcionMenu.Any() == true ? Model.ListaPerfilesOpcionMenu.FirstOrDefault().NombreEmpresa : "SIN PERFIL ASIGNADO")</strong></span>
 
                                 <br>
-                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-xl">  @ViewBag.UsuarioLogin.Nombres @ViewBag.UsuarioLogin.Apellidos  </span>
-                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @ViewBag.UsuarioLogin.Email   </span>
+                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-xl">  @Model.Persona.Nombre @Model.Persona.Apellido  </span>
+                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @Model.Persona.Email   </span>
                                 <br>
-                                <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @ViewBag.UsuarioLogin.NombreUsuario  </span>
+                            <span style="color: white;" class="d-inline-block text-truncate text-truncate-lg">  @Model.NombreUsuario </span>
 
                         </div>
                         <img src="~/Recursos/img/card-backgrounds/cover-2-lg.png" class="cover" alt="cover">
@@ -144,40 +148,40 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
 
                     <ul id="js-nav-menu" class="nav-menu">
 
-                        @for (int i = 0; i < Model.Count(); i++)
+                        @for (int i = 0; i < Model.ListaPerfilesOpcionMenu.Count(); i++)
                         {
 
-                            @if (Model.ToList()[i].TieneOpcion == 0)
+                            @if (Model.ListaPerfilesOpcionMenu[i].TieneOpcion == 0)
                             {
                                 <li>
-                                    <a href="#" title="@Model.ToList()[i].MenuNombre" data-filter-tags="ui @Model.ToList()[i].MenuNombre">
-                                        <i class="@Model.ToList()[i].Icono"></i>
-                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].MenuNombre</span>
+                                    <a href="#@Model.ListaPerfilesOpcionMenu[i].MenuNombre" title="@Model.ListaPerfilesOpcionMenu[i].MenuNombre" data-filter-tags="ui @Model.ListaPerfilesOpcionMenu[i].MenuNombre">
+                                        <i class="@Model.ListaPerfilesOpcionMenu[i].Icono"></i>
+                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ListaPerfilesOpcionMenu[i].MenuNombre</span>
                                     </a>
                                 </li>
                             }
                             else
                             {
                                 <li>
-                                    <a href="#" title="@Model.ToList()[i].MenuNombre" data-filter-tags="ui @Model.ToList()[i].MenuNombre">
-                                        <i class="@Model.ToList()[i].Icono"></i>
-                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ToList()[i].MenuNombre</span>
+                                    <a href="#@Model.ListaPerfilesOpcionMenu[i].MenuNombre" title="@Model.ListaPerfilesOpcionMenu[i].MenuNombre" data-filter-tags="ui @Model.ListaPerfilesOpcionMenu[i].MenuNombre">
+                                        <i class="@Model.ListaPerfilesOpcionMenu[i].Icono"></i>
+                                        <span class="nav-link-text" data-i18n="nav.ui_components">@Model.ListaPerfilesOpcionMenu[i].MenuNombre</span>
                                     </a>
                                     <ul>
 
-                                        @for (int j = i; j < i + Model.ToList()[i].TieneOpcion; j++)
+                                        @for (int j = i; j < i + Model.ListaPerfilesOpcionMenu[i].TieneOpcion; j++)
                                         {
                                             <li>
 
-                                                <a href="javascript:EjecutarAccion('@Model.ToList()[j].UrlOpcion', 'get')" title="Alerts" data-filter-tags="ui components alerts">
-
-                                                    <span class="nav-link-text" data-i18n="nav.ui_components_alerts">@Model.ToList()[j].OpcionNombre</span>
+                                                <a href="javascript:EjecutarAccion('@Model.ListaPerfilesOpcionMenu[j].UrlOpcion', 'get')" title="Alerts" data-filter-tags="ui components alerts">
+                                                    <i class="@Model.ListaPerfilesOpcionMenu[i].Imagen"></i>
+                                                    <span class="nav-link-text" data-i18n="nav.ui_components_alerts">@Model.ListaPerfilesOpcionMenu[j].OpcionNombre</span>
                                                 </a>
                                             </li>
                                         }
                                     </ul>
                                 </li>
-                                i = (i + (Convert.ToInt16(Model.ToList()[i].TieneOpcion.ToString()) - 1));
+                                i = (i + (Convert.ToInt16(Model.ListaPerfilesOpcionMenu[i].TieneOpcion.ToString()) - 1));
                             }
                         }
 
@@ -195,7 +199,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                     <!-- we need this logo when user switches to nav-function-top -->
                     <div class="page-logo">
                         <a href="#" class="page-logo-link press-scale-down d-flex align-items-center position-relative" data-toggle="modal" data-target="#modal-shortcut">
-                            <img src="~/Recursos/img/logo.png" alt="Bar Inteligente 1.0" aria-roledescription="logo">
+                            <img src="~/Recursos/img/logo.png" alt="Ephimero Control 1.0" aria-roledescription="logo">
                             <span class="page-logo-text mr-1">Pos Cliente Web</span>
                             <span class="position-absolute text-white opacity-50 small pos-top pos-right mr-2 mt-n2"></span>
                             <i class="fal fa-angle-down d-inline-block ml-1 fs-lg color-primary-300"></i>
@@ -228,7 +232,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                     <div class="search">
                         <!-----REVISAR----><form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
                             <b>Perfil:  </b> <span>
-                                @(Model?.Any() == true ? Model.First().NombrePerfil : "SIN PERFIL ASIGNADO")
+                                @(Model?.ListaPerfilesOpcionMenu.Any() == true ? Model.ListaPerfilesOpcionMenu.FirstOrDefault().NombrePerfil : "SIN PERFIL ASIGNADO")
                             </span>
 
 
@@ -556,7 +560,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                 <!-- BEGIN Page Footer -->
                 <footer class="page-footer" role="contentinfo">
                     <div class="d-flex align-items-center flex-1 text-muted">
-                        <span class="hidden-md-down fw-700">2019 © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='FinanTime' target='_blank'>FinanTime</a></span>
+                        <span class="hidden-md-down fw-700">2025 © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='FinanTime' target='_blank'>FinanTime</a></span>
                     </div>
                     <div>
                         <ul class="list-table m-0">
@@ -659,6 +663,9 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
     <script src="~/Recursos/js/formplugins/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/Recursos/js/bootstrap-confirmation.min.js"></script>
 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/site.js"></script>
     @RenderSection("Scripts", required: false)
 

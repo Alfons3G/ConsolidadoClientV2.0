@@ -23,16 +23,16 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
 
-            MEMensaje<MECaja> lstCajas = await ApiClientFactory.Instance.RetornarListaEntidades<MECaja>(new MECaja() { EmpresaId = mEUsuario.EmpresaId }, Entidad);
-            return View(lstCajas.DataList);
+            MECaja lstCajas = await ApiClientFactory.Instance.RetornarListaEntidades<MECaja>(new MECaja() { }, Entidad);
+            return View(lstCajas);
         }
 
         // GET: AspNetCaja/Create
         public async Task<IActionResult> Create(MECaja objCaja)
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            MEMensaje<MEAgencia> lstCaja = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { EmpresaId = mEUsuario.EmpresaId }, "Agencias");
-            objCaja.ListaAgencias = lstCaja.DataList;
+            MEAgencia lstCaja = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { }, "Agencias");
+            //objCaja.ListaAgencias = lstCaja;
 
             try
             {
@@ -58,7 +58,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 objCaja = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objCaja) as MECaja;
                 objCaja.Estado = true;
-                MEMensaje<MECaja> lstCaja = await ApiClientFactory.Instance.InsertarEntidad<MECaja>(objCaja, Entidad);
+                MECaja lstCaja = await ApiClientFactory.Instance.InsertarEntidad<MECaja>(objCaja, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }
@@ -86,7 +86,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 objCaja = await ApiClientFactory.Instance.ConsultarEntidadId<MECaja>(id, Entidad);
                 objCaja = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objCaja) as MECaja;
 
-                MEMensaje<MECaja> msjCaja = await ApiClientFactory.Instance.ActualizarEntidad<MECaja>(objCaja, Entidad);
+                MECaja msjCaja = await ApiClientFactory.Instance.ActualizarEntidad<MECaja>(objCaja, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }
@@ -106,7 +106,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 MECaja objCaja = new MECaja();
                 objCaja = await ApiClientFactory.Instance.ConsultarEntidadId<MECaja>(id, Entidad);
                 objCaja.Estado = false;
-                MEMensaje<MECaja> msjCaja = await ApiClientFactory.Instance.EliminarEntidad<MECaja>(objCaja, Entidad);
+                MECaja msjCaja = await ApiClientFactory.Instance.EliminarEntidad<MECaja>(objCaja, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }

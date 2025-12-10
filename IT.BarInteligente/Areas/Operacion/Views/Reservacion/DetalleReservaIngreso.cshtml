@@ -1,0 +1,103 @@
+﻿@using IT.Model.Enumerados
+@model IT.Model.Entidades.DtoReservacion
+<div class="col-xl-12">
+
+    <div class="panel-hdr">
+        <h2>
+            RESERVA ID:  <span class="fw-300">@Model.Id</span>
+        </h2>
+    </div>
+    <div class="panel-container show">
+        <div class="panel-content">
+            <!-- Botón para agregar nueva fila -->
+            <div class="text-right mb-3">
+
+            </div>
+
+            <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                <thead class="bg-primary-600">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Id)</th>
+                        <th>
+                            @Html.DisplayNameFor(model => model.ReservacionPersona[0].CodigoQr)
+                        </th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Identificacion)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Apellido)</th>
+                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Telefono)</th>
+                        <th>ADMITIR</th>
+                    </tr>
+                </thead>
+                <tbody id="tblPersonas">
+                    @foreach (var item in Model.ReservacionPersona)
+                    {
+                        <tr data-id="@item.Id">
+                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                            <td id="qr-col-@item.Id">
+                                @if (item.CodigoQr != null)
+                                {
+                                    <img src="~/Recursos/img/qr/qron.webp" class="profile-image rounded-circle" alt="Qr" style="width:20px; height:20px;">
+                                }
+                                else
+                                {
+                                    <!-- Imagen por defecto cuando no hay QR -->
+                                    <img src="~/Recursos/img/qr/qroff.png" class="profile-image rounded-circle" alt="Qr Off" style="width:20px; height:20px;">
+                                }
+                            </td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Identificacion)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Nombre)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Apellido)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Telefono)</td>
+
+                            <td style="width: 46px;">
+                                @if (item.EstadoCatalogoDetalle == EstadoReservacionPersona.Registrado.GetDescription())
+                                {
+                                    <a class="btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                       data-id="@item.Id"
+                                       data-current-state="R"
+                                       href="javascript:void(0)"
+                                       onclick="toggleEstado(this, '@item.Id')"
+                                       role="button">
+                                        <i class="fal fa-times"></i>
+                                    </a>
+                                }
+                                else if (item.EstadoCatalogoDetalle == EstadoReservacionPersona.Admitido.GetDescription())
+                                {
+                                    <a class="btn btn-success btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                       data-id="@item.Id"
+                                       data-current-state="A"
+                                       href="javascript:void(0)"
+                                       onclick="toggleEstado(this, '@item.Id')"
+                                       role="button">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-close btn-icon rounded-circle waves-effect waves-themed" role="button">
+                                        <i class="fal fa-archive"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<form id="frGenerico">
+    @Html.AntiForgeryToken()
+    <div class="panel-hdr">
+        <div class="panel-toolbar">
+            <input type="hidden" id="Id" name="Id" class="form-control">
+            <input type="hidden" id="EstadoCatalogoDetalle" name="EstadoCatalogoDetalle" class="form-control">
+        </div>
+    </div>
+</form>
+
+<script>
+    InicializarTabla("#", "put", "frGenerico", "dtGenerico");
+</script>
+

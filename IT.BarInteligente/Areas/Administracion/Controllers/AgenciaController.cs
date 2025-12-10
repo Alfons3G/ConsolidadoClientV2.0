@@ -21,8 +21,8 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            MEMensaje<MEAgencia> lstAgencias = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { EmpresaId = mEUsuario.EmpresaId}, Entidad);
-            return View(lstAgencias.DataList);
+            MEAgencia lstAgencias = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { }, Entidad);
+            return View(lstAgencias);
         }
 
         public async Task<IActionResult> Create(MEAgencia objAgencia)
@@ -47,9 +47,8 @@ namespace IT.Web.Areas.Administracion.Controllers
                     objAgencia = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objAgencia) as MEAgencia;
                     //objAgencia = _mapper.Map<MEAgencia>(frmCollection);
                     objAgencia.Estado = true;
-                    objAgencia.EmpresaId = mEUsuario.EmpresaId;
-
-                    MEMensaje<MEAgencia> lstAgencia = await ApiClientFactory.Instance.InsertarEntidad<MEAgencia>(objAgencia, Entidad);
+                 
+                    MEAgencia lstAgencia = await ApiClientFactory.Instance.InsertarEntidad<MEAgencia>(objAgencia, Entidad);
 
                     return RedirectToAction(nameof(Index));
                 } else
@@ -87,7 +86,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 objAgencia = await ApiClientFactory.Instance.ConsultarEntidadId<MEAgencia>(id, Entidad);
                 objAgencia = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objAgencia) as MEAgencia;
 
-                MEMensaje<MEAgencia> msjAgencia = await ApiClientFactory.Instance.ActualizarEntidad<MEAgencia>(objAgencia, Entidad);
+                MEAgencia msjAgencia = await ApiClientFactory.Instance.ActualizarEntidad<MEAgencia>(objAgencia, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }
@@ -107,7 +106,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 MEAgencia objAgencia = new MEAgencia();
                 objAgencia = await ApiClientFactory.Instance.ConsultarEntidadId<MEAgencia>(id, Entidad);
                 objAgencia.Estado = false;
-                MEMensaje<MEAgencia> msjAgencia = await ApiClientFactory.Instance.EliminarEntidad(objAgencia, Entidad);
+                MEAgencia msjAgencia = await ApiClientFactory.Instance.EliminarEntidad(objAgencia, Entidad);
 
                 return RedirectToAction(nameof(Index));
             }

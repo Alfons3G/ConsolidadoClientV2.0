@@ -1,0 +1,92 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoPersonaPedido>
+CATEGORIAS
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+        <div class="panel-hdr">
+            <h2>
+                DETALLE PEDIDOS <span class="fw-300"><i></i></span>
+            </h2>
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Create', 'get')" role="button">
+                    DETALLE PEDIDO
+                </a>
+            </div>
+        </div>
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100 " id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Id)
+                            </th>
+                            <th@* >
+                                @Html.DisplayNameFor(model => model.NombreSubCategoria)
+                            </th *@>
+                            <th>
+                                @Html.DisplayNameFor(model => model.CodigoProducto)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.NombreProducto)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Cantidad)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ValorTotal)
+                            </th>
+
+
+                            <th>
+                               
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                        <tr>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Id)
+                            </td>
+
+                            <@* td>
+                                @Html.DisplayFor(modelItem => item.NombreSubCategoria)
+                            </ *@td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.CodigoProducto)
+                                </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.NombreProducto)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Cantidad)
+                            </td>
+
+                            <td>
+                                @Html.DisplayFor(modelItem => item.ValorTotal)
+                            </td>
+
+                            <td style="width: 46px;">
+                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Edit/@item.Id', 'get')" role="button">
+                                    <i class="fal fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Administracion/Empresa/Delete/", "post", "frGenerico", "dtGenerico");
+</script>

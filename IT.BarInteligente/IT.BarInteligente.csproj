@@ -53,6 +53,7 @@
   <ItemGroup>
     <Content Remove="Areas\Administracion\Views\Usuario\DatosPersonales.cshtml" />
     <Content Remove="Areas\Administracion\Views\Usuario\Index.cshtml" />
+    <Content Remove="Areas\Operacion\Views\Reservacion\DetalleSalida.cshtml" />
     <Content Remove="Views\Shared\_LayoutOriginal.cshtml" />
     <Content Remove="Views\Shared\_Layout_nuevo.cshtml" />
   </ItemGroup>

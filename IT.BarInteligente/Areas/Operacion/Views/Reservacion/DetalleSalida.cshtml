@@ -1,4 +1,4 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoPersonaReservacion>
+﻿@model IT.Model.Entidades.DtoReservacionPersona
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
         <div class="panel-hdr">
@@ -6,9 +6,7 @@
                 RESERVA ID:  <span class="fw-300">@Model.First().Id</span>
             </h2>
             <div class="panel-toolbar">
-                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Empresa/Create', 'get')" role="button">
-                    Nueva Reservación
-                </a>
+
             </div>
         </div>
         <div class="panel-container show">
@@ -27,7 +25,7 @@
                                 @Html.DisplayNameFor(model => model.Identificacion)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Nombre)
+                                @Html.DisplayNameFor(model => model.NombreApellido)
                             </th>
 
                             <th>
@@ -56,7 +54,7 @@
                                     @Html.DisplayFor(modelItem => item.Identificacion)
                                 </td>
                                 <td>
-                                    @Html.DisplayFor(modelItem => item.Nombre)
+                                    @Html.DisplayFor(modelItem => item.NombreApellido)
                                 </td>
                                 <td>
                                     @Html.DisplayFor(modelItem => item.Email)

@@ -1,0 +1,1578 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Agrupación de Cuentas por Arrastre";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-bg: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Controles superiores */
+        .top-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 180px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background-color: #45a049;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+                transform: translateY(-2px);
+            }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+            .btn-danger:hover {
+                background-color: #c82333;
+                transform: translateY(-2px);
+            }
+
+        .instructions {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 6px;
+        }
+
+            .instructions h4 {
+                margin-top: 0;
+                color: #856404;
+            }
+
+            .instructions ol {
+                margin: 10px 0;
+                padding-left: 20px;
+            }
+
+            .instructions li {
+                margin-bottom: 8px;
+            }
+
+        /* Dashboard principal */
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            min-height: 500px;
+        }
+
+        .panel {
+            flex: 1;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+        }
+
+        .source-panel .panel-header {
+            border-color: var(--secondary-color);
+        }
+
+        .target-panel .panel-header {
+            border-color: var(--primary-color);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .counter {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .source-panel .counter {
+            color: var(--secondary-color);
+        }
+
+        .target-panel .counter {
+            color: var(--primary-color);
+        }
+
+        .accounts-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            min-height: 400px;
+        }
+
+        .account-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 50px;
+        }
+
+        .account-item {
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            cursor: move;
+            user-select: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+            .account-item.source {
+                border-left: 4px solid var(--secondary-color);
+            }
+
+            .account-item.target {
+                border-left: 4px solid var(--primary-color);
+                background-color: #f0f8ff;
+                cursor: pointer;
+            }
+
+            .account-item.main-account {
+                background-color: #e8f5e9;
+                border-color: var(--primary-color);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+            .account-item.dragging {
+                opacity: 0.5;
+                transform: scale(0.95);
+            }
+
+            .account-item.removing {
+                animation: slideOutLeft 0.3s forwards;
+            }
+
+        .account-number {
+            font-weight: bold;
+            font-size: 16px;
+            min-width: 60px;
+        }
+
+        .source .account-number {
+            color: var(--secondary-color);
+        }
+
+        .target .account-number {
+            color: var(--primary-color);
+        }
+
+        .account-name {
+            flex: 1;
+        }
+
+        .account-type {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #eee;
+            color: #666;
+        }
+
+        .main-account .account-type {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .grouped-count {
+            background: var(--warning-color);
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .drag-over {
+            background-color: #e3f2fd !important;
+            border-color: var(--secondary-color) !important;
+            border-style: dashed !important;
+            transform: scale(1.02);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        /* Resumen */
+        .summary {
+            background-color: #e7f3fe;
+            border-left: 4px solid var(--secondary-color);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 6px;
+        }
+
+            .summary h4 {
+                margin-top: 0;
+                color: #0d47a1;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .group-details {
+            margin-top: 15px;
+        }
+
+        .group-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            animation: fadeIn 0.5s;
+        }
+
+            .group-item:hover {
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .group-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .group-accounts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .account-badge {
+            padding: 4px 12px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+            .account-badge.main {
+                background: #e8f5e9;
+                color: var(--primary-color);
+                font-weight: bold;
+            }
+
+            .account-badge:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+
+        .remove-group {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+            .remove-group:hover {
+                background: #c82333;
+            }
+
+        .drag-hint {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px dashed var(--border-color);
+        }
+
+        /* Popup de Pago */
+        .payment-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .payment-modal {
+            background: white;
+            width: 500px;
+            max-width: 90%;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: slideIn 0.3s;
+        }
+
+        .payment-header {
+            background: linear-gradient(135deg, var(--primary-color), #45a049);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+            .payment-header h3 {
+                margin: 0;
+                font-size: 24px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+        .payment-body {
+            padding: 30px;
+        }
+
+        .payment-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .total-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-amount {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: bold;
+                color: #555;
+                font-size: 14px;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-color);
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            }
+
+            .form-control.readonly {
+                background-color: #f5f5f5;
+                cursor: not-allowed;
+                border-color: #ddd;
+            }
+
+        .payment-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+            .payment-footer .btn {
+                min-width: 120px;
+                padding: 12px 25px;
+            }
+
+        .calculation-note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Animaciones */
+        @@keyframes slideOutLeft {
+            from
+
+        {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(-100%);
+            opacity: 0;
+            height: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+        }
+
+        }
+
+        @@keyframes fadeIn {
+            from
+
+        {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+
+        }
+
+        @@keyframes slideIn {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        @@keyframes pulse {
+            0%
+
+        {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+
+        }
+
+        @@keyframes fadeOut {
+            from
+
+        {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        }
+
+        /* Responsive */
+        @@media (max-width: 1024px) {
+            .dashboard
+
+        {
+            flex-direction: column;
+        }
+
+        .panel {
+            min-height: 300px;
+        }
+
+        .top-controls {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .payment-modal {
+            width: 90%;
+            margin: 20px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📊 Agrupación de Pagos</h2>
+        <!-- Controles superiores -->
+        <div class="top-controls">
+            <button type="button" class="btn btn-primary" onclick="addTargetAccount()">
+                ➕ Agregar Cuenta Destino
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearAllGroups()">
+                🗑️ Limpiar Grupos
+            </button>
+            <button type="button" class="btn btn-danger" onclick="resetAll()">
+                🔄 Reiniciar Todo
+            </button>
+        </div>
+
+        <!-- Dashboard principal -->
+        <div class="dashboard">
+            <!-- Panel Izquierdo: Todas las cuentas -->
+            <div class="panel source-panel">
+                <div class="panel-header">
+                    <div class="panel-title">📥 Cuentas Disponibles</div>
+                    <div class="counter" id="sourceCounter">10 cuentas</div>
+                </div>
+                <div class="accounts-container">
+                    <div class="account-list" id="sourceList">
+                        <!-- Las cuentas se generarán dinámicamente -->
+                    </div>
+                </div>
+                <div class="drag-hint">💡 Arrastre cuentas hacia el panel derecho</div>
+            </div>
+
+            <!-- Panel Derecho: Cuentas Destino -->
+            <div class="panel target-panel">
+                <div class="panel-header">
+                    <div class="panel-title">🎯 Cuentas Principales (Destino)</div>
+                    <div class="counter" id="targetCounter">0 seleccionadas</div>
+                </div>
+                <div class="accounts-container">
+                    <div class="account-list" id="targetList">
+                        <!-- Las cuentas destino se agregarán aquí -->
+                    </div>
+                </div>
+                <div class="drag-hint">💡 Suelte cuentas aquí para agrupar</div>
+            </div>
+        </div>
+
+        <!-- Resumen de agrupaciones -->
+        <div class="summary">
+            <h4>📋 Resumen de Agrupaciones</h4>
+            <div id="summaryContent" class="group-details">
+                <!-- El resumen se generará dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Botón para guardar -->
+        <div style="text-align: center; margin-top: 30px;">
+            <button type="button" class="btn btn-primary" onclick="showPaymentModal()" style="padding: 15px 50px; font-size: 18px;">
+                💾 Realizar Pago
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal para agregar cuenta destino -->
+    <div id="addAccountModal" class="payment-overlay">
+        <div style="background: white; padding: 30px; border-radius: 10px; min-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+            <h3 style="margin-top: 0; color: #333;">Agregar Cuenta Destino</h3>
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold;">Seleccione una cuenta:</label>
+                <select id="accountSelect" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px;">
+                    <!-- Opciones se generarán dinámicamente -->
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button type="button" class="btn btn-primary" onclick="confirmAddTargetAccount()" style="flex: 1; padding: 12px;">
+                    Agregar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeAddAccountModal()" style="flex: 1; padding: 12px;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup de Pago -->
+    <div id="paymentModal" class="payment-overlay">
+        <div class="payment-modal">
+            <div class="payment-header">
+                <h3>💰 Procesar Pago</h3>
+            </div>
+            <div class="payment-body">
+                <div class="payment-summary">
+                    <div class="total-label">
+                        <span>Total a Pagar:</span>
+                        <span class="total-amount" id="totalAmount">$0.00</span>
+                    </div>
+                    <div style="font-size: 14px; color: #666; margin-top: 10px;">
+                        <div>📊 <strong>Resumen de grupos:</strong></div>
+                        <div id="paymentGroupsSummary" style="margin-top: 5px;">
+                            <!-- Resumen de grupos se mostrará aquí -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentMethod">💳 Método de Pago:</label>
+                    <select id="paymentMethod" class="form-control">
+                        <option value="">Seleccione método de pago...</option>
+                        <option value="credit_card">💳 Tarjeta de Crédito</option>
+                        <option value="debit_card">💳 Tarjeta de Débito</option>
+                        <option value="bank_transfer">🏦 Transferencia Bancaria</option>
+                        <option value="cash">💵 Efectivo</option>
+                        <option value="paypal">🔵 PayPal</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productQuantity">📦 Cantidad de Productos:</label>
+                    <input type="number"
+                           id="productQuantity"
+                           class="form-control"
+                           min="1"
+                           max="1000"
+                           value="1"
+                           oninput="calculateTotal()">
+                    <div class="calculation-note">
+                        * Precio unitario: $50.00 por grupo
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="finalTotal">💰 Total Final:</label>
+                    <input type="text"
+                           id="finalTotal"
+                           class="form-control readonly"
+                           readonly
+                           value="$0.00">
+                    <div class="calculation-note">
+                        * Calculado: (Cantidad de grupos × $50.00) × Cantidad de productos
+                    </div>
+                </div>
+            </div>
+            <div class="payment-footer">
+                <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" onclick="processPayment()">
+                    ✅ Pagar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        const state = {
+            accounts: [],
+            groups: [],
+            nextAccountId: 1,
+            paymentData: {
+                unitPrice: 50.00,
+                productQuantity: 1,
+                paymentMethod: ''
+            }
+        };
+
+        // Precio por grupo
+        const GROUP_PRICE = 50.00;
+
+        // Inicializar cuentas (10 cuentas por defecto)
+        function initializeAccounts() {
+            state.accounts = [];
+            for (let i = 1; i <= 5; i++) {
+        if(i==1)
+            nombre =         'MORAIMA VIZUETE' + '  - TOTAL: $ 250';
+        else if(i==2)
+            nombre = 'ABIGAIL IZURIETA' + ' - TOTAL: $ 200';
+        else if(i==3)
+            nombre = 'GUERRERO ROMERO ODALYS NICOLE'  + ' - TOTAL: $ 150';
+        else if(i==4)
+            nombre = 'JOSE TORRES'  + ' - TOTAL: $ 200';
+        else if(i==5)
+            nombre = 'REBECA SANTOS' +  ' - TOTAL: $ 0';
+
+                state.accounts.push({
+                    id: i,
+                    number: i,
+                    name: `Cuenta ${i} ` + nombre,
+                    isTarget: false,
+                    isGrouped: false,
+                    groupId: null,
+                    isDragging: false
+                });
+            }
+            state.nextAccountId = 11;
+            state.groups = [];
+            renderSourceAccounts();
+            renderTargetAccounts();
+            updateCounters();
+            updateSummary();
+        }
+
+        // Renderizar cuentas en el panel izquierdo
+        function renderSourceAccounts() {
+            const sourceList = document.getElementById('sourceList');
+            // Mostrar solo cuentas que NO son destino y NO están agrupadas
+            const availableAccounts = state.accounts.filter(acc =>
+                !acc.isTarget && !acc.isGrouped
+            );
+
+            sourceList.innerHTML = '';
+
+            if (availableAccounts.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-message';
+                emptyMsg.textContent = 'Todas las cuentas han sido agrupadas';
+                sourceList.appendChild(emptyMsg);
+                return;
+            }
+
+            availableAccounts.forEach(account => {
+                const accountElement = createAccountElement(account, 'source');
+                sourceList.appendChild(accountElement);
+            });
+
+            setupDragAndDrop();
+        }
+
+        // Renderizar cuentas en el panel derecho
+        function renderTargetAccounts() {
+            const targetList = document.getElementById('targetList');
+            const targetAccounts = state.accounts.filter(acc => acc.isTarget);
+
+            targetList.innerHTML = '';
+
+            if (targetAccounts.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-message';
+                emptyMsg.innerHTML = 'No hay cuentas destino<br>Haga clic en "Agregar Cuenta Destino"';
+                targetList.appendChild(emptyMsg);
+                return;
+            }
+
+            targetAccounts.forEach(account => {
+                const accountElement = createAccountElement(account, 'target');
+
+                // Verificar si es cuenta principal (tiene cuentas agrupadas)
+                const group = state.groups.find(g => g.mainAccountId === account.id);
+                if (group && group.groupedAccounts.length > 0) {
+                    accountElement.classList.add('main-account');
+
+                    // Agregar contador de cuentas agrupadas
+                    const groupedCount = document.createElement('span');
+                    groupedCount.className = 'grouped-count';
+                    groupedCount.textContent = `${group.groupedAccounts.length} agrupada${group.groupedAccounts.length !== 1 ? 's' : ''}`;
+                    accountElement.appendChild(groupedCount);
+                }
+
+                targetList.appendChild(accountElement);
+            });
+
+            setupDragAndDrop();
+        }
+
+        // Crear elemento de cuenta
+        function createAccountElement(account, type) {
+            const div = document.createElement('div');
+            div.className = `account-item ${type}`;
+            div.id = `account-${account.id}`;
+            div.draggable = (type === 'source');
+            div.dataset.accountId = account.id;
+
+            div.innerHTML = `
+                <div class="account-number">${account.number}</div>
+                <div class="account-name">${account.name}</div>
+                <div class="account-type">
+                    ${type === 'target' ? 'Destino' : 'Fuente'}
+                </div>
+            `;
+
+            if (type === 'target') {
+                div.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('remove-group')) {
+                        showGroupDetails(account.id);
+                    }
+                });
+            }
+
+            return div;
+        }
+
+        // Configurar arrastre y soltado
+        function setupDragAndDrop() {
+            // Cuentas fuente arrastrables
+            const draggables = document.querySelectorAll('.account-item.source');
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', handleDragStart);
+                draggable.addEventListener('dragend', handleDragEnd);
+            });
+
+            // Área de destino
+            const targetContainer = document.querySelector('.target-panel .accounts-container');
+            const targetList = document.getElementById('targetList');
+
+            targetContainer.addEventListener('dragover', handleDragOver);
+            targetContainer.addEventListener('dragleave', handleDragLeave);
+            targetContainer.addEventListener('drop', handleDrop);
+
+            // Cuentas destino individuales
+            const targetAccounts = document.querySelectorAll('.account-item.target');
+            targetAccounts.forEach(target => {
+                target.addEventListener('dragover', handleDragOverTarget);
+                target.addEventListener('dragleave', handleDragLeaveTarget);
+                target.addEventListener('drop', handleTargetDrop);
+            });
+        }
+
+        // Manejadores de eventos de arrastre
+        function handleDragStart(e) {
+            const accountId = parseInt(e.target.dataset.accountId);
+            const account = state.accounts.find(acc => acc.id === accountId);
+
+            if (account) {
+                account.isDragging = true;
+                e.dataTransfer.setData('text/plain', accountId.toString());
+                e.target.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            }
+        }
+
+        function handleDragEnd(e) {
+            const accountId = parseInt(e.target.dataset.accountId);
+            const account = state.accounts.find(acc => acc.id === accountId);
+
+            if (account) {
+                account.isDragging = false;
+                e.target.classList.remove('dragging');
+            }
+
+            // Remover clases de drag-over
+            document.querySelectorAll('.drag-over').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetContainer = document.querySelector('.target-panel .accounts-container');
+            targetContainer.classList.add('drag-over');
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetContainer = document.querySelector('.target-panel .accounts-container');
+            if (!targetContainer.contains(e.relatedTarget)) {
+                targetContainer.classList.remove('drag-over');
+            }
+        }
+
+        function handleDragOverTarget(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const target = e.target.closest('.account-item.target');
+            if (target) {
+                target.classList.add('drag-over');
+                e.dataTransfer.dropEffect = 'move';
+            }
+        }
+
+        function handleDragLeaveTarget(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const target = e.target.closest('.account-item.target');
+            if (target && !target.contains(e.relatedTarget)) {
+                target.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetContainer = document.querySelector('.target-panel .accounts-container');
+            targetContainer.classList.remove('drag-over');
+
+            // Si se suelta en el contenedor vacío, buscar primera cuenta destino
+            const targetAccounts = state.accounts.filter(acc => acc.isTarget);
+            if (targetAccounts.length > 0) {
+                const firstTarget = targetAccounts[0];
+                processDrop(e, firstTarget.id);
+            }
+        }
+
+        function handleTargetDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetElement = e.target.closest('.account-item.target');
+            if (targetElement) {
+                targetElement.classList.remove('drag-over');
+                const targetAccountId = parseInt(targetElement.dataset.accountId);
+                processDrop(e, targetAccountId);
+            }
+        }
+
+        function processDrop(e, targetAccountId) {
+            const sourceAccountId = parseInt(e.dataTransfer.getData('text/plain'));
+
+            if (!sourceAccountId || !targetAccountId) return;
+
+            const sourceAccount = state.accounts.find(acc => acc.id === sourceAccountId);
+            const targetAccount = state.accounts.find(acc => acc.id === targetAccountId);
+
+            if (!sourceAccount || !targetAccount || sourceAccount.id === targetAccount.id) {
+                return;
+            }
+
+            // Verificar que la cuenta fuente no esté ya agrupada
+            if (sourceAccount.isGrouped) {
+                showNotification(`La cuenta ${sourceAccount.number} ya está agrupada`);
+                return;
+            }
+
+            // Crear o actualizar grupo
+            let group = state.groups.find(g => g.mainAccountId === targetAccount.id);
+
+            if (!group) {
+                group = {
+                    id: Date.now(),
+                    mainAccountId: targetAccount.id,
+                    groupedAccounts: []
+                };
+                state.groups.push(group);
+            }
+
+            // Agregar cuenta fuente al grupo si no está ya
+            if (!group.groupedAccounts.includes(sourceAccount.id)) {
+                // Animación de desaparición en el panel izquierdo
+                const sourceElement = document.getElementById(`account-${sourceAccount.id}`);
+                if (sourceElement) {
+                    sourceElement.classList.add('removing');
+
+                    // Después de la animación, actualizar estado y UI
+                    setTimeout(() => {
+                        // Actualizar estado - marcar como agrupada
+                        sourceAccount.isGrouped = true;
+                        sourceAccount.groupId = group.id;
+                        group.groupedAccounts.push(sourceAccount.id);
+
+                        // Actualizar UI
+                        renderSourceAccounts(); // Esto hará que desaparezca
+                        renderTargetAccounts();
+                        updateSummary();
+                        updateCounters();
+
+                        // Feedback visual en la cuenta destino
+                        const targetElement = document.getElementById(`account-${targetAccount.id}`);
+                        targetElement.classList.add('main-account');
+                        targetElement.style.animation = 'pulse 0.5s';
+
+                        // Mostrar notificación
+                        showNotification(`✓ Cuenta ${sourceAccount.number} agrupada con ${targetAccount.number}`);
+                    }, 300);
+                }
+            }
+        }
+
+        // Mostrar notificación
+        function showNotification(message) {
+            // Crear elemento de notificación
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary-color);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 6px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: fadeIn 0.3s, fadeOut 0.3s 2.7s;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'fadeOut 0.3s';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+
+        // Mostrar detalles del grupo
+        function showGroupDetails(accountId) {
+            const account = state.accounts.find(acc => acc.id === accountId);
+            if (!account || !account.isTarget) return;
+
+            const group = state.groups.find(g => g.mainAccountId === accountId);
+
+            if (group && group.groupedAccounts.length > 0) {
+                const groupedAccounts = group.groupedAccounts
+                    .map(id => {
+                        const acc = state.accounts.find(a => a.id === id);
+                        return acc ? acc.number : id;
+                    })
+                    .sort((a, b) => a - b);
+
+                alert(`📊 Cuenta Principal: ${account.number}\n\nCuentas Agrupadas:\n${groupedAccounts.join('\n')}\n\nTotal: ${groupedAccounts.length} cuenta${groupedAccounts.length !== 1 ? 's' : ''}`);
+            } else {
+                alert(`📊 Cuenta Principal: ${account.number}\n\nEsta cuenta no tiene cuentas agrupadas todavía.\n\nArrastre cuentas del panel izquierdo hacia aquí para agrupar.`);
+            }
+        }
+
+        // Agregar cuenta destino (modal)
+        function addTargetAccount() {
+            const modal = document.getElementById('addAccountModal');
+            const select = document.getElementById('accountSelect');
+
+            // Filtrar cuentas que no son ya destino y no están agrupadas
+            const availableAccounts = state.accounts.filter(acc =>
+                !acc.isTarget && !acc.isGrouped
+            );
+
+            if (availableAccounts.length === 0) {
+                alert('No hay cuentas disponibles para agregar como destino');
+                return;
+            }
+
+            // Llenar select
+            select.innerHTML = '<option value="">Seleccione una cuenta...</option>';
+            availableAccounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = `${account.number} - ${account.name}`;
+                select.appendChild(option);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        function confirmAddTargetAccount() {
+            const select = document.getElementById('accountSelect');
+            const accountId = parseInt(select.value);
+
+            if (!accountId) {
+                alert('Por favor seleccione una cuenta');
+                return;
+            }
+
+            const account = state.accounts.find(acc => acc.id === accountId);
+            if (account) {
+                account.isTarget = true;
+
+                // Crear grupo vacío para esta cuenta destino
+                const existingGroup = state.groups.find(g => g.mainAccountId === accountId);
+                if (!existingGroup) {
+                    state.groups.push({
+                        id: Date.now(),
+                        mainAccountId: accountId,
+                        groupedAccounts: []
+                    });
+                }
+
+                renderSourceAccounts();
+                renderTargetAccounts();
+                updateCounters();
+                updateSummary();
+
+                showNotification(`✓ Cuenta ${account.number} agregada como destino`);
+            }
+
+            closeAddAccountModal();
+        }
+
+        function closeAddAccountModal() {
+            document.getElementById('addAccountModal').style.display = 'none';
+        }
+
+        // Actualizar contadores
+        function updateCounters() {
+            const sourceCount = state.accounts.filter(acc =>
+                !acc.isTarget && !acc.isGrouped
+            ).length;
+            const targetCount = state.accounts.filter(acc => acc.isTarget).length;
+            const groupedCount = state.accounts.filter(acc => acc.isGrouped).length;
+
+            document.getElementById('sourceCounter').textContent =
+                `${sourceCount} disponible${sourceCount !== 1 ? 's' : ''}`;
+            document.getElementById('targetCounter').textContent =
+                `${targetCount} destino${targetCount !== 1 ? 's' : ''} (${groupedCount} agrupada${groupedCount !== 1 ? 's' : ''})`;
+        }
+
+        // Actualizar resumen
+        function updateSummary() {
+            const summaryContent = document.getElementById('summaryContent');
+
+            // Filtrar grupos que tienen cuentas agrupadas
+            const activeGroups = state.groups.filter(group => group.groupedAccounts.length > 0);
+
+            if (activeGroups.length === 0) {
+                summaryContent.innerHTML = '<div class="empty-message">No hay grupos creados todavía<br>Arrastre cuentas para crear grupos</div>';
+                return;
+            }
+
+            let html = '';
+
+            activeGroups.forEach((group, index) => {
+                const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+                if (!mainAccount) return;
+
+                const groupedAccounts = group.groupedAccounts
+                    .map(id => {
+                        const acc = state.accounts.find(a => a.id === id);
+                        return acc ? acc : { number: id };
+                    })
+                    .sort((a, b) => a.number - b.number);
+
+                html += `
+                    <div class="group-item">
+                        <div class="group-header">
+                            <div class="group-title">Grupo ${index + 1}</div>
+                            <button type="button" class="remove-group" onclick="removeGroup(${group.id})">
+                                ✕ Eliminar Grupo
+                            </button>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <strong>Cuenta Principal:</strong>
+                            <span class="account-badge main" style="margin-left: 10px;">${mainAccount.number}</span>
+                        </div>
+                        <div><strong>Cuentas Agrupadas:</strong></div>
+                        <div class="group-accounts">
+                            ${groupedAccounts.map(acc =>
+                                `<span class="account-badge">${acc.number}</span>`
+                            ).join('')}
+                        </div>
+                        <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                            Total: ${groupedAccounts.length + 1} cuenta${(groupedAccounts.length + 1) !== 1 ? 's' : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            summaryContent.innerHTML = html;
+        }
+
+        // Eliminar grupo (y liberar cuentas)
+        function removeGroup(groupId) {
+            if (!confirm('¿Está seguro de eliminar este grupo?\nLas cuentas agrupadas volverán al panel izquierdo.')) {
+                return;
+            }
+
+            const groupIndex = state.groups.findIndex(g => g.id === groupId);
+            if (groupIndex === -1) return;
+
+            const group = state.groups[groupIndex];
+
+            // Liberar cuentas agrupadas
+            group.groupedAccounts.forEach(accountId => {
+                const account = state.accounts.find(acc => acc.id === accountId);
+                if (account) {
+                    account.isGrouped = false;
+                    account.groupId = null;
+                }
+            });
+
+            // Si la cuenta principal solo tenía este grupo, quitar como destino
+            const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+            if (mainAccount) {
+                // Verificar si tiene otros grupos
+                const otherGroups = state.groups.filter(g =>
+                    g.id !== groupId && g.mainAccountId === mainAccount.id
+                );
+                if (otherGroups.length === 0) {
+                    mainAccount.isTarget = false;
+                }
+            }
+
+            // Eliminar grupo
+            state.groups.splice(groupIndex, 1);
+
+            renderSourceAccounts();
+            renderTargetAccounts();
+            updateSummary();
+            updateCounters();
+
+            showNotification('✓ Grupo eliminado - Cuentas liberadas');
+        }
+
+        // Limpiar todos los grupos
+        function clearAllGroups() {
+            const hasGroups = state.groups.some(g => g.groupedAccounts.length > 0);
+
+            if (!hasGroups) {
+                alert('No hay grupos para eliminar');
+                return;
+            }
+
+            if (confirm('¿Está seguro de eliminar TODAS las agrupaciones?\nTodas las cuentas agrupadas volverán al panel izquierdo.')) {
+                // Liberar todas las cuentas agrupadas
+                state.accounts.forEach(account => {
+                    if (account.isGrouped) {
+                        account.isGrouped = false;
+                        account.groupId = null;
+                    }
+                });
+
+                // Vaciar todos los grupos (pero mantener cuentas destino)
+                state.groups.forEach(group => {
+                    group.groupedAccounts = [];
+                });
+
+                renderSourceAccounts();
+                renderTargetAccounts();
+                updateSummary();
+                updateCounters();
+
+                showNotification('✓ Todos los grupos han sido eliminados');
+            }
+        }
+
+        // Reiniciar todo
+        function resetAll() {
+            if (confirm('¿Está seguro de reiniciar TODO?\nSe perderán todas las cuentas destino y agrupaciones.')) {
+                initializeAccounts();
+                showNotification('✓ Todo ha sido reiniciado');
+            }
+        }
+
+        // Mostrar modal de pago
+        function showPaymentModal() {
+            const activeGroups = state.groups.filter(group => group.groupedAccounts.length > 0);
+
+            if (activeGroups.length === 0) {
+                alert('No hay grupos creados. Cree al menos un grupo antes de guardar.');
+                return;
+            }
+
+            // Calcular total
+            const totalGroups = activeGroups.length;
+            const productQuantity = parseInt(document.getElementById('productQuantity').value) || 1;
+            const totalAmount = totalGroups * GROUP_PRICE * productQuantity;
+
+            // Actualizar UI del modal
+            document.getElementById('totalAmount').textContent = `$${totalAmount.toFixed(2)}`;
+
+            // Mostrar resumen de grupos
+            const groupsSummary = document.getElementById('paymentGroupsSummary');
+            let summaryHtml = '';
+            activeGroups.forEach((group, index) => {
+                const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+                if (mainAccount) {
+                    summaryHtml += `<div>• Grupo ${index + 1}: Cuenta ${mainAccount.number} (${group.groupedAccounts.length} cuentas agrupadas)</div>`;
+                }
+            });
+            summaryHtml += `<div style="margin-top: 5px;"><strong>Total grupos:</strong> ${totalGroups}</div>`;
+            groupsSummary.innerHTML = summaryHtml;
+
+            // Resetear formulario
+            document.getElementById('paymentMethod').value = '';
+            document.getElementById('productQuantity').value = '1';
+            calculateTotal();
+
+            // Mostrar modal
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        // Calcular total
+        function calculateTotal() {
+            const activeGroups = state.groups.filter(group => group.groupedAccounts.length > 0);
+            const totalGroups = activeGroups.length;
+
+            // Obtener cantidad de productos
+            let productQuantity = parseInt(document.getElementById('productQuantity').value);
+            if (isNaN(productQuantity) || productQuantity < 1) {
+                productQuantity = 1;
+                document.getElementById('productQuantity').value = '1';
+            }
+
+            // Calcular total
+            const totalAmount = totalGroups * GROUP_PRICE * productQuantity;
+
+            // Actualizar campos
+            document.getElementById('totalAmount').textContent = `$${totalAmount.toFixed(2)}`;
+            document.getElementById('finalTotal').value = `$${totalAmount.toFixed(2)}`;
+        }
+
+        // Cerrar modal de pago
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        // Procesar pago
+        function processPayment() {
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const productQuantity = parseInt(document.getElementById('productQuantity').value) || 1;
+            const finalTotal = document.getElementById('finalTotal').value;
+
+            // Validaciones
+            if (!paymentMethod) {
+                alert('Por favor seleccione un método de pago');
+                return;
+            }
+
+            if (productQuantity < 1) {
+                alert('La cantidad de productos debe ser al menos 1');
+                return;
+            }
+
+            const activeGroups = state.groups.filter(group => group.groupedAccounts.length > 0);
+            const totalGroups = activeGroups.length;
+
+            // Preparar datos para enviar
+            const paymentData = {
+                groups: activeGroups.map(group => {
+                    const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+                    return {
+                        mainAccount: mainAccount ? mainAccount.number : group.mainAccountId,
+                        groupedAccounts: group.groupedAccounts
+                            .map(id => {
+                                const acc = state.accounts.find(a => a.id === id);
+                                return acc ? acc.number : id;
+                            })
+                            .sort((a, b) => a - b)
+                    };
+                }),
+                payment: {
+                    method: paymentMethod,
+                    productQuantity: productQuantity,
+                    unitPrice: GROUP_PRICE,
+                    total: parseFloat(finalTotal.replace('$', '')),
+                    totalGroups: totalGroups
+                },
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('Datos de pago a guardar:', paymentData);
+
+            // Simular procesamiento de pago
+            showNotification('⏳ Procesando pago...');
+
+            setTimeout(() => {
+                // Simular éxito
+                closePaymentModal();
+
+                // Mostrar confirmación
+                const paymentMethodText = {
+                    'credit_card': 'Tarjeta de Crédito',
+                    'debit_card': 'Tarjeta de Débito',
+                    'bank_transfer': 'Transferencia Bancaria',
+                    'cash': 'Efectivo',
+                    'paypal': 'PayPal'
+                }[paymentMethod] || paymentMethod;
+
+                alert(`✅ Pago procesado exitosamente!\n\n` +
+                      `📊 Resumen:\n` +
+                      `- Total grupos: ${totalGroups}\n` +
+                      `- Cantidad de productos: ${productQuantity}\n` +
+                      `- Método de pago: ${paymentMethodText}\n` +
+                      `- Total pagado: ${finalTotal}\n\n` +
+                      `Los grupos han sido guardados correctamente.`);
+
+                showNotification('✅ Configuración guardada y pago procesado');
+
+                // Aquí iría la llamada AJAX al servidor:
+                /*
+                fetch('/api/savegroupsandpayment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(paymentData)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    closePaymentModal();
+                    alert('Pago procesado exitosamente!');
+                    showNotification('✅ Configuración guardada y pago procesado');
+                })
+                .catch(error => {
+                    alert('Error al procesar el pago: ' + error);
+                });
+                */
+
+            }, 1500);
+        }
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAccounts();
+
+            // Agregar algunas cuentas destino por defecto para demo
+            setTimeout(() => {
+                // Ejemplo: agregar cuentas 1 y 5 como destino
+                [1, 5].forEach(num => {
+                    const account = state.accounts.find(acc => acc.number === num);
+                    if (account) {
+                        account.isTarget = true;
+                        state.groups.push({
+                            id: Date.now() + num,
+                            mainAccountId: account.id,
+                            groupedAccounts: []
+                        });
+                    }
+                });
+
+                renderSourceAccounts();
+                renderTargetAccounts();
+                updateCounters();
+                updateSummary();
+            }, 500);
+
+            // Cerrar modales al hacer clic fuera o presionar ESC
+            const modals = document.querySelectorAll('.payment-overlay');
+            modals.forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        if (this.id === 'addAccountModal') {
+                            closeAddAccountModal();
+                        } else if (this.id === 'paymentModal') {
+                            closePaymentModal();
+                        }
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (document.getElementById('addAccountModal').style.display === 'flex') {
+                        closeAddAccountModal();
+                    }
+                    if (document.getElementById('paymentModal').style.display === 'flex') {
+                        closePaymentModal();
+                    }
+                }
+            });
+
+            // Event listeners para cálculo automático
+            document.getElementById('productQuantity').addEventListener('change', calculateTotal);
+            document.getElementById('productQuantity').addEventListener('input', calculateTotal);
+        });
+    </script>
+</body>
+</html>

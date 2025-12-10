@@ -1,0 +1,958 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Agrupación de Cuentas por Arrastre";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-bg: #f8f9fa;
+            --border-color: #dee2e6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            min-height: 500px;
+        }
+
+        .panel {
+            flex: 1;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+        }
+
+        .source-panel .panel-header {
+            border-color: var(--secondary-color);
+        }
+
+        .target-panel .panel-header {
+            border-color: var(--primary-color);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .counter {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .source-panel .counter {
+            color: var(--secondary-color);
+        }
+
+        .target-panel .counter {
+            color: var(--primary-color);
+        }
+
+        .accounts-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            min-height: 400px;
+        }
+
+        .account-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .account-item {
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            cursor: move;
+            user-select: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .account-item:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+
+            .account-item.source {
+                border-left: 4px solid var(--secondary-color);
+            }
+
+            .account-item.target {
+                border-left: 4px solid var(--primary-color);
+                background-color: #f0f8ff;
+            }
+
+            .account-item.main-account {
+                background-color: #e8f5e9;
+                border-color: var(--primary-color);
+            }
+
+        .account-number {
+            font-weight: bold;
+            font-size: 16px;
+            min-width: 60px;
+        }
+
+        .source .account-number {
+            color: var(--secondary-color);
+        }
+
+        .target .account-number {
+            color: var(--primary-color);
+        }
+
+        .account-type {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #eee;
+            color: #666;
+        }
+
+        .main-account .account-type {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .drag-over {
+            background-color: #e3f2fd !important;
+            border-color: var(--secondary-color) !important;
+            border-style: dashed !important;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background-color: #45a049;
+                transform: translateY(-2px);
+            }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+            .btn-secondary:hover {
+                background-color: #5a6268;
+            }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+            .btn-danger:hover {
+                background-color: #c82333;
+            }
+
+        .instructions {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 6px;
+        }
+
+            .instructions h4 {
+                margin-top: 0;
+                color: #856404;
+            }
+
+            .instructions ol {
+                margin: 10px 0;
+                padding-left: 20px;
+            }
+
+            .instructions li {
+                margin-bottom: 8px;
+            }
+
+        .summary {
+            background-color: #e7f3fe;
+            border-left: 4px solid var(--secondary-color);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 6px;
+        }
+
+            .summary h4 {
+                margin-top: 0;
+                color: #0d47a1;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .group-details {
+            margin-top: 15px;
+        }
+
+        .group-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .group-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .group-accounts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .account-badge {
+            padding: 4px 12px;
+            background: #e3f2fd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+            .account-badge.main {
+                background: #e8f5e9;
+                color: var(--primary-color);
+                font-weight: bold;
+            }
+
+        .remove-group {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+            .remove-group:hover {
+                background: #c82333;
+            }
+
+        .drag-hint {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border: 1px dashed var(--border-color);
+        }
+
+        @@media (max-width: 1024px) {
+            .dashboard
+
+        {
+            flex-direction: column;
+        }
+
+        .panel {
+            min-height: 300px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📊 CUENTAS AGRUPADAS</h2>
+
+        <!-- Resumen de agrupaciones -->
+        <div class="summary">
+            <h4>📋 Resumen de Agrupaciones</h4>
+            <div id="summaryContent" class="group-details">
+                <div class="group-item">
+                    <div class="group-header">
+                        <div class="group-title">Grupo #5059</div>
+                        <button type="button" class="remove-group" onclick="removeGroup(1764685715059)">
+                            Ver Grupo
+                        </button>
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <strong>Cuenta Principal:</strong>
+                        <span class="account-badge main" style="margin-left: 10px;">2</span>
+                    </div>
+                    <div><strong>Cuentas Agrupadas:</strong></div>
+                    <div class="group-accounts">
+                        <span class="account-badge">3</span><span class="account-badge">7</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                        Total: 3 cuentas
+                    </div>
+                </div>
+
+                <div class="group-item">
+                    <div class="group-header">
+                        <div class="group-title">Grupo #8906</div>
+                        <button type="button" class="remove-group" onclick="removeGroup(1764685718906)">
+                            Ver Grupo
+                        </button>
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <strong>Cuenta Principal:</strong>
+                        <span class="account-badge main" style="margin-left: 10px;">6</span>
+                    </div>
+                    <div><strong>Cuentas Agrupadas:</strong></div>
+                    <div class="group-accounts">
+                        <span class="account-badge">4</span><span class="account-badge">9</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                        Total: 3 cuentas
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal para agregar cuenta destino -->
+    <div id="addAccountModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 10px; min-width: 400px;">
+            <h3 style="margin-top: 0;">Agregar Cuenta Destino</h3>
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold;">Número de Cuenta:</label>
+                <select id="accountSelect" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <!-- Opciones se generarán dinámicamente -->
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" class="btn btn-primary" onclick="confirmAddTargetAccount()" style="flex: 1;">
+                    Agregar
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        const state = {
+            accounts: [],
+            targetAccounts: [],
+            groups: [],
+            nextAccountId: 1
+        };
+
+        // Inicializar cuentas
+        function initializeAccounts() {
+            state.accounts = [];
+            for (let i = 1; i <= 10; i++) {
+                state.accounts.push({
+                    id: i,
+                    number: i,
+                    name: `Cuenta ${i}`,
+                    type: 'source',
+                    isTarget: false,
+                    groupId: null,
+                    isDragging: false
+                });
+            }
+            state.nextAccountId = 11;
+            renderSourceAccounts();
+            updateCounters();
+            updateSummary();
+        }
+
+        // Renderizar cuentas en el panel izquierdo
+        function renderSourceAccounts() {
+            const sourceList = document.getElementById('sourceList');
+            const availableAccounts = state.accounts.filter(acc => !acc.isTarget);
+
+            if (availableAccounts.length === 0) {
+                sourceList.innerHTML = '<div class="empty-message">No hay cuentas disponibles</div>';
+                return;
+            }
+
+            sourceList.innerHTML = '';
+
+            availableAccounts.forEach(account => {
+                const accountElement = createAccountElement(account, 'source');
+                sourceList.appendChild(accountElement);
+            });
+
+            // Configurar eventos de arrastre para las cuentas fuente
+            setupDragAndDrop();
+        }
+
+        // Renderizar cuentas en el panel derecho
+        function renderTargetAccounts() {
+            const targetList = document.getElementById('targetList');
+            const targetAccounts = state.accounts.filter(acc => acc.isTarget);
+
+            if (targetAccounts.length === 0) {
+                targetList.innerHTML = '<div class="empty-message">No hay cuentas destino<br>Haga clic en "Agregar Cuenta Destino"</div>';
+                return;
+            }
+
+            targetList.innerHTML = '';
+
+            targetAccounts.forEach(account => {
+                const accountElement = createAccountElement(account, 'target');
+
+                // Verificar si es cuenta principal (tiene cuentas agrupadas)
+                const group = state.groups.find(g => g.mainAccountId === account.id);
+                if (group && group.accounts.length > 1) {
+                    accountElement.classList.add('main-account');
+                }
+
+                targetList.appendChild(accountElement);
+            });
+
+            // Configurar eventos de arrastre para el panel destino
+            setupDragAndDrop();
+        }
+
+        // Crear elemento de cuenta
+        function createAccountElement(account, type) {
+            const div = document.createElement('div');
+            div.className = `account-item ${type}`;
+            div.id = `account-${account.id}`;
+            div.draggable = true;
+            div.dataset.accountId = account.id;
+
+            const group = state.groups.find(g => g.mainAccountId === account.id);
+            const groupedCount = group ? group.accounts.length - 1 : 0;
+
+            div.innerHTML = `
+                <div class="account-number">${account.number}</div>
+                <div>${account.name}</div>
+                <div class="account-type">
+                    ${type === 'target' ? 'Destino' : 'Fuente'}
+                    ${groupedCount > 0 ? ` (${groupedCount} agrupadas)` : ''}
+                </div>
+            `;
+
+            // Configurar eventos
+            if (type === 'target') {
+                div.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('remove-group')) {
+                        highlightTargetAccount(account.id);
+                    }
+                });
+            }
+
+            return div;
+        }
+
+        // Configurar arrastre y soltado
+        function setupDragAndDrop() {
+            // Cuentas arrastrables
+            const draggables = document.querySelectorAll('.account-item.source');
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', handleDragStart);
+                draggable.addEventListener('dragend', handleDragEnd);
+            });
+
+            // Área de destino
+            const targetContainer = document.getElementById('targetContainer');
+            const targetList = document.getElementById('targetList');
+
+            targetContainer.addEventListener('dragover', handleDragOver);
+            targetContainer.addEventListener('dragleave', handleDragLeave);
+            targetContainer.addEventListener('drop', handleDrop);
+
+            // Cuentas destino individuales
+            const targetAccounts = document.querySelectorAll('.account-item.target');
+            targetAccounts.forEach(target => {
+                target.addEventListener('dragover', handleDragOver);
+                target.addEventListener('dragleave', handleDragLeave);
+                target.addEventListener('drop', handleTargetDrop);
+            });
+        }
+
+        // Manejadores de eventos de arrastre
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.accountId);
+            e.target.style.opacity = '0.5';
+
+            const accountId = parseInt(e.target.dataset.accountId);
+            const account = state.accounts.find(acc => acc.id === accountId);
+            if (account) {
+                account.isDragging = true;
+            }
+        }
+
+        function handleDragEnd(e) {
+            e.target.style.opacity = '1';
+
+            const accountId = parseInt(e.target.dataset.accountId);
+            const account = state.accounts.find(acc => acc.id === accountId);
+            if (account) {
+                account.isDragging = false;
+            }
+
+            // Remover clases de drag-over
+            document.querySelectorAll('.drag-over').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const target = e.target.closest('.account-item.target') ||
+                          e.target.closest('#targetContainer') ||
+                          e.target.closest('#targetList');
+
+            if (target) {
+                target.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const target = e.target.closest('.account-item.target') ||
+                          e.target.closest('#targetContainer') ||
+                          e.target.closest('#targetList');
+
+            if (target) {
+                target.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetContainer = document.getElementById('targetContainer');
+            targetContainer.classList.remove('drag-over');
+
+            // Si se suelta en el contenedor (no en una cuenta específica)
+            // Buscar la primera cuenta destino disponible
+            const targetAccounts = state.accounts.filter(acc => acc.isTarget);
+            if (targetAccounts.length > 0) {
+                const firstTarget = targetAccounts[0];
+                processDrop(e, firstTarget.id);
+            }
+        }
+
+        function handleTargetDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const targetElement = e.target.closest('.account-item.target');
+            if (targetElement) {
+                targetElement.classList.remove('drag-over');
+                const targetAccountId = parseInt(targetElement.dataset.accountId);
+                processDrop(e, targetAccountId);
+            }
+        }
+
+        function processDrop(e, targetAccountId) {
+            const sourceAccountId = parseInt(e.dataTransfer.getData('text/plain'));
+
+            if (!sourceAccountId || !targetAccountId) return;
+
+            const sourceAccount = state.accounts.find(acc => acc.id === sourceAccountId);
+            const targetAccount = state.accounts.find(acc => acc.id === targetAccountId);
+
+            if (!sourceAccount || !targetAccount || sourceAccount.id === targetAccount.id) {
+                return;
+            }
+
+            // Crear o actualizar grupo
+            let group = state.groups.find(g => g.mainAccountId === targetAccount.id);
+
+            if (!group) {
+                group = {
+                    id: Date.now(),
+                    mainAccountId: targetAccount.id,
+                    accounts: [targetAccount.id]
+                };
+                state.groups.push(group);
+            }
+
+            // Agregar cuenta fuente al grupo si no está ya
+            if (!group.accounts.includes(sourceAccount.id)) {
+                group.accounts.push(sourceAccount.id);
+
+                // Actualizar UI
+                renderTargetAccounts();
+                renderSourceAccounts();
+                updateSummary();
+                updateCounters();
+
+                // Feedback visual
+                const targetElement = document.getElementById(`account-${targetAccount.id}`);
+                targetElement.classList.add('main-account');
+
+                // Animación de éxito
+                targetElement.style.animation = 'none';
+                setTimeout(() => {
+                    targetElement.style.animation = 'pulse 0.5s';
+                }, 10);
+            }
+        }
+
+        // Resaltar cuenta destino al hacer clic
+        function highlightTargetAccount(accountId) {
+            const account = state.accounts.find(acc => acc.id === accountId);
+            if (!account || !account.isTarget) return;
+
+            const group = state.groups.find(g => g.mainAccountId === accountId);
+
+            // Mostrar qué cuentas están agrupadas
+            if (group) {
+                const groupedAccounts = group.accounts
+                    .filter(id => id !== accountId)
+                    .map(id => {
+                        const acc = state.accounts.find(a => a.id === id);
+                        return acc ? acc.number : id;
+                    });
+
+                if (groupedAccounts.length > 0) {
+                    alert(`Cuenta ${account.number} tiene agrupadas:\n${groupedAccounts.join(', ')}`);
+                } else {
+                    alert(`Cuenta ${account.number} no tiene cuentas agrupadas`);
+                }
+            }
+        }
+
+        // Agregar cuenta destino (modal)
+        function addTargetAccount() {
+            const modal = document.getElementById('addAccountModal');
+            const select = document.getElementById('accountSelect');
+
+            // Filtrar cuentas que no son ya destino
+            const availableAccounts = state.accounts.filter(acc => !acc.isTarget);
+
+            if (availableAccounts.length === 0) {
+                alert('No hay cuentas disponibles para agregar como destino');
+                return;
+            }
+
+            // Llenar select
+            select.innerHTML = '';
+            availableAccounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = `${account.number} - ${account.name}`;
+                select.appendChild(option);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        function confirmAddTargetAccount() {
+            const select = document.getElementById('accountSelect');
+            const accountId = parseInt(select.value);
+
+            if (accountId) {
+                const account = state.accounts.find(acc => acc.id === accountId);
+                if (account) {
+                    account.isTarget = true;
+
+                    // Crear grupo vacío para esta cuenta destino
+                    const existingGroup = state.groups.find(g => g.mainAccountId === accountId);
+                    if (!existingGroup) {
+                        state.groups.push({
+                            id: Date.now(),
+                            mainAccountId: accountId,
+                            accounts: [accountId]
+                        });
+                    }
+
+                    renderSourceAccounts();
+                    renderTargetAccounts();
+                    updateCounters();
+                    updateSummary();
+                }
+            }
+
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('addAccountModal').style.display = 'none';
+        }
+
+        // Actualizar contadores
+        function updateCounters() {
+            const sourceCount = state.accounts.filter(acc => !acc.isTarget).length;
+            const targetCount = state.accounts.filter(acc => acc.isTarget).length;
+
+            document.getElementById('sourceCounter').textContent = `${sourceCount} cuenta${sourceCount !== 1 ? 's' : ''}`;
+            document.getElementById('targetCounter').textContent = `${targetCount} destino${targetCount !== 1 ? 's' : ''}`;
+        }
+
+        // Actualizar resumen
+        function updateSummary() {
+            const summaryContent = document.getElementById('summaryContent');
+
+            // Filtrar grupos que tienen más de una cuenta
+            const activeGroups = state.groups.filter(group => group.accounts.length > 1);
+
+            if (activeGroups.length === 0) {
+                summaryContent.innerHTML = '<div class="empty-message">No hay grupos creados todavía</div>';
+                return;
+            }
+
+            let html = '';
+
+            activeGroups.forEach(group => {
+                const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+                if (!mainAccount) return;
+
+                const otherAccounts = group.accounts
+                    .filter(id => id !== mainAccount.id)
+                    .map(id => {
+                        const acc = state.accounts.find(a => a.id === id);
+                        return acc ? acc.number : id;
+                    })
+                    .sort((a, b) => a - b);
+
+                html += `
+                    <div class="group-item">
+                        <div class="group-header">
+                            <div class="group-title">Grupo con cuenta principal: ${mainAccount.number}</div>
+                            <button type="button" class="remove-group" onclick="removeGroup(${group.id})">
+                                ✕ Eliminar Grupo
+                            </button>
+                        </div>
+                        <div>Cuentas agrupadas:</div>
+                        <div class="group-accounts">
+                            <span class="account-badge main">${mainAccount.number} (Principal)</span>
+                            ${otherAccounts.map(num =>
+                                `<span class="account-badge">${num}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            summaryContent.innerHTML = html;
+        }
+
+        // Eliminar grupo
+        function removeGroup(groupId) {
+            const groupIndex = state.groups.findIndex(g => g.id === groupId);
+            if (groupIndex === -1) return;
+
+            const group = state.groups[groupIndex];
+
+            // Marcar la cuenta principal como no destino si queremos
+            // O mantenerla como destino pero sin grupo
+            // Por ahora, solo eliminamos el grupo
+            state.groups.splice(groupIndex, 1);
+
+            renderSourceAccounts();
+            renderTargetAccounts();
+            updateSummary();
+            updateCounters();
+        }
+
+        // Limpiar todos los grupos
+        function clearAllGroups() {
+            if (state.groups.some(g => g.accounts.length > 1)) {
+                if (confirm('¿Está seguro de eliminar todas las agrupaciones?\nLas cuentas destino se mantendrán.')) {
+                    state.groups = state.groups.map(group => ({
+                        ...group,
+                        accounts: [group.mainAccountId]
+                    }));
+
+                    renderSourceAccounts();
+                    renderTargetAccounts();
+                    updateSummary();
+                    updateCounters();
+                }
+            } else {
+                alert('No hay grupos para eliminar');
+            }
+        }
+
+        // Reiniciar todo
+        function resetAll() {
+            if (confirm('¿Está seguro de reiniciar todo?\nSe perderán todas las cuentas destino y agrupaciones.')) {
+                initializeAccounts();
+                state.targetAccounts = [];
+                state.groups = [];
+                renderTargetAccounts();
+            }
+        }
+
+        // Guardar configuración
+        function saveGroupings() {
+            const activeGroups = state.groups.filter(group => group.accounts.length > 1);
+
+            if (activeGroups.length === 0) {
+                alert('No hay agrupaciones para guardar');
+                return;
+            }
+
+            // Formatear datos para enviar
+            const data = activeGroups.map(group => {
+                const mainAccount = state.accounts.find(acc => acc.id === group.mainAccountId);
+                return {
+                    mainAccount: mainAccount ? mainAccount.number : group.mainAccountId,
+                    groupedAccounts: group.accounts
+                        .filter(id => id !== group.mainAccountId)
+                        .map(id => {
+                            const acc = state.accounts.find(a => a.id === id);
+                            return acc ? acc.number : id;
+                        })
+                };
+            });
+
+            console.log('Datos a guardar:', data);
+
+            // Aquí iría la llamada AJAX al servidor
+            // fetch('/api/accountgroups', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(data)
+            // })
+
+            alert(`✅ Configuración guardada exitosamente\n\n${activeGroups.length} grupo(s) creado(s)`);
+        }
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAccounts();
+
+            // Agregar algunas cuentas destino por defecto
+            setTimeout(() => {
+                // Ejemplo: agregar cuentas 1 y 5 como destino
+                [1, 5].forEach(num => {
+                    const account = state.accounts.find(acc => acc.number === num);
+                    if (account) {
+                        account.isTarget = true;
+                        state.groups.push({
+                            id: Date.now() + num,
+                            mainAccountId: account.id,
+                            accounts: [account.id]
+                        });
+                    }
+                });
+
+                renderSourceAccounts();
+                renderTargetAccounts();
+                updateCounters();
+                updateSummary();
+            }, 500);
+
+            // Cerrar modal al hacer clic fuera
+            document.getElementById('addAccountModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Agregar animación CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @@keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.05); }
+                    100% { transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

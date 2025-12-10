@@ -16,7 +16,8 @@
       "applicationUrl": "http://localhost:5113",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "jsWebView2Debugging": true // <-- IMPORTANTE
     },
     "IIS Express": {
       "commandName": "IISExpress",

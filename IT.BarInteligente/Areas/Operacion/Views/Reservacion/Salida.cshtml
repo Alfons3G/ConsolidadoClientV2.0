@@ -3,17 +3,15 @@
     <div id="panel-1" class="panel">
         <div class="panel-hdr">
             <h2>
-                FECHA RESERVACIONES:  <span class="fw-300">@DateTime.Now.ToString("yyyy-MM-dd")</span>
+                FECHA RESERVACIÓN:  <span class="fw-300">@DateTime.Now.ToString("yyyy-MM-dd")</span>
             </h2>
             <div class="panel-toolbar">
-                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Reserva/Create', 'get')" role="button">
-                    Nueva Reservación
-                </a>
+
             </div>
         </div>
         <div class="panel-container show">
             <div   class="panel-content">
-                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+@*                 <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
                     <thead class="bg-primary-600">
                         <tr>
                             <th>
@@ -21,7 +19,7 @@
                             </th>
 
                             <th>
-                                @Html.DisplayNameFor(model => model.FechaReserva)
+                                @Html.DisplayNameFor(model => model.Fecha)
                             </th>
                             <th>
                                 @Html.DisplayNameFor(model => model.Identificacion)
@@ -50,7 +48,7 @@
                                 </td>
 
                                 <td>
-                                    @Html.DisplayFor(modelItem => item.FechaReserva)
+                                    @Html.DisplayFor(modelItem => item.Fecha)
                                 </td>
                                 <td>
                                     @Html.DisplayFor(modelItem => item.Identificacion)
@@ -70,16 +68,13 @@
                                     <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/DetalleSalida/@item.Id', 'get')" role="button">
                                         <i class="fal fa-edit"></i>
                                     </a>
-                                    <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
-                                        <i class="fal fa-times"></i>
-                                    </a>
                                 </td>
 
                             </tr>
                         }
                     </tbody>
                 </table>
-            </div>
+ *@            </div>
         </div>
     </div>
 </div>

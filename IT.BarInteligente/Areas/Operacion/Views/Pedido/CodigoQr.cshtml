@@ -1,0 +1,262 @@
+﻿@model IT.Model.Entidades.DtoReservacionPersona
+
+@{
+    var qrImage = ViewBag.QrImage as string;
+}
+
+
+    <style>
+
+        /* Contenedor principal centrado */
+        .main-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Encabezado simple */
+        .header {
+            text-align: center;
+            color: black;
+            margin-bottom: 10px;
+        }
+
+            .header h1 {
+                font-size: 1.8rem;
+                font-weight: 600;
+                margin-bottom: 5px;
+                text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            }
+
+            .header p {
+                opacity: 0.9;
+                font-size: 0.9rem;
+            }
+
+        /* Tarjeta del QR */
+        .qr-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+        }
+
+        /* Información mínima del producto */
+        .product-mini-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        color: black;
+            margin-bottom: 5px;
+        }
+
+        .product-code {
+            font-size: 0.9rem;
+            color: black;
+            font-weight: 500;
+        }
+
+        /* Contenedor del QR - Centrado */
+        .qr-display-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 280px;
+            margin: 20px 0;
+        }
+
+        #qrcode {
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+
+            #qrcode canvas {
+                display: block;
+                border-radius: 8px;
+            }
+
+        /* Botón único de descarga */
+        .download-section {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+            .download-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+                background: linear-gradient(135deg, #27ae60, #219653);
+            }
+
+            .download-btn:active {
+                transform: translateY(0);
+            }
+
+        /* Estados */
+        .loading-state {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 15px;
+        }
+
+    @@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+        .error-state {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+        }
+
+        .error-icon {
+            font-size: 60px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        /* Modo impresión */
+        @@media print {
+            body
+
+        {
+            background: white !important;
+        }
+
+        .qr-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd;
+        }
+
+        .download-btn {
+            display: none !important;
+        }
+
+        }
+
+        /* Responsive */
+        @@media (max-width: 480px) {
+            .qr-card
+
+        {
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .qr-display-area {
+            min-height: 250px;
+        }
+
+        }
+    </style>
+
+        @if (!string.IsNullOrEmpty(Model.Id.ToString()))
+        {
+
+            <div class="main-container">
+        <div class="header">
+            <p>Cliente: @Model.Persona.Nombre @Model.Persona.Apellido</p>
+        </div>
+
+        <div class="qr-card">
+            <div class="product-mini-info">
+                <div class="product-name">Reservación No: @Model.ReservacionId</div>
+                <div class="product-code">Rol: @Model.Rol</div>
+            </div>
+
+            <div class="qr-display-area">
+                <div id="qrcode">
+
+                    @if (!string.IsNullOrEmpty(qrImage))
+                    {
+                        <img src="@qrImage" alt="Código QR" style="width:200px;height:200px;" />
+                    }
+                    else
+                    {
+                        <p>No hay QR disponible.</p>
+                    }
+
+                </div>
+            </div>
+
+            <div class="download-section">
+                <button id="downloadBtn" class="download-btn">
+                    <i class="fas fa-download"></i>
+                    Descargar Código QR
+                </button>
+            </div>
+        </div>
+    </div>
+    
+
+            
+        }
+        else
+        {
+        <div class="error-state">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 style="color: #2c3e50; margin-bottom: 15px;">CódigoQR </h2>
+            <p style="color: #7f8c8d; margin-bottom: 20px;">
+                No se encontró el código QR
+            </p>
+            <button onclick="window.location.href='/'"
+                    style="padding: 12px 24px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <i class="fas fa-home"></i> Ir al inicio
+            </button>
+        </div>
+        }
+
