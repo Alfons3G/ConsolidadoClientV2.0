@@ -656,7 +656,7 @@ function buscarProductos() {
         // Ocultar loading
         $('#loadingProductos').addClass('d-none');
         $('#listaProductos').fadeIn();
-    }, 500);
+    }, 100);
 }
 
 function filtrarProductosLocalmente(filtro) {
@@ -956,6 +956,8 @@ function finalizarSeleccion() {
         return;
     }
 
+    escanearQRProducto('Nombre', '2'); return;
+
     // Preparar datos para enviar
     const datosEnvio = productosSeleccionados.map(p => ({
         ProductoId: p.id,
@@ -1005,7 +1007,56 @@ function finalizarSeleccion() {
         }
     });
 
-    imprimirDirectamente();
+}
+
+function guardarPedidoDetalle() {
+
+    // Preparar datos para enviar
+    const datosEnvio = productosSeleccionados.map(p => ({
+        ProductoId: p.id,
+        ReservacionPersonaId: $('#ReservaPersonaId').val(),
+        Cantidad: p.cantidad,
+        Observaciones: $('#Observaciones').val() || ''
+    }));
+
+    // Deshabilitar botón y mostrar loading
+    const btn = $('#btnFinalizar');
+    const originalHtml = btn.html();
+    btn.prop('disabled', true).html(`
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Guardando...
+            `);
+
+    // Enviar al servidor a pagar
+    $.ajax({
+        url: '../../Operacion/Pedido/GuardarPedido',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(datosEnvio),
+        success: function (response) {
+            mostrarNotificacion('Productos guardados exitosamente', 'success');
+
+            // Resetear carrito
+            productosSeleccionados = [];
+            actualizarCarrito();
+            $('#observaciones').val('');
+            localStorage.removeItem('productosSeleccionados');
+
+            $('#productQRModal').modal('hide');
+
+            //// Recargar página después de 2 segundos
+            //setTimeout(() => {
+            //    window.location.reload();
+            //}, 2000);
+        },
+        error: function (xhr) {
+            mostrarNotificacion('Error al guardar: ' + (xhr.responseText || 'Error desconocido'), 'error');
+        },
+        complete: function () {
+            btn.html(originalHtml).prop('disabled', false);
+        }
+    });
+
 }
 
 // ============================================
@@ -1188,4 +1239,63 @@ function imprimirDirectamente() {
     printWindow.onload = function () {
         printWindow.print();
     };
+}
+
+function finalizarSeleccionNuevo() {
+    if (productosSeleccionados.length === 0) {
+        mostrarNotificacion('No hay productos seleccionados', 'warning');
+        return;
+    }
+
+    // Validar cantidades
+    const productosInvalidos = productosSeleccionados.filter(p => p.cantidad > p.stock);
+    if (productosInvalidos.length > 0) {
+        mostrarNotificacion('Algunos productos exceden el stock disponible', 'error');
+        return;
+    }
+
+    // Preparar datos
+    const observaciones = $('#observaciones').val() || '';
+
+    // Mostrar confirmación
+    const confirmacion = `
+        ¿Desea guardar el pedido de ${productosSeleccionados.length} productos?
+        <br><br>
+        <strong>Se requerirá escanear código QR de autorización</strong>
+        <br>
+        <small class="text-muted">Total: $${productosSeleccionados.reduce((sum, p) => sum + (p.precio * p.cantidad), 0).toFixed(2)}</small>
+    `;
+
+    if (!confirm(confirmacion.replace(/<[^>]*>/g, ''))) {
+        return;
+    }
+
+    // Deshabilitar botón temporalmente
+    const btn = $('#btnFinalizar');
+    const originalHtml = btn.html();
+    btn.prop('disabled', true).html(`
+        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        Preparando...
+    `);
+
+    // Iniciar proceso de guardado con QR
+    setTimeout(async () => {
+        try {
+            const resultado = await QRScanner.iniciarGuardadoConQR(productosSeleccionados, observaciones);
+
+            if (resultado) {
+                // El proceso continuará en el modal de QR
+                console.log('Proceso de QR iniciado');
+            } else {
+                mostrarNotificacion('No se pudo iniciar el escaneo QR', 'error');
+            }
+
+        } catch (error) {
+            console.error('Error al iniciar QR:', error);
+            mostrarNotificacion('Error al iniciar escaneo QR', 'error');
+        } finally {
+            // Restaurar botón
+            btn.prop('disabled', false).html(originalHtml);
+        }
+    }, 500);
 }

@@ -149,8 +149,15 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         public async Task<IActionResult> ListaCuentaReserva()
         {
-            List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>("Reservaciones");
-            return View(lstReservacions);
+            try
+            {
+                List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>("Reservaciones");
+                return View(lstReservacions);
+            }
+            catch
+            {
+                throw;
+            }
         }
 
     }

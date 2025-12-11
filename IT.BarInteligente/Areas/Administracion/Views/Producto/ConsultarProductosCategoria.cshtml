@@ -3,8 +3,7 @@
 @{
     ViewData["Title"] = "Selección de Productos";
     var categoria = ViewBag.Categoria as string ?? "Todas";
-    var productos = ViewBag.Productos as List<IT.Model.Entidades.DtoProducto> ?? new List<IT.Model.Entidades.DtoProducto>();
-    var totalProductos = ViewBag.TotalProductos ?? 0;
+    var totalProductos = Model.Count();
 }
 
 <div class="container-fluid vh-100 p-0">
@@ -35,7 +34,7 @@
                         <input type="text" id="filtroNombre"
                                class="form-control border-start-0"
                                placeholder="Buscar productos por nombre..."
-                               value="@ViewBag.FiltroNombre">
+                               value="@ViewBag.FiltroNombre" onkeyup="javascript:buscarProductos();">
                         <button class="btn btn-outline-secondary" type="button" id="btnLimpiarBusqueda">
                             <i class="fas fa-times"></i>
                         </button>
@@ -57,7 +56,7 @@
                 <div id="contenedorProductos"
                      class="h-100 w-100 position-absolute overflow-auto p-3"
                      style="scrollbar-width: thin;">
-
+                    <input type="hidden" id="ReservaPersonaId" name="ReservaPersonaId" />
                     <!-- VERSIÓN COMPACTA -->
                     <div id="listaProductos">
                         @if (Model.Any())
@@ -144,7 +143,7 @@
                     <div>
                         <small class="text-muted">
                             <i class="fas fa-info-circle"></i>
-                            <span id="contadorProductos">Mostrando @productos.Count productos</span>
+                            <span id="contadorProductos">Mostrando @totalProductos productos</span>
                         </small>
                     </div>
                     <div>
@@ -171,7 +170,8 @@
                             <i class="fas fa-trash"></i> Vaciar
                         </button>
                         <button class="btn btn-sm btn-success" id="btnFinalizar" disabled>
-                            <i class="fas fa-check"></i> Guardar
+                            <i class="fas fa-check image-container"></i>
+                            Escanear Código Qr
                         </button>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                                             <label for="observaciones" class="form-label small">
                                                 <i class="fas fa-sticky-note"></i> Observaciones:
                                             </label>
-                                            <textarea id="observaciones" class="form-control form-control-sm"
+                                            <textarea id="Observaciones" class="form-control form-control-sm"
                                                       rows="2" placeholder="Agregar notas u observaciones..."></textarea>
                                         </div>
                                     </div>
@@ -269,6 +269,279 @@
 
     </div>
 </div>
+
+
+<!-- Modal para escanear QR de producto -->
+<div class="modal fade" id="productQRModal" tabindex="-1" role="dialog" aria-labelledby="productQRModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 700px;">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="productQRModalLabel">
+                    <i class="fas fa-qrcode mr-2"></i> Escanear Código QR - <span id="currentProductNameHeader"></span>
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="row">
+                    <!-- Columna izquierda: Información del producto -->
+
+                    <!-- Columna derecha: Escáner QR -->
+                    <div class="col-md-12 pl-md-8">
+                        <!-- Contenedor del escáner -->
+                        <div id="productQRScanner" style="position: relative; width: 100%;">
+                            <div class="scanner-header mb-3">
+                                <h6 class="mb-1 text-primary">
+                                    <i class="fas fa-camera mr-2"></i> Escáner de Código QR
+                                </h6>
+                                <p class="small text-muted mb-3">Coloca el código QR dentro del marco para escanearlo</p>
+                            </div>
+
+                            <div class="scanner-container" style="position: relative; margin: 0 auto;">
+                                <video id="productQRVideo" style="width: 100%; border-radius: 8px; background: #000;"></video>
+                                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70%; height: 70%; border: 3px solid #3498db; border-radius: 8px; box-shadow: 0 0 0 1000px rgba(0,0,0,0.5);"></div>
+                                </div>
+
+                                <!-- Indicador de estado del escáner -->
+                                <div id="scannerStatus" class="text-center mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-circle text-success mr-1"></i>
+                                        <span id="scannerStatusText">Listo para escanear</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controles del escáner -->
+                        <div class="scanner-controls mt-4">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-block"
+                                            onclick="detenerProductScanner()"
+                                            id="stopScannerBtn">
+                                        <i class="fas fa-stop mr-2"></i> Detener Escáner
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-block"
+                                            onclick="alternarCamara()"
+                                            id="switchCameraBtn"
+                                            style="display: none;">
+                                        <i class="fas fa-sync-alt mr-2"></i> Cambiar Cámara
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resultado del escaneo -->
+                        <div id="productScanResult" class="mt-4" style="display: none;">
+                            <div class="result-card p-3" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745;">
+                                <h6 class="mb-2 text-success">
+                                    <i class="fas fa-check-circle mr-2"></i> Código QR detectado
+                                </h6>
+
+                                <div class="qr-result-details">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="mr-3">
+                                            <i class="fas fa-qrcode fa-2x text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 font-weight-bold" id="productQRResultText"></p>
+                                            <small class="text-muted">Código escaneado</small>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensajes y advertencias -->
+                        <div id="productScannerMessage" class="alert alert-info mt-3" style="display: none;">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span id="productScannerMessageText"></span>
+                        </div>
+
+                        <div id="productNoCameraWarning" class="alert alert-warning mt-3" style="display: none;">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle mr-2"></i> Cámara no disponible
+                            </h6>
+                            <p class="mb-2 small">No se puede acceder a la cámara. Por favor verifica:</p>
+                            <ul class="small mb-0 pl-3">
+                                <li>Permisos del navegador</li>
+                                <li>Que la cámara no esté en uso por otra aplicación</li>
+                                <li>Que estés en una conexión HTTPS (requerido)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer del modal con botones principales -->
+            <div class="modal-footer" style="background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <div class="status-indicator">
+                                <small>
+                                    <i class="fas fa-circle mr-1" id="globalStatusIcon" style="color: #6c757d;"></i>
+                                    <span id="globalStatusText">Listo para escanear</span>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-9 text-right">
+                            <button type="button" class="btn btn-light mr-2" data-dismiss="modal">
+                                <i class="fas fa-times mr-2"></i> Cancelar
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="iniciarProductQRScanner()" id="startScannerBtn">
+                                <i class="fas fa-play mr-2"></i> Iniciar Escáner
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="guardarPedidoDetalle()" id="associateBtn" style="display: none;">
+                                <i class="fas fa-link mr-2"></i> Registrar Pedido
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos adicionales -->
+<style>
+    /* Estilos generales del modal */
+    #productQRModal .modal-lg {
+        max-width: 700px !important;
+    }
+
+    .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    /* Estilos para el video del escáner */
+    #productQRVideo {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: #1a1a1a;
+    }
+
+    /* Estilos para los botones */
+    .btn {
+        transition: all 0.2s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+    /* Estilos para las cards */
+    .product-info-card {
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .product-info-card:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+    .result-card {
+        border: 1px solid #e9ecef;
+        animation: fadeIn 0.5s ease;
+    }
+
+    /* Animaciones */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Estilos para el estado del escáner */
+    #scannerStatus {
+        padding: 5px;
+        border-radius: 4px;
+        background: rgba(248, 249, 250, 0.8);
+    }
+
+    /* Estilos para el footer del modal */
+    .modal-footer {
+        padding: 1rem 1.5rem;
+    }
+
+    .status-indicator {
+        padding: 5px 10px;
+        background: white;
+        border-radius: 20px;
+        display: inline-block;
+        border: 1px solid #dee2e6;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        #productQRModal .modal-lg {
+            max-width: 95% !important;
+            margin: 10px auto;
+        }
+
+        .modal-body {
+            max-height: 80vh;
+        }
+
+        .border-right {
+            border-right: none !important;
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+        }
+
+        #productQRVideo {
+            height: 200px;
+        }
+
+        .modal-footer .row > div {
+            margin-bottom: 10px;
+        }
+
+        .modal-footer .col-md-6 {
+            width: 100%;
+            text-align: center !important;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        #productQRVideo {
+            height: 180px;
+        }
+
+        .modal-footer {
+            flex-direction: column;
+        }
+
+            .modal-footer .btn {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+    }
+</style>
+
+
 
 @section Styles {
     <style>
