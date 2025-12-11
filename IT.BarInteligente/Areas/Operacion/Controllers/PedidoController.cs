@@ -76,17 +76,17 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> GuardarPedido(DtoReservacion frmCollection)
+        //[ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuardarPedido([FromBody] List<DtoPedidoDetalle> dtoPedidoDetalles)
         {
             try
             {
                 if (ModelState.IsValid)
                 {
-                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(frmCollection, Entidad + "/GuardarReservacion");
+                    List<DtoPedidoDetalle> lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<List<DtoPedidoDetalle>>(dtoPedidoDetalles, Entidad + "/GuardarPedido");
 
-                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
-                    return View("ListaReserva", lstReservacions);
+                    //List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+                    return Ok("ok");
                 }
                 else
                     return View();

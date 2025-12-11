@@ -727,10 +727,10 @@ function agregarProducto(productoId, elemento) {
     const card = $(elemento).closest('.producto-card');
     const productoData = {
         id: productoId,
-        nombre: card.data('nombre'),
-        categoria: card.data('categoria'),
-        precio: parseFloat(card.data('precio')),
-        stock: parseInt(card.data('stock'))
+        nombre: $("#nombre_" + productoId).val(),
+        categoria: $("#subCategoria_" + productoId).val(),
+        precio: $("#precio_" + productoId).val(),
+        stock: $("#stock_" + productoId).val()
     };
 
     // Validar stock
@@ -958,9 +958,10 @@ function finalizarSeleccion() {
 
     // Preparar datos para enviar
     const datosEnvio = productosSeleccionados.map(p => ({
-        productoId: p.id,
-        cantidad: p.cantidad,
-        observaciones: $('#observaciones').val() || ''
+        ProductoId: p.id,
+        ReservacionPersonaId: 5016,
+        Cantidad: p.cantidad,
+        Observaciones: $('#observaciones').val() || ''
     }));
 
     // Mostrar confirmación
@@ -976,9 +977,9 @@ function finalizarSeleccion() {
                 Guardando...
             `);
 
-    // Enviar al servidor
+    // Enviar al servidor a pagar
     $.ajax({
-        url: '@Url.Action("GuardarSeleccion", "Home")',
+        url: '../../Operacion/Pedido/GuardarPedido',
         type: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(datosEnvio),
@@ -991,10 +992,10 @@ function finalizarSeleccion() {
             $('#observaciones').val('');
             localStorage.removeItem('productosSeleccionados');
 
-            // Recargar página después de 2 segundos
-            setTimeout(() => {
-                window.location.reload();
-            }, 2000);
+            //// Recargar página después de 2 segundos
+            //setTimeout(() => {
+            //    window.location.reload();
+            //}, 2000);
         },
         error: function (xhr) {
             mostrarNotificacion('Error al guardar: ' + (xhr.responseText || 'Error desconocido'), 'error');
@@ -1003,6 +1004,8 @@ function finalizarSeleccion() {
             btn.html(originalHtml).prop('disabled', false);
         }
     });
+
+    imprimirDirectamente();
 }
 
 // ============================================
@@ -1095,3 +1098,94 @@ function mostrarNotificacion(mensaje, tipo = 'info') {
 }
 
 
+function imprimirDirectamente() {
+    if (productosSeleccionados.length === 0) return;
+
+    // Crear HTML simple para impresión rápida
+    let htmlImpresion = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Pedido Rápido</title>
+            <style>
+                body { font-family: Arial, sans-serif; font-size: 12px; }
+                h2 { text-align: center; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #000; padding: 5px; }
+                th { background: #eee; }
+                .total { font-weight: bold; font-size: 14px; }
+                .text-right { text-align: right; }
+                @media print {
+                    .no-print { display: none; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+                <button onclick="window.print()" style="padding: 10px 20px;">Imprimir</button>
+                <button onclick="window.close()" style="padding: 10px 20px;">Cerrar</button>
+            </div>
+            
+            <h2>PEDIDO RÁPIDO</h2>
+            <p><strong>Fecha:</strong> ${new Date().toLocaleString()}</p>
+            <p><strong>N° Productos:</strong> pedido</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    let total = 0;
+    productosSeleccionados.forEach(p => {
+        const subtotal = p.precio * p.cantidad;
+        total += subtotal;
+
+        htmlImpresion += `
+            <tr>
+                <td>${p.nombre}</td>
+                <td>${p.cantidad}</td>
+                <td class="text-right">10</td>
+                <td class="text-right">12</td>
+            </tr>
+        `;
+    });
+
+    htmlImpresion += `
+                </tbody>
+                <tfoot>
+                    <tr class="total">
+                        <td colspan="3" class="text-right">TOTAL:</td>
+                        <td class="text-right">13</td>
+                    </tr>
+                </tfoot>
+            </table>
+            
+            <div style="margin-top: 20px;">
+                <p><strong>Observaciones:</strong>Ninguna</p>
+            </div>
+            
+            <div style="margin-top: 40px; border-top: 1px solid #000; padding-top: 10px; font-size: 10px;">
+                <p>Documento generado automáticamente - ${new Date().toLocaleDateString()}</p>
+            </div>
+        </body>
+        </html>
+    `;
+
+    // Abrir ventana de impresión
+    const printWindow = window.open('', '_blank');
+    printWindow.document.open();
+    printWindow.document.write(htmlImpresion);
+    printWindow.document.close();
+
+    // Esperar a que cargue e imprimir
+    printWindow.onload = function () {
+        printWindow.print();
+    };
+}

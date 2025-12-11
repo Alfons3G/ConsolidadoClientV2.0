@@ -65,9 +65,11 @@
                             <div class="list-group">
                                 @foreach (var producto in Model)
                                 {
-                                    <input type="text" id="id_@producto.Id" name="id_@producto.Id" value="@producto.Id" />
-                                    <input type="text" id="nombre_@producto" name="nombre_@producto" value="@producto.Nombre" />
-                                    <input type="text" id="subCategoria_@producto" name="id_@producto" value="@producto.SubCategoria.Nombre" />
+                                    <input type="hidden" id="id_@producto.Id" name="id_@producto.Id" value="@producto.Id" />
+                                    <input type="hidden" id="nombre_@producto.Id" name="nombre_@producto.Id" value="@producto.Nombre" />
+                                    <input type="hidden" id="subCategoria_@producto.Id" name="subCategoria_@producto.Id" value="@producto.SubCategoria.Nombre" />
+                                    <input type="hidden" id="precio_@producto.Id" name="precio_@producto.Id" value="@producto.PrecioVentaIva" />
+                                    <input type="hidden" id="stock_@producto.Id" name="stock_@producto.Id" value="@producto.Stock" />
 
                                     <div class="list-group-item list-group-item-action producto-item p-3 mb-2 rounded border"
                                          data-id="@producto.Id"
