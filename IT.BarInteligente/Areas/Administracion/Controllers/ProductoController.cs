@@ -56,42 +56,5 @@ namespace IT.Web.Areas.Administracion.Controllers
 
             return View("ConsultarProductosCategoria", dtoProducto);
         }
-
-
-        // GET: AspNetProducto/Create
-        //public async Task<IActionResult> Create(MEProducto objProducto)
-        //{
-        //    List<MECiudad> lstCiudad = await ApiClientFactory.Instance.RetornarListaEntidades<MECiudad>("Ciudades");
-        //    objProducto.ListaCiudades = lstCiudad;
-
-        //    return View(objProducto);
-        //}
-
-
-        //// POST: AspNetProducto/Create
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> Create(IFormCollection frmCollection)
-        //{
-        //    MEProducto objProducto = new MEProducto();
-        //    try
-        //    {
-        //        if (ModelState.IsValid)
-        //        {
-        //            objProducto = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objProducto) as MEProducto;
-        //            objProducto.Estado = true;
-        //            MEMensaje<MEProducto> lstProducto = await ApiClientFactory.Instance.InsertarEntidad<MEProducto>(objProducto, Entidad);
-
-        //            return RedirectToAction(nameof(Index));
-        //        }
-        //        else
-        //            return View();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return View();
-        //    }
-        //}
-
     }
 }

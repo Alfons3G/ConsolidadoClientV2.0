@@ -241,6 +241,30 @@ function InicializarTablaConsolidacion(tabla) {
             });
     };
 
+function EjecutarAccionCargaDiv(urlVista, verboHttp, divContenido) {
+
+    $.ajax({
+        url: urlVista, // Url
+        contentType: 'application/x-www-form-urlencoded; charset=utf-8', // 👈 importante
+        type: verboHttp,  // Verbo HTTP
+        async: false
+    })
+        // Se ejecuta si InicializarTablaReportestodo fue bien.
+        .done(function (result) {
+            if (result.length > 0) {
+                $('#' + divContenido).html(result);
+            }
+        })
+        // Se ejecuta si se produjo un error.
+        .fail(function (xhr, status, error) {
+            alert(xhr.responseJSON.error);
+        })
+        // Hacer algo siempre, haya sido exitosa o no.
+        .always(function () {
+
+        });
+};
+
 function EjecutarConsolidado(urlVista, verboHttp) {
 
     $.ajax({
@@ -458,13 +482,17 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
         $('#Apellidos').val(response.apellido);
         $('#Nombres').val(response.nombre);
         $('#Telefono').val(response.telefono);
-        $('#email').val(response.email);
+        $('#Email').val(response.email);
+        if ($('#Direccion') != undefined)
+            $('#Direccion').val(response.direccion);
     } else {
         $('#RepresentanteId').val('');
         $('#Apellidos').val('');
         $('#Nombres').val('');
         $('#Telefono').val('');
         $('#email').val('');
+        if ($('#Direccion') != undefined)
+            $('#Direccion').val('');
     }
 }
 
@@ -521,7 +549,7 @@ function EjecutarAccionRetorno(urlVista, verboHttp, formulario) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-            return error;
+            alert(xhr.responseJSON.error);
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -724,13 +752,15 @@ function actualizarContadorProductos(visibles = null) {
 // ============================================
 function agregarProducto(productoId, elemento) {
     // Encontrar la tarjeta del producto
-    const card = $(elemento).closest('.producto-card');
+    var $div = $(".producto_" + productoId);
     const productoData = {
         id: productoId,
-        nombre: $("#nombre_" + productoId).val(),
-        categoria: $("#subCategoria_" + productoId).val(),
-        precio: $("#precio_" + productoId).val(),
-        stock: $("#stock_" + productoId).val()
+        nombre: $div.data("nombre"),
+        categoria: $div.data("categoria"),
+        preciounitario: $div.data("preciounitario"),
+        precioiva: $div.data("precioiva"),
+        preciototal: $div.data("preciototal"),
+        stock: $div.data("stock")
     };
 
     // Validar stock
@@ -755,16 +785,12 @@ function agregarProducto(productoId, elemento) {
             id: productoId,
             nombre: productoData.nombre,
             categoria: productoData.categoria,
-            precio: productoData.precio,
+            preciounitario: productoData.preciounitario,
+            precioiva: productoData.precioiva,
+            preciototal: productoData.preciototal,
             stock: productoData.stock,
             cantidad: 1
         });
-
-        // Efecto visual en la tarjeta
-        card.addClass('selected');
-        setTimeout(() => {
-            card.removeClass('selected');
-        }, 1000);
 
         mostrarNotificacion(`Producto agregado: ${productoData.nombre}`, 'success');
     }
@@ -804,7 +830,7 @@ function actualizarCarrito() {
     let totalPagar = 0;
 
     productosSeleccionados.forEach((producto, index) => {
-        const subtotal = producto.precio * producto.cantidad;
+        const subtotal = producto.preciototal * producto.cantidad;
         totalProductos += producto.cantidad;
         totalPagar += subtotal;
 
@@ -821,10 +847,10 @@ function actualizarCarrito() {
                                    categoria
                                 </span>
                                 <span class="text-success">
-                                    10 c/u
+                                    ${producto.preciototal}
                                 </span>
                                 <span class="ms-2">
-                                    <i class="fas fa-box"></i> 12 disp.
+                                    <i class="fas fa-box"></i> ${producto.stock} 
                                 </span>
                             </div>
                         </div>
@@ -1015,6 +1041,9 @@ function guardarPedidoDetalle() {
     const datosEnvio = productosSeleccionados.map(p => ({
         ProductoId: p.id,
         ReservacionPersonaId: $('#ReservaPersonaId').val(),
+        PrecioUnitario: p.preciounitario,
+        PrecioIva: p.precioiva,
+        PrecioTotal: p.preciototal,
         Cantidad: p.cantidad,
         Observaciones: $('#Observaciones').val() || ''
     }));
@@ -1298,4 +1327,236 @@ function finalizarSeleccionNuevo() {
             btn.prop('disabled', false).html(originalHtml);
         }
     }, 500);
+}
+
+function ConsultarDatosPedidoFactura(urlVista, verboHttp, divContenido, valor) {
+    if (valor == "")
+        return;
+
+    EjecutarAccionCargaDiv(urlVista, verboHttp, divContenido)
+}
+
+// PEDIDOS BAR TENDER
+
+// Obtener color del estado actual
+function getStatusColor(status) {
+    const colors = {
+        'preparing': '#f44336',
+        'ready': '#2e7d32',
+        'delivered': '#1565c0'
+    };
+    return colors[status] || '#666';
+}
+// Obtener ancho de la barra de progreso
+function getProgressWidth(status) {
+    const widths = {
+        'preparing': 33,
+        'ready': 66,
+        'delivered': 100
+    };
+    return widths[status] || 0;
+}
+
+// Generar hora actual formateada
+function getStatusTime() {
+    const now = new Date();
+    return ` • ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+}
+
+// Actualizar estado de un item
+function updateItemStatus(itemId, status, clickedElement) {
+    // Encontrar la fila del item
+    const row = clickedElement.closest('tr');
+    row.setAttribute('data-item', itemId);
+
+    // Actualizar la clase de la fila
+    row.className = `${status}-row`;
+
+    // Encontrar todos los botones del mismo item
+    const container = clickedElement.parentElement;
+    const allButtons = container.querySelectorAll('.status-btn');
+
+    // Determinar qué botones deben estar activos basado en el nuevo estado
+    const statusOrder = ['preparing', 'ready', 'delivered'];
+    const newStatusIndex = statusOrder.indexOf(status);
+
+    // Activar todos los estados hasta el seleccionado (incluyéndolo)
+    allButtons.forEach(btn => {
+        const btnStatus = btn.getAttribute('data-status');
+        const btnIndex = statusOrder.indexOf(btnStatus);
+
+        if (btnIndex <= newStatusIndex) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    // Actualizar la barra de progreso
+    const progressFill = row.querySelector('.progress-fill');
+    if (progressFill) {
+        progressFill.className = `progress-fill ${status}`;
+        progressFill.style.width = `${getProgressWidth(status)}%`;
+    }
+
+    // Actualizar etiquetas de progreso
+    const progressLabels = row.querySelectorAll('.progress-labels span');
+    progressLabels.forEach((label, index) => {
+        if (index <= newStatusIndex) {
+            label.classList.add('active');
+        } else {
+            label.classList.remove('active');
+        }
+    });
+
+    // Actualizar el texto del estado actual
+    const statusText = row.querySelector('.current-status');
+    statusText.innerHTML = `
+        <i class="fas fa-circle" style="color: ${getStatusColor(status)}"></i>
+        ${getStatusText(status)}
+        <span class="status-time">${getStatusTime()}</span>
+    `;
+
+    // Actualizar en memoria (en una app real, sería una llamada AJAX)
+    //const itemIndex = sampleOrder.items.findIndex(item => item.id === itemId);
+    //if (itemIndex !== -1) {
+    //    sampleOrder.items[itemIndex].status = status;
+    //}
+
+    // Mostrar notificación
+    showMessage(`${itemId}: Cambiado a "${getStatusText(status)}"`, 'info');
+
+    // Verificar si todos los items están entregados
+    checkAllDelivered();
+}
+
+// Verificar si todos los items están entregados
+function checkAllDelivered() {
+    const allItems = document.querySelectorAll('.order-table tbody tr');
+    const deliveredItems = document.querySelectorAll('.delivered-row');
+
+    if (allItems.length === deliveredItems.length && allItems.length > 0) {
+        showMessage('¡Todos los items han sido entregados! Puedes finalizar el pedido.', 'success');
+        finishBtn.classList.add('pulse');
+        setTimeout(() => {
+            finishBtn.classList.remove('pulse');
+        }, 3000);
+    }
+}
+
+// Obtener texto del estado
+function getStatusText(status) {
+    const statusMap = {
+        'preparing': 'Preparando',
+        'ready': 'Listo para servir',
+        'delivered': 'Entregado'
+    };
+    return statusMap[status] || status;
+}
+
+// Mostrar mensajes
+function showMessage(message, type) {
+    // Remover mensaje anterior si existe
+    const oldMessage = document.querySelector('.message');
+    if (oldMessage) oldMessage.remove();
+
+    // Crear nuevo mensaje
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message message-${type}`;
+    messageDiv.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()">×</button>
+    `;
+
+    // Estilos para el mensaje
+    messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 6px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-width: 300px;
+        max-width: 400px;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        font-weight: 500;
+    `;
+
+    // Colores según tipo
+    const colors = {
+        success: '#4caf50',
+        error: '#f44336',
+        warning: '#ff9800',
+        info: '#2196f3'
+    };
+
+    messageDiv.style.backgroundColor = colors[type] || colors.info;
+
+    document.body.appendChild(messageDiv);
+
+    // Auto-remover después de 4 segundos
+    setTimeout(() => {
+        if (messageDiv.parentElement) {
+            messageDiv.remove();
+        }
+    }, 4000);
+}
+
+function sumarPagos() {
+    let total = 0;
+    let valorTotal = parseFloat($("#PrecioTotal").html());
+    // Recorre todas las celdas con clase 'pago'
+    $("#tablaDetalles tbody .pago").each(function () {
+        let valor = parseFloat($(this).val());
+        if (!isNaN(valor)) {
+            total += valor;
+        }
+    });
+
+    // Coloca el total en la última fila (tfoot)
+    $("#sumaPagos").text((total - valorTotal).toFixed(2));
+}
+
+
+// En tu archivo JavaScript principal o en un script aparte
+function verDetallePedido(pedidoId) {
+
+    $('#detallePedidoModal').modal('show');
+    return;
+
+    $.ajax({
+        url: '@Url.Action("ObtenerDetallePedido", "Pedidos")',
+        type: 'GET',
+        data: { id: pedidoId },
+        beforeSend: function () {
+            // Mostrar spinner de carga
+            $('#detallePedidoModal .modal-body').html(`
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="mt-3">Cargando detalles del pedido...</p>
+                </div>
+            `);
+            $('#detallePedidoModal').modal('show');
+        },
+        success: function (response) {
+            // Actualizar el contenido del modal con la vista parcial
+            $('#detallePedidoModal .modal-content').html(response);
+            $('#detallePedidoModal').modal('show');
+        },
+        error: function () {
+            $('#detallePedidoModal .modal-body').html(`
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error al cargar los detalles del pedido. Intente nuevamente.
+                </div>
+            `);
+        }
+    });
 }

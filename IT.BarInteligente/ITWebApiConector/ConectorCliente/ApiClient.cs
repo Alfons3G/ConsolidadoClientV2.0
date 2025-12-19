@@ -27,9 +27,10 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
 
         private async Task<T> GetAsync<T>(Uri requestUrl)
         {
-            AddHeaders();
+            //AddHeaders();
             var response = await _httpClient.GetAsync(requestUrl, HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException($"Status {(int)response.StatusCode}: {response}");
             var data = await response.Content.ReadAsStringAsync();
             return JsonConvert.DeserializeObject<T>(data);
         }

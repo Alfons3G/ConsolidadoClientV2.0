@@ -55,11 +55,23 @@
                             </div>
                         </div>
                                                
-                        <div class="form-group col-md-6 mb-4">
+                        <div class="form-group col-md-3 mb-2">
                             <label class="form-label" for="Fecha">Fecha Reserva</label>
                             <div class="input-group">
                                 <input type="text" id="Fecha" name="Fecha" class="form-control" value="@Html.DisplayFor(model => model.Fecha)">
                             </div>
+                        </div>
+                        <div class="form-group col-md-3 mb-2">
+                            <label class="form-label" for="Fecha">Hora de LLegada</label>
+                            <div class="input-group">
+
+                                <input id="Hora"
+                                       name="Hora"
+                                       type="time"
+                                       step="1"
+                                required value="@Html.DisplayFor(model => model.Hora)">
+                            </div>
+                            <span>(La Reserva será válida hasta una hora después)</span>
                         </div>
 
                     </div>
@@ -146,7 +158,7 @@
                             </div>
                         </div>
                         <div class="form-group col-md-6 mb-4">
-                            <label class="form-label" for="Observaciones">Observaciones</label>
+                            <label class="form-label" for="Observaciones">Seguiminto</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
@@ -187,8 +199,8 @@
 <form id="frIdentificacion">
     @Html.AntiForgeryToken()
     <div class="panel-hdr">
-        <div class="panel-toolbar"> Esata aqui
-            <input type="text" id="Identificacion" name="Identificacion" class="form-control">
+        <div class="panel-toolbar">
+            <input type="hidden" id="Identificacion" name="Identificacion" class="form-control">
         </div>
     </div>
 </form>

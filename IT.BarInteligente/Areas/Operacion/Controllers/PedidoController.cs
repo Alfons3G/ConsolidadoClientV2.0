@@ -1,9 +1,7 @@
-﻿using AppLogin.Models;
-using IT.Model.Entidades;
+﻿using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace IT.BarInteligente.Areas.Operacion.Controllers
@@ -97,57 +95,6 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
-        //// GET: AspNetCliente/Create
-        //public async Task<IActionResult> Create(DtoCliente objCliente)
-        //{
-        //    List<MECiudad> lstCiudad = await ApiClientFactory.Instance.RetornarListaEntidades<MECiudad>("Ciudades");
-        //    objCliente.ListaCiudades = lstCiudad;
-
-        //    return View(objCliente);
-        //}
-
-
-        // POST: AspNetCliente/Create
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> Create(IFormCollection frmCollection)
-        //{
-        //    MECliente objCliente = new MECliente();
-        //    try
-        //    {
-        //        if (ModelState.IsValid)
-        //        {
-        //            objCliente = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objCliente) as MECliente;
-        //            objCliente.Estado = true;
-        //            MEMensaje<MECliente> lstCliente = await ApiClientFactory.Instance.InsertarEntidad<MECliente>(objCliente, Entidad);
-
-        //            return RedirectToAction(nameof(Index));
-        //        }
-        //        else
-        //            return View();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return View();
-        //    }
-        //}
-
-
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public ActionResult Cancelar(IFormCollection frmCollection)
-        //{
-        //    return RedirectToAction(nameof(Index));
-        //}
-
-        //// GET: AspNetCliente/Edit/5
-        //public async Task<IActionResult> Edit(int id)
-        //{
-        //    MECliente objCliente = await ApiClientFactory.Instance.ConsultarEntidadId<MECliente>(id, Entidad);
-
-        //    return View(nameof(Create), objCliente);
-        //}
-
         //POST: AspNetCliente/Edit/5
         [HttpGet]
         //[ValidateAntiForgeryToken]
@@ -157,36 +104,65 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 List<DtoCliente>? lstPersonaCliente = [];
                 lstPersonaCliente = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoCliente>(id, Entidad);
-                //objCliente = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objCliente) as DtoPersonaCliente;
-
-                //MEMensaje<DtoPersonaCliente> msjCliente = await ApiClientFactory.Instance.ActualizarEntidad<DtoPersonaCliente>(lstPersonaCliente, Entidad);
 
                 return View("DetalleReserva", lstPersonaCliente);
             }
-            catch (Exception ex)
+            catch
             {
-                return View();
+                throw;
             }
         }
 
-        // POST: AspNetCliente/Delete/5
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> Delete(int id, IFormCollection frmCollection)
-        //{
-        //    try
-        //    {
-        //        MECliente objCliente = new MECliente();
-        //        objCliente = await ApiClientFactory.Instance.ConsultarEntidadId<MECliente>(id, Entidad);
-        //        objCliente.Estado = false;
-        //        MEMensaje<MECliente> msjCliente = await ApiClientFactory.Instance.EliminarEntidad(objCliente, Entidad);
+        public async Task<IActionResult> PedidoBarra()
+        {
+            try
+            {
+                List<DtoUsuario> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoUsuario>(6, "Usuarios/ConsultarUsuariosPerfilId");
+                return View("PedidoBarra", lstUsuarios);
+            }
+            catch
+            {
+                throw;
+            }
+        }
 
-        //        return RedirectToAction(nameof(Index));
-        //    }
-        //    catch
-        //    {
-        //        return View();
-        //    }
-        //}
+        public async Task<IActionResult> BuscarPedidoBarra(int PedidoId)
+        {
+            try
+            {
+                DtoPedidoBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoBarraCocina>(Entidad + "/BuscarPedidoBarra/" + PedidoId);
+                return View("PedidoBarraDetalle", pedido);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> PedidoCocina()
+        {
+            try
+            {
+                List<DtoUsuario> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoUsuario>(7, "Usuarios/ConsultarUsuariosPerfilId");
+                return View(lstUsuarios);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> BuscarPedidoCocina(int PedidoId)
+        {
+            try
+            {
+                DtoPedidoBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoBarraCocina>(Entidad + "/BuscarPedidoCocina/" + PedidoId);
+                return View("PedidoCocinaDetalle", pedido);
+            }
+            catch
+            {
+                throw;
+            }
+        }
     }
 }

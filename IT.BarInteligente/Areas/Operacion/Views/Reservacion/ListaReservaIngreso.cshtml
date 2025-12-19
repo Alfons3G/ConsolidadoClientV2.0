@@ -178,22 +178,7 @@
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
 
-        <div class="resumen-puestos fila-unica-60">
-            <div class="resumen-item">
-                <span class="resumen-label">Total de Puestos</span>
-                <span class="resumen-valor">150</span>
-            </div>
-
-            <div class="resumen-item">
-                <span class="resumen-label">Puestos Reservados</span>
-                <span class="resumen-valor">89</span>
-            </div>
-
-            <div class="resumen-item total">
-                <span class="resumen-label">Puestos Disponibles</span>
-                <span class="resumen-valor">61</span>
-            </div>
-        </div>
+        @await Html.PartialAsync("ResumenReserva", Model)
 
         <div class="panel-hdr d-flex justify-content-between align-items-center">
             <!-- Controles a la izquierda -->
@@ -247,6 +232,7 @@
                         </tr>
                     </thead>
                     <tbody>
+
                         @foreach (var item in Model)
                         {
                             <tr>
@@ -277,6 +263,7 @@
                                 </td>
                             </tr>
                         }
+                        
                     </tbody>
                 </table>
             </div>

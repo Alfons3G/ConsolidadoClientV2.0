@@ -55,6 +55,8 @@
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
 
+        @await Html.PartialAsync("ResumenReserva", Model)
+
         <div class="panel-hdr d-flex justify-content-between align-items-center">
             <!-- Controles a la izquierda -->
             <div class="form-group mb-0 d-flex align-items-center">
@@ -123,11 +125,11 @@
                                 <td>
                                     @if (item.Pago == true)
                                     {
-                                        <button type="button" class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="NO PAGADO" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                        <button type="button" class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Cuenta Pagada" style="cursor: default;"><i class="fal fa-eye"></i></button>
                                     }
                                     else
                                     {
-                                        <button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="NO PAGADO" style="cursor: default;"><i class="fal fa-eye"></i></button>
+                                        <button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Cuenta con deuda" style="cursor: default;"><i class="fal fa-eye"></i></button>
                                     }
                                 </td>
                                 <td style="width: 46px;">
@@ -150,7 +152,7 @@
                                            href="javascript:void(0)"
                                            onclick="alert('Hay valores pendientes de pago')"
                                            role="button">
-                                            <i class="fal fa-stop"></i>
+                                            <i class="fas fa-ban"></i>
                                         </a>
                                     }
                                 </td>

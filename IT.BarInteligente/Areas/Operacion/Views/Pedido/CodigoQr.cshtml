@@ -18,24 +18,20 @@
         }
 
         /* Encabezado simple */
-        .header {
-            text-align: center;
-            color: black;
-            margin-bottom: 10px;
+    .header {
+        display: flex; /* coloca los div internos en fila */
+        justify-content: center; /* centra horizontalmente */
+        align-items: center; /* centra verticalmente */
+        gap: 50px; /* espacio entre las dos columnas */
+        text-align: center; /* centra el texto dentro de cada div */
+        font-weight: bold;
+    }
+
+        .header div {
+            display: flex;
+            flex-direction: column; /* organiza los <p> en dos filas */
+            align-items: center; /* centra cada <p> dentro del div */
         }
-
-            .header h1 {
-                font-size: 1.8rem;
-                font-weight: 600;
-                margin-bottom: 5px;
-                text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            }
-
-            .header p {
-                opacity: 0.9;
-                font-size: 0.9rem;
-            }
-
         /* Tarjeta del QR */
         .qr-card {
             background: white;
@@ -206,22 +202,32 @@
         {
 
             <div class="main-container">
-        <div class="header">
-            <p>Cliente: @Model.Persona.Nombre @Model.Persona.Apellido</p>
-        </div>
+
 
         <div class="qr-card">
             <div class="product-mini-info">
-                <div class="product-name">Reservación No: @Model.ReservacionId</div>
-                <div class="product-code">Rol: @Model.Rol</div>
+                <div class="product-code">
+                    <strong>Rol:</strong> @(Model.Rol == 1 ? "Representante" : "Invitado")
+                </div>
+                <div class="header">
+                    <div>
+                        <p><strong>Reserva Id:</strong> @Model.ReservacionId</p>
+                        <p><strong>Cliente:</strong> @Model.Persona.Nombre @Model.Persona.Apellido</p>
+                    </div>
+                    <div>
+                        <p><strong>Fecha Reserva:</strong> @Model.Reservacion.Fecha</p>
+                        <p><strong>Orden No:</strong> @Model.Id</p>
+                    </div>
+                </div>
             </div>
+
 
             <div class="qr-display-area">
                 <div id="qrcode">
 
                     @if (!string.IsNullOrEmpty(qrImage))
                     {
-                        <img src="@qrImage" alt="Código QR" style="width:200px;height:200px;" />
+                        <img src="@qrImage" alt="Código QR" style="width:400px;height:400px;" />
                     }
                     else
                     {

@@ -1,12 +1,70 @@
 ﻿@using IT.Model.Enumerados
 @model IT.Model.Entidades.DtoReservacion
+
+@{
+    // Extraer la primera ReservacionPersona con rol == 1
+    var reservacionPersonaRol1 = Model.ReservacionPersona
+                                      ?.FirstOrDefault(rp => rp.Rol == 1);
+}
+
+<style>
+    .info-card-resumen {
+        border: 2px solid #28a745; /* verde */
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .info-card .col-md-4 {
+        background: linear-gradient(135deg, #007bff, #28a745); /* azul → verde */
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .info-card .col-md-8 {
+        font-size: 1.1rem;
+    }
+
+</style>
+
 <div class="col-xl-12">
 
-    <div class="panel-hdr">
-        <h2>
-            RESERVA ID:  <span class="fw-300">@Model.Id</span>
-        </h2>
+    <div class="card shadow-sm info-card-resumen" style="width:60%; margin:auto;">
+        <div class="row g-0">
+            <!-- Columna izquierda -->
+            <div class="col-md-4 bg-primary text-white d-flex align-items-center justify-content-center">
+                <h4 class="mb-0">Información de la reserva</h4>
+            </div>
+
+            <!-- Columna derecha -->
+            <div class="col-md-8 bg-light p-3">
+                <p class="mb-2 text-info">
+                    <strong>Reserva No.:</strong> <span class="fw-300">@Model.Id</span>
+                </p>
+                <p class="mb-2 text-info">
+                    <strong>Representante:</strong>
+                    <span class="fw-300">@reservacionPersonaRol1.Persona.Nombre @reservacionPersonaRol1.Persona.Apellido</span>
+                </p>
+                <p class="mb-0 text-info">
+                    <strong>Puestos Reservados:</strong> <span class="fw-300">@Model.TotalIntegrantes</span>
+                </p>
+            </div>
+        </div>
     </div>
+
+    <div class="panel-hdr d-flex justify-content-between align-items-center">
+        <!-- Controles a la izquierda -->
+        <div class="form-group mb-0 d-flex align-items-center">
+            <button type="button" id="btnAtras" class="btn btn-warning" onclick="javascript:EjecutarAccion('../../Operacion/Reservacion/ListaReservaIngreso', 'get')">
+                <i class="fal fa-backward"></i> Cancelar
+            </button>
+        </div>
+
+        <!-- Botón a la derecha -->
+        <div class="text-right mb-3">
+
+        </div>
+    </div>
+
     <div class="panel-container show">
         <div class="panel-content">
             <!-- Botón para agregar nueva fila -->
@@ -23,7 +81,6 @@
                         </th>
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Identificacion)</th>
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Nombre)</th>
-                        <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Apellido)</th>
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Telefono)</th>
                         <th>ADMITIR</th>
                     </tr>
@@ -45,8 +102,7 @@
                                 }
                             </td>
                             <td>@Html.DisplayFor(modelItem => item.Persona.Identificacion)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Persona.Nombre)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Persona.Apellido)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Persona.Nombre) @Html.DisplayFor(modelItem => item.Persona.Apellido)</td>
                             <td>@Html.DisplayFor(modelItem => item.Persona.Telefono)</td>
 
                             <td style="width: 46px;">

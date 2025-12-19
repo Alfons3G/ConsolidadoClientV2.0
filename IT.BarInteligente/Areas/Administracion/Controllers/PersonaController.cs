@@ -39,14 +39,18 @@ namespace IT.Web.Areas.Administracion.Controllers
         [HttpGet]
         public async Task<IActionResult> GuardarReservaPersonaGrid(int reservaId, string Identificacion)
         {
-            try
-            {
+
                 if (string.IsNullOrEmpty(Identificacion))
                 {
                     return BadRequest("La identificación es requerida");
                 }
 
                 DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
+
+                if (dtoPersona == null)
+                {
+                    throw new Exception("La Identificación ingresada no existe");
+                }
 
                 DtoReservacionPersona dtoReservacion = new DtoReservacionPersona();
                 dtoReservacion.ReservacionId = reservaId;
@@ -59,48 +63,35 @@ namespace IT.Web.Areas.Administracion.Controllers
                 dtoPersona.Id = dtoReservacionPersona.Id;
 
                 return Ok(dtoPersona);
-            }
-            catch (Exception ex)
+
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ListaPersonas()
+        {
+            try
             {
-                return StatusCode(500, $"Error al consultar: {ex.Message}");
+                List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+                return View(lstPersonas);
+            }
+            catch
+            {
+                throw;
             }
         }
 
-
-        // GET: AspNetPersona/Create
-        //public async Task<IActionResult> Create(MEPersona objPersona)
-        //{
-        //    List<MECiudad> lstCiudad = await ApiClientFactory.Instance.RetornarListaEntidades<MECiudad>("Ciudades");
-        //    objPersona.ListaCiudades = lstCiudad;
-
-        //    return View(objPersona);
-        //}
-
-
-        //// POST: AspNetPersona/Create
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> Create(IFormCollection frmCollection)
-        //{
-        //    MEPersona objPersona = new MEPersona();
-        //    try
-        //    {
-        //        if (ModelState.IsValid)
-        //        {
-        //            objPersona = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objPersona) as MEPersona;
-        //            objPersona.Estado = true;
-        //            MEMensaje<MEPersona> lstPersona = await ApiClientFactory.Instance.InsertarEntidad<MEPersona>(objPersona, Entidad);
-
-        //            return RedirectToAction(nameof(Index));
-        //        }
-        //        else
-        //            return View();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return View();
-        //    }
-        //}
-
+        [HttpGet]
+        public async Task<IActionResult> Persona(int PersonaId)
+        {
+            try
+            {
+                DtoPersona persona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoPersona>(PersonaId, Entidad + "/ConsultaPersonaId");
+                return View(persona);
+            }
+            catch
+            {
+                throw;
+            }
+        }
     }
 }

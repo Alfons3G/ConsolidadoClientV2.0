@@ -1,9 +1,7 @@
-﻿using AppLogin.Models;
-using IT.Model.Entidades;
+﻿using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace IT.BarInteligente.Areas.Operacion.Controllers
@@ -52,19 +50,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View();
         }
 
-        public IActionResult PagarCuentaConjunta()
-        {
-            //DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(mEUsuario.Id, Entidad + "/ConsultarPersonaCuenta");
-            return View();
-        }
 
-        public IActionResult PagarCuentaAgrupada()
-        {
-            //DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(mEUsuario.Id, Entidad + "/ConsultarPersonaCuenta");
-            return View();
-        }
 
         public async Task<IActionResult> CerrarCuenta()
         {
@@ -126,27 +112,40 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
-        public IActionResult PagarCuentaIndividualCaja()
+
+        public async Task<IActionResult> PagarCuentaIndividualCajaAsync(string Identificacion)
         {
-            //DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(mEUsuario.Id, Entidad + "/ConsultarPersonaCuenta");
-            return View();
+            DtoPedidoDetalleFactura pedidoDetalle = new DtoPedidoDetalleFactura();
+            if (Identificacion != null)
+            {
+                DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+                pedidoDetalle = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleFactura>("Pedidos/ConsultarPedidoDetalleFactura/" + Identificacion);
+
+                return View("DetalleFactura", pedidoDetalle);
+            }
+            return View("PagarCuentaIndividualCaja", pedidoDetalle);
+
         }
 
-        public IActionResult PagarCuentaConjuntaCaja()
+        public async Task<IActionResult> PagarCuentaUnicaCajaAsync(int ReservaId)
         {
-            //DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(mEUsuario.Id, Entidad + "/ConsultarPersonaCuenta");
-            return View();
-        }
+            try
+            {
+                DtoPedidoDetalleFacturaUnica pedidoDetalle = new();
+                if (ReservaId != 0)
+                {
+                    DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+                    pedidoDetalle = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleFacturaUnica>("Pedidos/ConsultarPedidoDetalleFacturaPagoUnico/" + ReservaId);
 
-        public IActionResult PagarCuentaAgrupadaCaja()
-        {
-            //DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(mEUsuario.Id, Entidad + "/ConsultarPersonaCuenta");
-            return View();
+                    return View("DetalleFacturaUnica", pedidoDetalle);
+                }
+                return View("PagarCuentaUnicaCaja", pedidoDetalle);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
-
         public async Task<IActionResult> ListaCuentaReserva()
         {
             try
@@ -155,6 +154,59 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 return View(lstReservacions);
             }
             catch
+            {
+                throw;
+            }
+        }
+
+        public IActionResult FormaDePago()
+        {
+            try
+            {
+                //List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>("Reservaciones");
+                return View();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> PagarCuentaConjuntaCaja(int ReservaId)
+        {
+            try
+            {
+                DtoPedidoDetalleFacturaUnica pedidoDetalle = new();
+                if (ReservaId != 0)
+                {
+                    DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+                    pedidoDetalle = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleFacturaUnica>("Pedidos/ConsultarPedidoDetalleFacturaPagoUnico/" + ReservaId);
+
+                    return View("DetalleFacturaConjunta", pedidoDetalle);
+                }
+                return View("PagarCuentaConjuntaCaja", pedidoDetalle);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> PagarCuentaAgrupadaCaja(int ReservaId)
+        {
+            try
+            {
+                DtoPedidoDetalleFacturaUnica pedidoDetalle = new();
+                if (ReservaId != 0)
+                {
+                    DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+                    pedidoDetalle = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleFacturaUnica>("Pedidos/ConsultarPedidoDetalleFacturaPagoUnico/" + ReservaId);
+
+                    return View("DetalleFacturaAgrupada", pedidoDetalle);
+                }
+                return View("PagarCuentaAgrupadaCaja", pedidoDetalle);
+            }
+            catch (Exception)
             {
                 throw;
             }

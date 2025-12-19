@@ -67,17 +67,11 @@
                                     <input type="hidden" id="id_@producto.Id" name="id_@producto.Id" value="@producto.Id" />
                                     <input type="hidden" id="nombre_@producto.Id" name="nombre_@producto.Id" value="@producto.Nombre" />
                                     <input type="hidden" id="subCategoria_@producto.Id" name="subCategoria_@producto.Id" value="@producto.SubCategoria.Nombre" />
-                                    <input type="hidden" id="precio_@producto.Id" name="precio_@producto.Id" value="@producto.PrecioVentaIva" />
+                                    <input type="hidden" id="precio_@producto.Id" name="precio_@producto.Id" value="@producto.ProductoPrecio.First().PrecioUnitario" />
                                     <input type="hidden" id="stock_@producto.Id" name="stock_@producto.Id" value="@producto.Stock" />
 
-                                    <div class="list-group-item list-group-item-action producto-item p-3 mb-2 rounded border"
-                                         data-id="@producto.Id"
-                                         data-nombre="@producto.Nombre"
-                                         data-categoria="@producto.SubCategoria.Nombre"
-                                         data-precio="@producto.PrecioVentaIva"
-                                         data-stock="@producto.Stock">
-
-                                        <div class="d-flex justify-content-between align-items-center">
+                                    <div class="list-group-item list-group-item-action producto-item p-3 mb-2 rounded border">
+                                                                            <div class="d-flex justify-content-between align-items-center">
                                             <!-- INFORMACIÓN DEL PRODUCTO -->
                                             <div class="d-flex align-items-center">
                                                 <!-- DETALLES -->
@@ -91,14 +85,22 @@
                                                             <i class="fas fa-boxes"></i> Stock: @producto.Stock
                                                         </span>
                                                         <span class="text-success fw-bold">
-                                                            <i class="fas fa-dollar-sign"></i> @producto.PrecioVentaIva.ToString()
+                                                            <i class="fas fa-dollar-sign"></i> @producto.ProductoPrecio.FirstOrDefault().PrecioTotal
                                                         </span>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <!-- BOTÓN DE ACCIÓN -->
-                                            <div>
+                                            <div class="producto_@producto.Id"
+                                                 data-id="@producto.Id"
+                                                 data-nombre="@producto.Nombre"
+                                                 data-categoria="@producto.SubCategoria.Nombre"
+                                                 data-preciounitario="@producto.ProductoPrecio.FirstOrDefault().PrecioUnitario"
+                                                 data-precioiva="@producto.ProductoPrecio.FirstOrDefault().PrecioIva"
+                                                 data-preciototal="@producto.ProductoPrecio.FirstOrDefault().PrecioTotal"
+                                                 data-stock="@producto.Stock">
+
                                                 @if (producto.Stock > 0)
                                                 {
                                                     <button class="btn btn-primary btn-sm btn-agregar"
@@ -163,9 +165,13 @@
                     <h4 class="mb-0">
                         <i class="fas fa-shopping-cart text-success"></i>
                         Productos Seleccionados
-                        <span id="contadorSeleccionados" class="badge bg-success ms-2">0</span>
+                        <!-- span id="contadorSeleccionados" class="badge bg-success ms-2">0</span-->
                     </h4>
                     <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-warning" id="btnVolver" onclick="javascript:EjecutarAccion('../../Operacion/Pedido/RegistroPedido', 'get')">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>   
+                        &nbsp;&nbsp;
                         <button class="btn btn-sm btn-outline-danger" id="btnVaciarCarrito" disabled>
                             <i class="fas fa-trash"></i> Vaciar
                         </button>
@@ -219,7 +225,7 @@
                             <div class="mt-4 p-3 border rounded bg-light">
                                 <div class="row">
                                     <div class="col-md-8">
-                                        <div class="mb-3">
+                                        <div class="mb-7">
                                             <label for="observaciones" class="form-label small">
                                                 <i class="fas fa-sticky-note"></i> Observaciones:
                                             </label>
@@ -227,7 +233,7 @@
                                                       rows="2" placeholder="Agregar notas u observaciones..."></textarea>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <!--div class="col-md-4">
                                         <div class="text-end h-100 d-flex flex-column justify-content-between">
                                             <div>
                                                 <div class="mb-2">
@@ -241,7 +247,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div -->
                                 </div>
                             </div>
                         </div>
@@ -574,30 +580,6 @@
                 background: #f8f9fa;
             }
 
-        /* ESTILOS PARA TARJETAS DE PRODUCTO */
-        .producto-card {
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-            .producto-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
-                border-color: #0d6efd !important;
-            }
-
-            .producto-card.selected {
-                border-color: #198754 !important;
-                background-color: rgba(25, 135, 84, 0.05);
-            }
-
-        /* LIMITAR LÍNEAS DE TEXTO */
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
 
         /* ALTURA FIJA PARA CONTENEDORES */
         .vh-100 {
@@ -687,7 +669,7 @@
     vincularEventos();
 
     // Actualizar contadores iniciales
-    actualizarContadores();
+    //actualizarContadores();
 
     // Cargar productos desde localStorage (si existen)
     cargarDesdeLocalStorage();

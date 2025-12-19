@@ -1,205 +1,9 @@
 ﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
-<style>
-    /* Versión en una sola fila con alto al 60% */
-    .resumen-puestos.fila-unica-60 {
-        width: 80%;
-        max-width: 700px;
-        height: auto; /* Altura automática basada en contenido */
-        min-height: 90px; /* Aprox 60% del original (original ~150px) */
-        margin: 10px auto;
-        padding: 12px 20px; /* Padding vertical reducido */
-        background: linear-gradient(135deg, #f7fafc 0%, #edf7f4 100%);
-        border: 2px solid #38A169;
-        border-radius: 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        box-shadow: 0 3px 10px rgba(56, 161, 105, 0.15);
-        position: relative;
-        overflow: hidden;
-    }
-
-        /* Reducir altura de la barra decorativa */
-        .resumen-puestos.fila-unica-60::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px; /* Reducido de 3px */
-            background: linear-gradient(90deg, #38A169, #68D391, #38A169);
-        }
-
-        /* Items con proporciones ajustadas */
-        .resumen-puestos.fila-unica-60 .resumen-item {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 0 12px; /* Padding horizontal reducido */
-            position: relative;
-            min-height: 70px; /* Controlar altura mínima */
-        }
-
-            /* Separador más delgado */
-            .resumen-puestos.fila-unica-60 .resumen-item:not(:last-child)::after {
-                content: '';
-                position: absolute;
-                right: 0;
-                top: 15%; /* Ajustado */
-                height: 70%; /* Ajustado */
-                width: 1px;
-                background: linear-gradient(to bottom, transparent, #CBD5E0, transparent);
-            }
-
-        /* Etiquetas más compactas */
-        .resumen-puestos.fila-unica-60 .resumen-label {
-            font-size: 12px; /* Reducido de 13px */
-            font-weight: 600;
-            color: #2D3748;
-            margin-bottom: 6px; /* Reducido de 8px */
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            line-height: 1.2;
-        }
-
-        /* VALORES - Tamaño reducido proporcionalmente */
-        .resumen-puestos.fila-unica-60 .resumen-valor {
-            font-size: 22px !important; /* Reducido de 28px (≈60%) */
-            font-weight: 800;
-            color: #ffffff;
-            background: linear-gradient(135deg, #38A169, #2F855A);
-            padding: 8px 16px; /* Reducido de 12px 20px */
-            border-radius: 10px; /* Reducido de 12px */
-            min-width: 65px; /* Reducido de 80px */
-            text-align: center;
-            box-shadow: 0 3px 6px rgba(56, 161, 105, 0.3);
-            border: 2px solid #ffffff;
-            position: relative;
-            transition: all 0.3s ease;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-            line-height: 1;
-        }
-
-            /* Efecto hover proporcional */
-            .resumen-puestos.fila-unica-60 .resumen-valor:hover {
-                transform: translateY(-1px); /* Reducido de 2px */
-                box-shadow: 0 4px 8px rgba(56, 161, 105, 0.4);
-                background: linear-gradient(135deg, #48BB78, #38A169);
-            }
-
-            /* Reducir efecto de brillo */
-            .resumen-puestos.fila-unica-60 .resumen-valor::after {
-                content: '';
-                position: absolute;
-                top: -1px;
-                left: -1px;
-                right: -1px;
-                bottom: -1px;
-                border-radius: 11px;
-                background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.15), transparent);
-                z-index: -1;
-            }
-
-        /* Total proporcional */
-        .resumen-puestos.fila-unica-60 .total .resumen-valor {
-            background: linear-gradient(135deg, #2C5282, #2B6CB0);
-            box-shadow: 0 3px 6px rgba(43, 108, 176, 0.3);
-        }
-
-            .resumen-puestos.fila-unica-60 .total .resumen-valor:hover {
-                background: linear-gradient(135deg, #3182CE, #2B6CB0);
-                box-shadow: 0 4px 8px rgba(43, 108, 176, 0.4);
-            }
-
-    /* Versión COMPACTA aún más reducida */
-    .resumen-puestos.fila-unica-compacta {
-        width: 75%;
-        max-width: 600px;
-        min-height: 75px;
-        margin: 8px auto;
-        padding: 8px 15px;
-    }
-
-        .resumen-puestos.fila-unica-compacta .resumen-label {
-            font-size: 11px;
-            margin-bottom: 4px;
-        }
-
-        .resumen-puestos.fila-unica-compacta .resumen-valor {
-            font-size: 20px !important;
-            padding: 6px 12px;
-            border-radius: 8px;
-            min-width: 55px;
-        }
-
-        .resumen-puestos.fila-unica-compacta .resumen-item {
-            padding: 0 10px;
-            min-height: 60px;
-        }
-
-    /* Responsive ajustado proporcionalmente */
-    @@media (max-width: 768px) {
-        .resumen-puestos.fila-unica-60
-
-    {
-        width: 95%;
-        padding: 10px 15px;
-        min-height: 80px;
-    }
-
-    .resumen-puestos.fila-unica-60 .resumen-item {
-        padding: 8px 0;
-        margin-bottom: 10px;
-    }
-
-    .resumen-puestos.fila-unica-60 .resumen-valor {
-        font-size: 20px !important;
-        padding: 7px 14px;
-    }
-
-    .resumen-puestos.fila-unica-60 .resumen-label {
-        font-size: 11px;
-    }
-
-    }
-
-    @@media (max-width: 480px) {
-        .resumen-puestos.fila-unica-60
-
-    {
-        flex-direction: column;
-        min-height: auto;
-        padding: 8px;
-    }
-
-    .resumen-puestos.fila-unica-60 .resumen-valor {
-        font-size: 18px !important;
-    }
-
-    }
-</style>
 
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
 
-        <div class="resumen-puestos fila-unica-60">
-            <div class="resumen-item">
-                <span class="resumen-label">Total de Puestos</span>
-                <span class="resumen-valor">150</span>
-            </div>
-
-            <div class="resumen-item">
-                <span class="resumen-label">Puestos Reservados</span>
-                <span class="resumen-valor">89</span>
-            </div>
-
-            <div class="resumen-item total">
-                <span class="resumen-label">Puestos Disponibles</span>
-                <span class="resumen-valor">61</span>
-            </div>
-        </div>
+        @await Html.PartialAsync("ResumenReserva", Model)
 
         <div class="panel-hdr d-flex justify-content-between align-items-center">
             <!-- Controles a la izquierda -->
@@ -236,9 +40,11 @@
                             <th>
                                 @Html.DisplayNameFor(model => model.Id)
                             </th>
-
                             <th>
                                 @Html.DisplayNameFor(model => model.Fecha)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.Hora)
                             </th>
                             <th>
                                 @Html.DisplayNameFor(model => model.Identificacion)
@@ -268,6 +74,9 @@
                                     @Html.DisplayFor(modelItem => item.Fecha)
                                 </td>
                                 <td>
+                                    @Html.DisplayFor(modelItem => item.Hora)
+                                </td>
+                                <td>
                                     @Html.DisplayFor(modelItem => item.Identificacion)
                                 </td>
                                 <td>
@@ -280,14 +89,14 @@
                                     @Html.DisplayFor(modelItem => item.TotalIntegrantes)
                                 </td>
 
-                                <td style="width: 76px;">
-                                    <a class="btn btn-secondary btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/ConsultarReservaId/@item.Id', 'get')" role="button" title="EDITAR RESERVA">
+                                <td style="width: 86px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px;">
+                                    <a class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/ConsultarReservaId/@item.Id', 'get')" role="button" title="EDITAR RESERVA">
                                         <i class="fal fa-edit"></i>
                                     </a>
-                                    <a class="btn btn-success btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/@item.Id', 'get')" role="button" title="AGREGAR MIEMBROS">
+                                    <a class="btn btn-success btn-block btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/@item.Id', 'get')" role="button" title="AGREGAR MIEMBROS">
                                         <i class="fal fa-edit"></i>
                                     </a>
-                                    <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                    <a class="btn btn-danger btn-sm btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
                                         <i class="fal fa-times"></i>
                                     </a>
                                 </td>

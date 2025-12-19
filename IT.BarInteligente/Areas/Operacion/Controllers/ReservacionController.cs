@@ -69,16 +69,21 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id; 
 
                     DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(dtoReservacion, Entidad + "/GuardarReservacion");
+                    
+                    string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
 
-                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                    ViewBag.Fecha = Fecha;
+
+                    //List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ListaReserva");
                     return View("ListaReserva", lstReservacions);
                 }
                 else
                     return View();
             }
-            catch (Exception ex)
+            catch 
             {
-                return View();
+                throw;
             }
         }
 

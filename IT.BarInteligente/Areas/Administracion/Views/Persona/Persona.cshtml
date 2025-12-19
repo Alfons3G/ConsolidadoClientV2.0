@@ -1,0 +1,536 @@
+﻿@model IT.Model.Entidades.DtoPersona
+
+<div class="container">
+    <header>
+        <h1><i class="fas fa-user-tie"></i> Gestión de Clientes</h1>
+        <p>Complete el formulario para registrar o actualizar la información del cliente. Los campos marcados con <span style="color: #e74c3c;">*</span> son obligatorios.</p>
+    </header>
+
+    <form id="clienteForm">
+        <div class="form-container">
+            <!-- Sección de información básica -->
+            <div class="form-section">
+                <h2 class="section-title"><i class="fas fa-id-card"></i> Información Básica</h2>
+
+                <div class="form-group">
+                    <label for="clienteId" class="required">ID Cliente</label>
+                    <input type="text" id="clienteId" name="clienteId" required value="@Html.DisplayFor(model => model.Id)">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoIdentificacion" class="required">Tipo de Identificación</label>
+                    <select id="tipoIdentificacion" name="tipoIdentificacion" required>
+                        <option value="1">Cédula</option>
+                        <option value="2">Pasaporte</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="Identificacion" class="required">Identificación</label>
+                    <input type="text" id="Identificacion" name="Identificacion" required value="@Html.DisplayFor(model => model.Identificacion)">
+                </div>
+
+                <div class="form-group">
+                    <label for="Nombre" class="required">Nombres</label>
+                    <input type="text" id="Nombre" name="Nombre" required value="@Html.DisplayFor(model => model.Nombre)" >
+                </div>
+
+                <div class="form-group">
+                    <label for="Apellido" class="required">Apellidos</label>
+                    <input type="text" id="Apellido" name="Apellido" required value="@Html.DisplayFor(model => model.Apellido)">
+                </div>
+            </div>
+
+            <!-- Sección de información de contacto y características -->
+            <div class="form-section">
+                <h2 class="section-title"><i class="fas fa-address-book"></i> Contacto y Características</h2>
+
+                <div class="form-group">
+                    <label for="Telefono" class="required">Teléfono</label>
+                    <input type="tel" id="Telefono" name="Telefono" required value="@Html.DisplayFor(model => model.Telefono)">
+                </div>
+
+                <div class="form-group">
+                    <label for="Email" class="required requiro">Correo Electrónico</label>
+                    <input type="Email" id="Email" name="email" required value="@Html.DisplayFor(model => model.Email)">
+                </div>
+
+                <div class="form-group">
+                    <label for="Direccion" class="required">Dirección</label>
+                    <input type="text" id="Direccion" name="Direccion" required value="@Html.DisplayFor(model => model.Direccion)">
+                </div>
+
+                <div class="form-group">
+                    <label>Características del Cliente</label>
+                    <p class="form-hint">Puede seleccionar una o más características según el perfil del cliente</p>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="vip" name="caracteristicas" value="vip" checked>
+                            <label for="vip" class="checkbox-label"><i class="fas fa-crown vip"></i> Cliente VIP</label>
+                        </div>
+
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="problematico" name="caracteristicas" value="problematico" >
+                            <label for="problematico" class="checkbox-label"><i class="fas fa-exclamation-triangle problematico"></i> Problemático</label>
+                        </div>
+
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="no-consumidor" name="caracteristicas" value="no-consumidor">
+                            <label for="no-consumidor" class="checkbox-label"><i class="fas fa-ban no-consumidor"></i> No Consumidor</label>
+                        </div>
+
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="bloqueado" name="caracteristicas" value="bloqueado">
+                            <label for="bloqueado" class="checkbox-label"><i class="fas fa-lock bloqueado"></i> Bloqueado</label>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="Observacion" class="required">Observacioes</label>
+                        <input type="text" id="Observacion" name="Observacion" value="@Html.DisplayFor(model => model.Observaciones)">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+
+            <button type="button" id="cleanBtn" class="btn-clean" onclick="EjecutarAccion('../../Administracion/Persona/ListaPersonas', 'get'); return false;">
+                <i class="fas fa-broom"></i> Cancelar
+            </button>
+
+            @if (@Model == null || @Model.Id == 0)
+            {
+                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/CrearPersona', 'post', 'frGenerico'); return false;">
+                    <i class="fas fa-save"></i> Guardar Cliente
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/ActualizarPersona', 'post', 'frGenerico'); return false;">
+                    <i class="fas fa-save"></i> Actualizar Cliente
+                </button>
+            }
+
+        </div>
+    </form>
+
+    <footer>
+        <p>Sistema de Gestión de Clientes &copy; 2023 | Todos los derechos reservados</p>
+    </footer>
+</div>
+<div class="notification" id="notification">Cliente guardado exitosamente</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.5;
+        padding: 18px;
+        font-size: 0.95rem;
+    }
+
+    .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        transform: scale(0.9);
+        transform-origin: top center;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 25px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 2.1rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+    .form-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    @@media (max-width: 900px) {
+        .form-container
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .form-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        transition: transform 0.3s ease;
+    }
+
+        .form-section:hover {
+            transform: translateY(-4px);
+        }
+
+    .section-title {
+        font-size: 1.35rem;
+        color: #3498db;
+        margin-bottom: 22px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+    }
+
+    .required::after {
+        content: " *";
+        color: #e74c3c;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        font-size: 0.95rem;
+        transition: border 0.3s ease;
+    }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    @@media (max-width: 600px) {
+        .checkbox-group
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        background-color: #f9f9f9;
+        border-radius: 7px;
+        border: 1px solid #eee;
+        transition: all 0.3s ease;
+    }
+
+        .checkbox-item:hover {
+            background-color: #f0f7ff;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+            accent-color: #3498db;
+        }
+
+    .checkbox-label {
+        margin-bottom: 0;
+        font-weight: normal;
+        display: flex;
+        align-items: center;
+        font-size: 0.92rem;
+    }
+
+        .checkbox-label i {
+            margin-right: 7px;
+            font-size: 1.05rem;
+        }
+
+    .vip {
+        color: #e67e22;
+    }
+
+    .problematico {
+        color: #e74c3c;
+    }
+
+    .no-consumidor {
+        color: #95a5a6;
+    }
+
+    .bloqueado {
+        color: #2c3e50;
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 35px;
+    }
+
+    button {
+        padding: 12px 24px;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        button i {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+    .btn-submit {
+        background-color: #2ecc71;
+        color: white;
+    }
+
+        .btn-submit:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+    .btn-reset {
+        background-color: #e74c3c;
+        color: white;
+    }
+
+        .btn-reset:hover {
+            background-color: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+    .btn-clean {
+        background-color: #3498db;
+        color: white;
+    }
+
+        .btn-clean:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+    footer {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 18px;
+        border-top: 1px solid #e0e0e0;
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+
+    .form-hint {
+        font-size: 0.82rem;
+        color: #7f8c8d;
+        margin-top: 5px;
+        font-style: italic;
+    }
+
+    .notification {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        padding: 14px 22px;
+        border-radius: 7px;
+        background-color: #2ecc71;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+        transform: translateX(150%);
+        transition: transform 0.5s ease;
+        z-index: 1000;
+        font-size: 0.95rem;
+    }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background-color: #e74c3c;
+        }
+</style>
+
+
+<script languaje="javascript">
+
+    InicializarFormulario("frGenerico");
+</script>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('clienteForm');
+        const cleanBtn = document.getElementById('cleanBtn');
+        const notification = document.getElementById('notification');
+
+        // Función para limpiar completamente el formulario
+        cleanBtn.addEventListener('click', function() {
+            if (confirm('¿Está seguro de que desea limpiar todos los campos del formulario?')) {
+                form.reset();
+
+                // También desmarcamos los checkboxes manualmente
+                const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+
+                showNotification('Formulario limpiado correctamente');
+            }
+        });
+
+        // Manejo del envío del formulario
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // Validación básica
+            if (!validateForm()) {
+                showNotification('Por favor complete todos los campos obligatorios', true);
+                return;
+            }
+
+            // Obtener datos del formulario
+            const formData = new FormData(form);
+            const clienteData = {};
+
+            // Convertir FormData a objeto
+            for (let [key, value] of formData.entries()) {
+                if (key === 'caracteristicas') {
+                    if (!clienteData[key]) clienteData[key] = [];
+                    clienteData[key].push(value);
+                } else {
+                    clienteData[key] = value;
+                }
+            }
+
+            // Aquí normalmente enviarías los datos a un servidor
+            console.log('Datos del cliente:', clienteData);
+
+            // Mostrar datos en consola para demostración
+            console.log('=== DATOS DEL CLIENTE REGISTRADO ===');
+            console.log('ID:', clienteData.clienteId);
+            console.log('Tipo ID:', clienteData.tipoIdentificacion);
+            console.log('Identificación:', clienteData.identificacion);
+            console.log('Nombres:', clienteData.nombres);
+            console.log('Apellidos:', clienteData.apellidos);
+            console.log('Teléfono:', clienteData.telefono);
+            console.log('Email:', clienteData.email);
+            console.log('Dirección:', clienteData.direccion);
+            console.log('Características:', clienteData.caracteristicas || []);
+
+            // Mostrar notificación de éxito
+            showNotification('Cliente guardado exitosamente en el sistema');
+
+            // Podríamos resetear el formulario después de guardar
+            // form.reset();
+        });
+
+        // Función de validación básica
+        function validateForm() {
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.style.borderColor = '#e74c3c';
+                    isValid = false;
+
+                    // Remover el estilo de error cuando el usuario empiece a escribir
+                    field.addEventListener('input', function() {
+                        this.style.borderColor = '#ddd';
+                    });
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+
+            return isValid;
+        }
+
+        // Función para mostrar notificaciones
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Establecer algunos valores por defecto para demostración
+        document.getElementById('clienteId').value = 'CLI-' + Math.floor(Math.random() * 1000);
+        document.getElementById('tipoIdentificacion').value = 'cedula';
+        document.getElementById('identificacion').value = '123456789';
+        document.getElementById('nombres').value = 'María';
+        document.getElementById('apellidos').value = 'González López';
+        document.getElementById('telefono').value = '3101234567';
+        document.getElementById('email').value = 'cliente@ejemplo.com';
+        document.getElementById('direccion').value = 'Calle 100 #15-30, Bogotá';
+
+        // Para propósitos de demostración, marcar algunos checkboxes
+        document.getElementById('vip').checked = true;
+    });
+</script>
+
+

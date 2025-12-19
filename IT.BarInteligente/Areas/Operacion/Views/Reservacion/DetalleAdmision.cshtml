@@ -1,20 +1,78 @@
 ﻿@model IT.Model.Entidades.DtoReservacion
+
+@{
+    // Extraer la primera ReservacionPersona con rol == 1
+    var reservacionPersonaRol1 = Model.ReservacionPersona
+                                      ?.FirstOrDefault(rp => rp.Rol == 1);
+}
+
+<style>
+    .info-card-resumen {
+        border: 2px solid #28a745; /* verde */
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .info-card .col-md-4 {
+            background: linear-gradient(135deg, #007bff, #28a745); /* azul → verde */
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .info-card .col-md-8 {
+            font-size: 1.1rem;
+        }
+
+
+
+</style>
+
 <div class="col-xl-12">
 
-        <div class="panel-hdr">
-            <h2>
-                RESERVA ID:  <span class="fw-300">@Model.Id</span>
-            </h2>
-        </div>
-    <div class="panel-container show">
-        <div class="panel-content">
-            <!-- Botón para agregar nueva fila -->
-            <div class="text-right mb-3">
-                <button type="button" id="btnAgregarFila" class="btn btn-success">
-                    <i class="fal fa-plus"></i> Agregar Persona
-                </button>
+    <div class="card shadow-sm info-card-resumen" style="width:60%; margin:auto;">
+        <div class="row g-0">
+            <!-- Columna izquierda -->
+            <div class="col-md-4 bg-primary text-white d-flex align-items-center justify-content-center">
+                <h4 class="mb-0">Información de la reserva</h4>
             </div>
 
+            <!-- Columna derecha -->
+            <div class="col-md-8 bg-light p-3">
+                <p class="mb-2 text-info">
+                    <strong>Reserva No.:</strong> <span class="fw-300">@Model.Id</span>
+                </p>
+                <p class="mb-2 text-info">
+                    <strong>Representante:</strong>
+                    <span class="fw-300">@reservacionPersonaRol1.Persona.Nombre @reservacionPersonaRol1.Persona.Apellido</span>
+                </p>
+                <p class="mb-0 text-info">
+                    <strong>Puestos Reservados:</strong> <span class="fw-300">@Model.TotalIntegrantes</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div class="panel-hdr d-flex justify-content-between align-items-center">
+        <!-- Controles a la izquierda -->
+        <div class="text-left mb-3">
+            <button type="button" id="btnAtras" class="btn btn-warning" onclick="javascript:EjecutarAccion('../../Operacion/Reservacion/ListaReserva', 'get')">
+                <i class="fal fa-backward"></i> Cancelar
+            </button>
+        </div>
+
+        <!-- Botón a la derecha -->
+        <div class="text-right mb-3">
+            <button type="button" id="btnAgregarFila" class="btn btn-success">
+                <i class="fal fa-plus"></i> Agregar Persona
+            </button>
+        </div>
+    </div>
+
+    <div class="panel-container show">
+        <div class="panel-content">
             <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
                 <thead class="bg-primary-600">
                     <tr>
@@ -44,7 +102,7 @@
                                 }                            
                             </td>
                             <td style="width: 100px;">
-                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                <a class="btn btn-danger btn-block btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
                                     <i class="fal fa-times"></i>
                                 </a>
                             </td>
@@ -55,6 +113,8 @@
         </div>
     </div>
     </div>
+
+
 
 <form id="frGenerico">@Html.AntiForgeryToken()
     <input type="hidden" id="ReservacionId" name="ReservacionId" value="@Model.Id" />

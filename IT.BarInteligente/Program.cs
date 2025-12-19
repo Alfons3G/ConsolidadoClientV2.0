@@ -2,6 +2,7 @@ using AppLogin.Areas.Administracion.Data;
 using AppLogin.Areas.Administracion.Models;
 using AppLogin.Data;
 using IT.BarInteligente.Filters;
+using IT.BarInteligente.Middleware;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -73,6 +74,8 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/error");
 }
+
+app.UseMiddleware<ErrorHandlingMiddleware>();
 
 app.UseStaticFiles();
 
