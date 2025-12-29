@@ -1,4 +1,9 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+﻿@model IT.Model.Entidades.DtoReservacionViewModel
+@{
+    var modelo = Model;
+
+}
+
 <style>
     /* Versión en una sola fila con alto al 60% */
     .resumen-puestos.fila-unica-60 {
@@ -209,31 +214,31 @@
                     <thead class="bg-primary-600">
                         <tr>
                             <th>
-                                @Html.DisplayNameFor(model => model.Id)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Id)
                             </th>
 
                             <th>
-                                @Html.DisplayNameFor(model => model.Fecha)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Fecha)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Identificacion)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Identificacion)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Representante)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Representante)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Telefono)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Telefono)
                             </th>
                             <th>
                                 # Integrantes
                             </th>
-                            <th>ADMITIR</th>
+                            <th>REGISTRAR</th>
 
                         </tr>
                     </thead>
                     <tbody>
 
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.ReservacionesView)
                         {
                             <tr>
                                 <td>

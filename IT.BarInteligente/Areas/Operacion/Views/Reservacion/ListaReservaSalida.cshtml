@@ -1,5 +1,5 @@
 ﻿@using IT.Model.Enumerados
-@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+@model IT.Model.Entidades.DtoReservacionViewModel
 <style>
     .panel-hdr {
         display: flex;
@@ -84,14 +84,14 @@
                     <thead class="bg-primary-600">
                         <tr>
                             <th>
-                                @Html.DisplayNameFor(model => model.Id)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Id)
                             </th>
 
                             <th>
-                                @Html.DisplayNameFor(model => model.Fecha)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Fecha)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Identificacion)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Identificacion)
                             </th>
                             <th>
                                 Cliente
@@ -106,7 +106,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.ReservacionesView)
                         {
                             <tr>
                                 <td>
@@ -147,7 +147,7 @@
                                     else
                                     {
                                         <a class="btn btn-danger btn-icon rounded-circle waves-effect waves-themed toggle-btn"
-                                           data-id="@item.Id"
+                                           data-id="@item..ReservacionesView.First().Id"
                                            data-current-state="S"
                                            href="javascript:void(0)"
                                            onclick="alert('Hay valores pendientes de pago')"

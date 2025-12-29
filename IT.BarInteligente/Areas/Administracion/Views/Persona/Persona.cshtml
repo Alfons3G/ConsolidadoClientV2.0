@@ -1,27 +1,31 @@
 ﻿@model IT.Model.Entidades.DtoPersona
 
+@{
+    Console.WriteLine("Llega");
+}
 <div class="container">
     <header>
         <h1><i class="fas fa-user-tie"></i> Gestión de Clientes</h1>
         <p>Complete el formulario para registrar o actualizar la información del cliente. Los campos marcados con <span style="color: #e74c3c;">*</span> son obligatorios.</p>
     </header>
 
-    <form id="clienteForm">
+    <form id="frGenerico">
         <div class="form-container">
             <!-- Sección de información básica -->
             <div class="form-section">
                 <h2 class="section-title"><i class="fas fa-id-card"></i> Información Básica</h2>
-
+                @Html.AntiForgeryToken()
                 <div class="form-group">
-                    <label for="clienteId" class="required">ID Cliente</label>
-                    <input type="text" id="clienteId" name="clienteId" required value="@Html.DisplayFor(model => model.Id)">
+                    <label for="clienteId" class="required">ID</label>
+                    <input type="text" id="Id" name="Id" required value="@Html.DisplayFor(model => model.Id)" readonly>
                 </div>
 
                 <div class="form-group">
-                    <label for="tipoIdentificacion" class="required">Tipo de Identificación</label>
-                    <select id="tipoIdentificacion" name="tipoIdentificacion" required>
-                        <option value="1">Cédula</option>
-                        <option value="2">Pasaporte</option>
+                    <label for="TipoIdentificacion" class="required">Tipo de Identificación</label>
+                    <select id="TipoIdentificacion" name="TipoIdentificacion" required>
+                        <option value="C" @((Model.TipoIdentificacion == "C") ? "selected" : "")>Cédula</option>
+                        <option value="R" @((Model.TipoIdentificacion == "R") ? "selected" : "")>Ruc</option>
+                        <option value="P" @((Model.TipoIdentificacion == "P") ? "selected" : "")>Pasaporte</option>
                     </select>
                 </div>
 
@@ -52,7 +56,7 @@
 
                 <div class="form-group">
                     <label for="Email" class="required requiro">Correo Electrónico</label>
-                    <input type="Email" id="Email" name="email" required value="@Html.DisplayFor(model => model.Email)">
+                    <input type="Email" id="Email" name="Email" required value="@Html.DisplayFor(model => model.Email)">
                 </div>
 
                 <div class="form-group">
@@ -65,30 +69,34 @@
                     <p class="form-hint">Puede seleccionar una o más características según el perfil del cliente</p>
                     <div class="checkbox-group">
                         <div class="checkbox-item">
-                            <input type="checkbox" id="vip" name="caracteristicas" value="vip" checked>
-                            <label for="vip" class="checkbox-label"><i class="fas fa-crown vip"></i> Cliente VIP</label>
+                            <input type="checkbox"
+                                   id="Vip"
+                                   name="Caracteristica"
+                                   value="1"
+                                   @((Model.Vip) ? "checked" : "")>
+                            <label for="Vip" class="checkbox-label"><i class="fas fa-crown vip"></i> Cliente VIP</label>
                         </div>
 
                         <div class="checkbox-item">
-                            <input type="checkbox" id="problematico" name="caracteristicas" value="problematico" >
-                            <label for="problematico" class="checkbox-label"><i class="fas fa-exclamation-triangle problematico"></i> Problemático</label>
+                            <input type="checkbox" id="Problematico" name="Caracteristica" value="2" @((Model.Problematico) ? "checked" : "")>
+                            <label for="Problematico" class="checkbox-label"><i class="fas fa-exclamation-triangle problematico"></i> Problemático</label>
                         </div>
 
                         <div class="checkbox-item">
-                            <input type="checkbox" id="no-consumidor" name="caracteristicas" value="no-consumidor">
-                            <label for="no-consumidor" class="checkbox-label"><i class="fas fa-ban no-consumidor"></i> No Consumidor</label>
+                            <input type="checkbox" id="Frecuente" name="Caracteristica" value="3" @((Model.Frecuente) ? "checked" : "")>
+                            <label for="Frecuente" class="checkbox-label"><i class="fas fa-ban no-consumidor"></i> Frecuente</label>
                         </div>
 
                         <div class="checkbox-item">
-                            <input type="checkbox" id="bloqueado" name="caracteristicas" value="bloqueado">
-                            <label for="bloqueado" class="checkbox-label"><i class="fas fa-lock bloqueado"></i> Bloqueado</label>
+                            <input type="checkbox" id="Bloqueado" name="Caracteristica" value="4" @((Model.Bloqueado) ? "checked" : "")>
+                            <label for="Bloqueado" class="checkbox-label"><i class="fas fa-lock bloqueado"></i> Bloqueado</label>
                         </div>
                     </div>
 
 
                     <div class="form-group">
-                        <label for="Observacion" class="required">Observacioes</label>
-                        <input type="text" id="Observacion" name="Observacion" value="@Html.DisplayFor(model => model.Observaciones)">
+                        <label for="Observaciones" class="required">Observaciones</label>
+                        <input type="text" id="Observaciones" name="Observaciones" value="@Html.DisplayFor(model => model.Observaciones)">
                     </div>
 
                 </div>
@@ -103,14 +111,14 @@
 
             @if (@Model == null || @Model.Id == 0)
             {
-                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/CrearPersona', 'post', 'frGenerico'); return false;">
-                    <i class="fas fa-save"></i> Guardar Cliente
+                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/GuardarPersona', 'post', 'frGenerico'); return false;">
+                    <i class="fas fa-save"></i> Guardar Persona
                 </button>
             }
             else
             {
-                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/ActualizarPersona', 'post', 'frGenerico'); return false;">
-                    <i class="fas fa-save"></i> Actualizar Cliente
+                <button type="submit" class="btn-submit" onclick="EjecutarAccionFormulario('../../Administracion/Persona/ActualizarPersona', 'put', 'frGenerico'); return false;">
+                    <i class="fas fa-save"></i> Actualizar Persona
                 </button>
             }
 

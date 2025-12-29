@@ -1,12 +1,14 @@
 ﻿using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace IT.BarInteligente.Areas.Operacion.Controllers
 {
     [Area("Operacion")]
+    //[Authorize]
     public class PedidoController : BaseController
     {
         public PedidoController(IOptions<MySettingsModel> app)
@@ -126,11 +128,11 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
-        public async Task<IActionResult> BuscarPedidoBarra(int PedidoId)
+        public async Task<IActionResult> BuscarPedidoDetalleBarra(int PedidoId)
         {
             try
             {
-                DtoPedidoBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoBarraCocina>(Entidad + "/BuscarPedidoBarra/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleBarra/" + PedidoId);
                 return View("PedidoBarraDetalle", pedido);
             }
             catch
@@ -152,12 +154,38 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
-        public async Task<IActionResult> BuscarPedidoCocina(int PedidoId)
+        public async Task<IActionResult> BuscarPedidoDetalleCocina(int PedidoId)
         {
             try
             {
-                DtoPedidoBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoBarraCocina>(Entidad + "/BuscarPedidoCocina/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleCocina/" + PedidoId);
                 return View("PedidoCocinaDetalle", pedido);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> ListaPedidoCocina()
+        {
+            try
+            {
+                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocinaBarra/C");
+                return View(lstUsuarios);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> ListaPedidoBarra()
+        {
+            try
+            {
+                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocinaBarra/B");
+                return View(lstUsuarios);
             }
             catch
             {

@@ -1,20 +1,10 @@
-﻿@model IT.Model.Entidades.DtoPedidoDetalleFactura
-
+﻿@model IEnumerable<IT.Model.Entidades.DtoPedidoCuentaIndividual>
 @{
-    var persona = new IT.Model.Entidades.DtoPedidoDetalleFactura().dtoReservacionPersona.Persona;
-    var pedidoDetalle = new IT.Model.Entidades.DtoPedidoDetalleFactura().DtoPedido.PedidoDetalle;
-
-    if (Model != null && Model.dtoReservacionPersona.Persona != null)
+    if (Model.Count() == 0)
     {
-        persona = Model.dtoReservacionPersona.Persona;
-    }
-
-    if (Model != null && Model.DtoPedido != null && Model.DtoPedido.PedidoDetalle != null && Model.DtoPedido.PedidoDetalle.Count > 0)
-    {
-        pedidoDetalle = Model.DtoPedido.PedidoDetalle;
+        var unico = new List<IT.Model.Entidades.DtoPedidoCuentaIndividual>();
     }
 }
-
 <form asp-action="Index" method="post" id="facturaForm">
     <!-- DATOS GENERALES - TAMAÑO REDUCIDO -->
     <div class="card mb-3">
@@ -26,25 +16,25 @@
                     <div class="col-lg-3 col-md-4 col-sm-6 col-12">
                         <div class="form-group mb-2">
                             <label class="small font-weight-bold">Nombres</label>
-                            <span>@persona.Nombre</span>
+                            <span>@(Model?.FirstOrDefault()?.Nombre ?? "")</span>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 col-12">
                         <div class="form-group mb-2">
                             <label class="small font-weight-bold">Apellidos</label>
-                            <span>@persona.Apellido</span>
+                            <span>@(Model?.FirstOrDefault()?.Apellido ?? "")</span>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 col-12">
                         <div class="form-group mb-2">
                             <label class="small font-weight-bold">Teléfono</label>
-                            <span>@persona.Telefono</span>
+                            <span>@(Model?.FirstOrDefault()?.Telefono ?? "")</span>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 col-12">
                         <div class="form-group mb-2">
                             <label class="small font-weight-bold">Email</label>
-                            <span>@persona.Email</span>
+                            <span>@(Model?.FirstOrDefault()?.Email ?? "")</span>
                         </div>
                     </div>
                 </div>
@@ -65,7 +55,6 @@
                             <tr>
                                 <th class="small">Código</th>
                                 <th class="small">Producto</th>
-                                <th class="small">Descripción</th>
                                 <th class="small" style="width: 80px;">Cantidad</th>
                                 <th class="small" style="width: 100px;">Precio Unit.</th>
                                 <th class="small" style="width: 100px;">Iva</th>
@@ -74,27 +63,25 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in pedidoDetalle)
+                            @if (Model.Count() > 0){ 
+                            @foreach (var item in Model)
                             {
                                 <tr>
                                     <td>
-                                        <span>@item.Id</span>
-                                        <span asp-validation-for="Detalles[@item.Id].Producto" class="text-danger small"></span>
+                                        <span>@item.PedidoId</span>
+                                        <span asp-validation-for="Detalles[@item.PedidoId].Producto" class="text-danger small"></span>
                                     </td>
                                     <td>
-                                        <span>@item.Producto.Nombre</span>
-                                        <span asp-validation-for="Detalles[@item.Id].Producto" class="text-danger small"></span>
-                                    </td>
-                                    <td>
-                                        <span></span>
+                                        <span>@item.NombreProducto</span>
+                                        <span asp-validation-for="Detalles[@item.PedidoId].Producto" class="text-danger small"></span>
                                     </td>
                                     <td>
                                         <span>@item.Cantidad</span>
-                                        <span asp-validation-for="Detalles[@item.Id].Cantidad" class="text-danger small"></span>
+                                        <span asp-validation-for="Detalles[@item.PedidoId].Cantidad" class="text-danger small"></span>
                                     </td>
                                     <td>
-                                        <span>@item.PrecioTotal</span>
-                                        <span asp-validation-for="Detalles[@item.Id].PrecioUnitario" class="text-danger small"></span>
+                                        <span>@item.PrecioUnitario</span>
+                                        <span asp-validation-for="Detalles[@item.PedidoId].PrecioUnitario" class="text-danger small"></span>
                                     </td>
                                     <td>
                                         <span>@item.PrecioIva</span>
@@ -103,6 +90,7 @@
                                         <span>@item.PrecioTotal</span>
                                     </td>
                                 </tr>
+                            }
                             }
                         </tbody>
                     </table>
@@ -130,7 +118,7 @@
                                         <span class="input-group-text">$</span>
                                     </div>
                                     <input asp-for="Subtotal" class="form-control form-control-sm text-right"
-                                           id="subtotal" readonly value="@(pedidoDetalle.Sum(x => x.PrecioUnitario).ToString())" />
+                                           id="subtotal" readonly value="@(Model.Sum(x => x.PrecioUnitario).ToString())" />
                                 </div>
                             </div>
                         </div>
@@ -148,7 +136,7 @@
                                         <span class="input-group-text">$</span>
                                     </div>
                                     <input asp-for="IVA" class="form-control form-control-sm text-right"
-                                           id="iva" readonly value="@(pedidoDetalle.Sum(x => x.PrecioIva).ToString())" />
+                                           id="iva" readonly value="@(Model.Sum(x => x.PrecioIva).ToString())" />
                                 </div>
                             </div>
                         </div>
@@ -167,7 +155,7 @@
                                     </div>
                                     <input asp-for="Total" class="form-control form-control-sm text-right font-weight-bold"
                                            id="total" readonly
-                                           style="background-color: #f8f9fa;" value="@(pedidoDetalle.Sum(x => x.PrecioTotal).ToString())" />
+                                           style="background-color: #f8f9fa;" value="@(Model.Sum(x => x.PrecioTotal).ToString())" />
                                 </div>
                             </div>
                         </div>
@@ -180,7 +168,7 @@
             <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalPago">
                 <i class="fas fa-save fa-xs"></i> Guardar Factura
             </button>
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancelar</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaIndividualCaja', 'get')">Cancelar</button>
         </div>
     </div>
 </form>
@@ -214,7 +202,7 @@
                                             Identificación <span class="text-danger">*</span>
                                         </label>
                                         <input type="text" class="form-control form-control-sm"
-                                               id="modalIdentificacion" value="@Model.dtoReservacionPersona.Persona.Identificacion"
+                                               id="modalIdentificacion" value="@(Model?.FirstOrDefault()?.Identificacion ?? "")"
                                                required />
                                         <div class="invalid-feedback">
                                             La identificación es requerida
@@ -230,7 +218,7 @@
                                         </label>
                                         <input type="text" class="form-control form-control-sm"
                                                id="modalNombres"
-                                               value="@Model.dtoReservacionPersona.Persona.Nombre"
+                                               value="@(Model?.FirstOrDefault()?.Nombre ?? "")"
                                                required />
                                         <div class="invalid-feedback">
                                             Los nombres son requeridos
@@ -246,7 +234,7 @@
                                         </label>
                                         <input type="text" class="form-control form-control-sm"
                                                id="modalApellidos"
-                                               value="@Model.dtoReservacionPersona.Persona.Apellido"
+                                               value="@(Model?.FirstOrDefault()?.Apellido ?? "")"
                                                required />
                                         <div class="invalid-feedback">
                                             Los apellidos son requeridos
@@ -262,7 +250,7 @@
                                         </label>
                                         <input type="tel" class="form-control form-control-sm"
                                                id="modalTelefono"
-                                               value="@Model.dtoReservacionPersona.Persona.Telefono"
+                                               value="@(Model?.FirstOrDefault()?.Telefono ?? "")"
                                                required />
                                         <div class="invalid-feedback">
                                             El teléfono es requerido
@@ -278,7 +266,7 @@
                                         </label>
                                         <input type="email" class="form-control form-control-sm"
                                                id="modalEmail"
-                                               value="@Model.dtoReservacionPersona.Persona.Email"
+                                               value="@(Model?.FirstOrDefault()?.Email ?? "")"
                                                required />
                                         <div class="invalid-feedback">
                                             Ingrese un email válido
@@ -295,7 +283,7 @@
                                         <textarea class="form-control form-control-sm"
                                                   id="modalDireccion"
                                                   rows="2"
-                                                  required>@Model.dtoReservacionPersona.Persona.Direccion</textarea>
+                                                  required>@(Model?.FirstOrDefault()?.Direccion ?? "")</textarea>
                                         <div class="invalid-feedback">
                                             La dirección es requerida
                                         </div>
@@ -330,16 +318,16 @@
                                             </tr>
                                             <tr>
                                                 <td class="small p-0">Sub Total:</td>
-                                                <td class="small p-0 text-right">$<span id="modalSubtotal">@(pedidoDetalle.Sum(x => x.PrecioUnitario).ToString())</span></td>
+                                                <td class="small p-0 text-right">$<span id="modalSubtotal">@(Model?.Sum(x => x.PrecioUnitario).ToString())</span></td>
                                             </tr>
                                             <tr>
                                                 <td class="small p-0">IVA:</td>
-                                                <td class="small p-0 text-right">$<span id="modalIVA">@(pedidoDetalle.Sum(x => x.PrecioIva).ToString())</span></td>
+                                                <td class="small p-0 text-right">$<span id="modalIVA">@(Model?.Sum(x => x.PrecioIva).ToString())</span></td>
                                             </tr>
                                             <tr class="border-top" style="background-color: darkolivegreen;">
                                                 <td class="p-0 pt-1"><strong>Total:</strong></td>
                                                 <td class="p-0 pt-1 text-right">
-                                                    <strong>$<span id="modalTotal">@(pedidoDetalle.Sum(x => x.PrecioTotal).ToString())</span></strong>
+                                                    <strong>$<span id="modalTotal">@(Model?.Sum(x => x.PrecioTotal).ToString())</span></strong>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -397,10 +385,10 @@
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" >
                         <i class="fas fa-times fa-xs"></i> Cancelar
                     </button>
-                    <button type="button" class="btn btn-success btn-sm" onclick="alert('Su Pago se ha realizado con éxito.')">
+                    <button type="button" class="btn btn-success btn-sm" onclick="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaIndividualCaja', 'get')">
                         <i class="fas fa-check fa-xs"></i> Confirmar Pago y Facturación
                     </button>
                 </div>

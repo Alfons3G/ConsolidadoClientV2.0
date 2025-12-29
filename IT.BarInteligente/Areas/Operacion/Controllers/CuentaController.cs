@@ -113,13 +113,12 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         }
 
 
-        public async Task<IActionResult> PagarCuentaIndividualCajaAsync(string Identificacion)
+        public async Task<IActionResult> PagarCuentaIndividualCaja(string Identificacion)
         {
-            DtoPedidoDetalleFactura pedidoDetalle = new DtoPedidoDetalleFactura();
+            List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
             if (Identificacion != null)
             {
-                DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-                pedidoDetalle = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleFactura>("Pedidos/ConsultarPedidoDetalleFactura/" + Identificacion);
+                pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCuentaIndividual>("Pedidos/ConsultarCuentaIndividualCaja/" + Identificacion);
 
                 return View("DetalleFactura", pedidoDetalle);
             }
@@ -205,6 +204,20 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     return View("DetalleFacturaAgrupada", pedidoDetalle);
                 }
                 return View("PagarCuentaAgrupadaCaja", pedidoDetalle);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public async Task<IActionResult> AgruparCuentas()
+        {
+            try
+            {
+                List<DtoCuentasAgrupar> pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCuentasAgrupar>("Cuentas/ConsultarCuentasAgrupar");
+
+                return View("AgruparCuentas", pedidoDetalle);
             }
             catch (Exception)
             {

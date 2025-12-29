@@ -1,5 +1,7 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
-
+﻿@model IT.Model.Entidades.DtoReservacionViewModel
+@{
+    var ejemplo = Model.ResumenReservacionView;
+}
 <div class="col-xl-12">
     <div id="panel-1" class="panel">
 
@@ -38,22 +40,23 @@
                     <thead class="bg-primary-600">
                         <tr>
                             <th>
-                                @Html.DisplayNameFor(model => model.Id)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Fecha)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Fecha)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Hora)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Hora)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Identificacion)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Identificacion)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Representante)
                             </th>
                             <th>
-                                @Html.DisplayNameFor(model => model.Representante)
-                            </th>
-                            <th>
-                                @Html.DisplayNameFor(model => model.Telefono)
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Telefono)
                             </th>
                             <th>
                                 # Integrantes
@@ -63,7 +66,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.ReservacionesView)
                         {
                             <tr>
                                 <td>

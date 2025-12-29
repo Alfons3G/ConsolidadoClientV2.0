@@ -1,16 +1,15 @@
-﻿using AppLogin.Models;
-using AppLogin.ViewModels;
-using IT.BarInteligente.Models;
+﻿using IT.BarInteligente.Models;
 using IT.Model.Entidades;
-using IT.Model.Enumerados;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace IT.BarInteligente.Areas.Operacion.Controllers
 {
     [Area("Operacion")]
+    //[Authorize]
     public class ReservacionController : BaseController
     {
         public ReservacionController(IOptions<MySettingsModel> app)
@@ -30,11 +29,17 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         public async Task<IActionResult> ListaReserva(string Fecha)
         {
             Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+            try
+            {
+                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
 
-            List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad+ "/ConsultarReservaciones/Fecha/" + Fecha);
-            ViewBag.Fecha = Fecha;
-
-            return View(lstReservacions);
+                return View(lstReservacions);
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
         }
 
         public async Task<IActionResult> Salida()
@@ -49,14 +54,18 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View("Reserva", dtoReservacion);
         }
 
-        //// GET: AspNetReservacion/Create
-        //public async Task<IActionResult> Create(DtoReservacion objReservacion)
-        //{
-        //    List<MECiudad> lstCiudad = await ApiClientFactory.Instance.RetornarListaEntidades<MECiudad>("Ciudades");
-        //    objReservacion.ListaCiudades = lstCiudad;
+        [HttpGet]
+        public async Task<IActionResult> ConsultarReservaPersonaIdentificacion([FromQuery] string Identificacion)
+        {
+            DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
+            return Ok(dtoReservacion);
+        }
 
-        //    return View(objReservacion);
-        //}
+        public async Task<IActionResult> ConsultarReservaPersonaId(int Id)
+        {
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacion>(Entidad + "/ConsultarReservaPersonaId/" + Id);
+            return View("Reserva", dtoReservacion);
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -121,14 +130,6 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View(nameof(ListaReserva));
         }
 
-        //// GET: AspNetReservacion/Edit/5
-        //public async Task<IActionResult> Edit(int id)
-        //{
-        //    MEReservacion objReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<MEReservacion>(id, Entidad);
-
-        //    return View(nameof(Create), objReservacion);
-        //}
-
         //POST: AspNetReservacion/Edit/5
         [HttpGet]
         public async Task<IActionResult> DetalleAdmision(int id, IFormCollection frmCollection)
@@ -166,7 +167,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-                List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ConsultarReservacionesIngreso/Fecha/" + Fecha);
+                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservacionesIngreso/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
                 return View(lstReservacions);
             }
@@ -183,7 +184,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-                List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ConsultarReservacionesSalida/Fecha/" + Fecha);
+                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservacionesSalida/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
                 return View(lstReservacions);
             }

@@ -9,11 +9,12 @@
         $("#" + tabla).dataTable(
             {
                 responsive: true,
+
                 className: 'btn-outline-secondary btn-sm',
                 pagingType: "simple_numbers",
                 select: true,
                 "language": {
-                    "url": "//cdn.datatables.net/plug-ins/2.3.5/i18n/es-ES.json"
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
             });
 
@@ -474,8 +475,33 @@ function EjecutarConsolidado(urlVista, verboHttp) {
         return true;
     }
 
+function ConsultarReservacioIdentificacion(urlVista, verboHttp, formulario) {
+    if ($('#Identificacion').val() == '')
+        return;
+
+    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    if (response != undefined) {
+        $('#ReservacionPersonaId').val(response.reservacionPersona[response.reservacionPersona.length - 1].id);
+        $('#ReservacionPersonaIdOrden').val(response.reservacionPersona[response.reservacionPersona.length - 1].id);
+        $('#ReservaPersonaId').val(response.reservacionPersona[response.reservacionPersona.length - 1].id);
+        $('#Nombres').val(response.nombre + " " + response.apellido);
+        $('#IdentificacionCliente').val(response.identificacion);
+    } else {
+        $('#ReservacionPersonaId').val('');
+        $('#ReservacionPersonaIdOrden').val('');
+        $('#ReservaPersonaId').val('');
+            $('#Nombres').val('');
+        $('#IdentificacionCliente').val('');
+
+    }
+
+}
 
 function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
+
+    if ($('#Identificacion').val() == '')
+        return;
+
     var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
     if (response != undefined) {
         $('#RepresentanteId').val(response.id);
@@ -497,6 +523,10 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
 }
 
 function ConsultarDatosPorCedulaGrid(urlVista, verboHttp, formulario, control) {
+
+    if ($('#Identificacion').val() == '')
+        return;
+
     var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
     if (response != undefined) {
         actualizarFilaConRespuesta($(control).closest("tr"), response);
@@ -1342,6 +1372,7 @@ function ConsultarDatosPedidoFactura(urlVista, verboHttp, divContenido, valor) {
 function getStatusColor(status) {
     const colors = {
         'preparing': '#f44336',
+        'partial': '#f24306',
         'ready': '#2e7d32',
         'delivered': '#1565c0'
     };
@@ -1351,7 +1382,8 @@ function getStatusColor(status) {
 function getProgressWidth(status) {
     const widths = {
         'preparing': 33,
-        'ready': 66,
+        'partial': 33,
+        'ready': 33,
         'delivered': 100
     };
     return widths[status] || 0;
@@ -1377,7 +1409,7 @@ function updateItemStatus(itemId, status, clickedElement) {
     const allButtons = container.querySelectorAll('.status-btn');
 
     // Determinar qué botones deben estar activos basado en el nuevo estado
-    const statusOrder = ['preparing', 'ready', 'delivered'];
+    const statusOrder = ['preparing', 'partial', 'ready', 'delivered'];
     const newStatusIndex = statusOrder.indexOf(status);
 
     // Activar todos los estados hasta el seleccionado (incluyéndolo)
@@ -1447,8 +1479,9 @@ function checkAllDelivered() {
 // Obtener texto del estado
 function getStatusText(status) {
     const statusMap = {
-        'preparing': 'Preparando',
-        'ready': 'Listo para servir',
+        'preparing': 'En Proceso',
+        'partial': 'Parcial',
+        'ready': 'Completado',
         'delivered': 'Entregado'
     };
     return statusMap[status] || status;
@@ -1560,3 +1593,132 @@ function verDetallePedido(pedidoId) {
         }
     });
 }
+
+
+// PARA AGRUPAR CUENTAS
+
+function agregarcuenta(productoId, elemento) {
+    // Encontrar la tarjeta del producto
+    var $div = $(".producto_" + productoId);
+    const productoData = {
+        id: productoId,
+        nombre: $div.data("nombre"),
+        categoria: $div.data("categoria"),
+        preciounitario: $div.data("preciounitario"),
+        precioiva: $div.data("precioiva"),
+        preciototal: $div.data("preciototal"),
+        stock: $div.data("stock")
+    };
+
+    // Validar stock
+    if (productoData.stock <= 0) {
+        mostrarNotificacion('Producto sin stock disponible', 'warning');
+        return;
+    }
+
+    // Verificar si ya está seleccionado
+    if (productosSeleccionados.some(p => p.id === productoId)) {
+        // Incrementar cantidad si ya existe
+        const producto = productosSeleccionados.find(p => p.id === productoId);
+        if (producto.cantidad < producto.stock) {
+            producto.cantidad++;
+            mostrarNotificacion(`Cantidad aumentada: ${producto.nombre}`, 'info');
+        } else {
+            mostrarNotificacion(`Stock máximo alcanzado para: ${producto.nombre}`, 'warning');
+        }
+    } else {
+        // Agregar nuevo producto
+        productosSeleccionados.push({
+            id: productoId,
+            nombre: productoData.nombre,
+            categoria: productoData.categoria,
+            preciounitario: productoData.preciounitario,
+            precioiva: productoData.precioiva,
+            preciototal: productoData.preciototal,
+            stock: productoData.stock,
+            cantidad: 1
+        });
+
+        mostrarNotificacion(`Producto agregado: ${productoData.nombre}`, 'success');
+    }
+
+    // Actualizar interfaz
+    actualizarCarritoCuenta();
+
+    // Guardar en localStorage
+    guardarEnLocalStorage();
+}
+
+function actualizarCarritoCuenta() {
+    const estadoVacio = $('#estadoVacio');
+    const contenidoSeleccionados = $('#contenidoSeleccionados');
+    const btnVaciar = $('#btnVaciarCarrito');
+    const btnFinalizar = $('#btnFinalizar');
+
+    // Mostrar/ocultar estados
+    if (productosSeleccionados.length === 0) {
+        estadoVacio.show();
+        contenidoSeleccionados.addClass('d-none');
+        btnVaciar.prop('disabled', true);
+        btnFinalizar.prop('disabled', true);
+        return;
+    }
+
+    estadoVacio.hide();
+    contenidoSeleccionados.removeClass('d-none');
+    btnVaciar.prop('disabled', false);
+    btnFinalizar.prop('disabled', false);
+
+    // Limpiar y rellenar tabla
+    const tbody = $('#cuerpoSeleccionadosCuenta');
+    tbody.empty();
+
+    let totalProductos = 0;
+    let totalPagar = 0;
+
+    productosSeleccionados.forEach((producto, index) => {
+        const subtotal = producto.preciototal * producto.cantidad;
+        totalProductos += producto.cantidad;
+        totalPagar += subtotal;
+
+        // Fila con solo 2 columnas: Producto y Cantidad
+        const filaCuenta = `
+<tr class="fade-in" data-producto-id="${producto.id}">
+    <!-- COLUMNA PRODUCTO -->
+    <td>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <strong class="d-block">${producto.nombre}</strong>
+            </div>
+        </div>
+    </td>
+
+    <!-- COLUMNA CANTIDAD -->
+    <td>
+        <div class="d-flex justify-content-evenly align-items-center">
+            <span>Orden Id: ${producto.id}</span>
+            <span>Productos: ${producto.cantidad}</span>
+            <span>Valor Total: ${producto.preciototal}</span>
+
+            <div class="d-flex align-items-center">
+                <button class="btn btn-sm btn-outline-danger me-2"
+                        onclick="removerProducto(${producto.id})"
+                        title="Eliminar producto">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    </td>
+</tr>
+
+<style>
+td { vertical-align: middle; /* centra verticalmente */ } td .d-flex { width: 100%; justify-content: space-between; /* distribuye uniformemente */ align-items: center; } td span { display: inline-block; min-width: 120px; /* ancho fijo para alineación */ text-align: center; /* centra texto dentro del span */ }
+</style>
+
+        `;
+
+        tbody.append(filaCuenta);
+    });
+}
+
+

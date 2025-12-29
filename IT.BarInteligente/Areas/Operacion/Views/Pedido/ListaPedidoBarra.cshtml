@@ -1,0 +1,705 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoPedidoCocinaBarra>
+
+<div class="panel-container show">
+    <div class="table-header">
+        <h3><i class="fas fa-list"></i> Lista de Pedidos - Bebidas y Licores</h3>
+    </div>
+    <div class="panel-content">
+        <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+            <thead>
+                <tr>
+                    <th width="8%">ID Pedido</th>
+                    <th width="26%">Cliente</th>
+                    <th width="26%">Servicio</th>
+                    <th width="26%">Producto</th>
+                    <th width="8%">Cantidad</th>
+                    <th width="20%">Estado Orden</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="orderDetails">
+                @if (Model != null)
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.OrdenId</td>
+                            <td>
+                                <div class="product-name">@item.NombreCliente @item.ApellidoCliente</div>
+                                <div class="product-desc">@item.IdentificacionCliente</div>
+
+                            </td>
+
+                            <td>
+                                <div class="product-name">@item.NombreMesero @item.ApellidoMesero</div>
+                                <div class="product-desc">@item.IdentificacionMesero</div>
+ 
+                            </td>
+
+                            <td>
+                                <div class="product-name">@item.NombreCategoria</div>
+                            </td>
+
+                            <td>@item.Cantidad</td>
+                            @if (item.EstadoPreparacion == "NO")
+                            {
+                                <td><span class="estado-nueva">Nueva</span></td>
+                            }
+                            @if (item.EstadoPreparacion == "PR")
+                            {
+                                <td><span class="estado-proceso">Proceso</span></td>
+                            }
+                            @if (item.EstadoPreparacion == "PA")
+                            {
+                                <td><span class="estado-parcial">Parcial</span></td>
+                            }
+                            <td>
+                                <a class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:ConsultarDatosPedidoFactura('../../Operacion/Pedido/BuscarPedidoDetalleBarra?PedidoId=@item.OrdenId', 'GET' , 'dvContenido', @item.OrdenId );" role="button">
+                                    <i class="fal fa-edit"></i>
+                                </a>
+
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="no-data">
+                            <i class="fas fa-search"></i>
+                            <p>Ingresa un ID de pedido para buscar</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<style>
+
+    .estado-nueva {
+        color: white;
+        background-color: green;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .estado-proceso {
+        color: black;
+        background-color: yellow;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .estado-parcial {
+        color: white;
+        background-color: orange;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+        background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+        padding: 20px;
+        color: white;
+    }
+
+    .search-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        background: white;
+        border-radius: 30px;
+        padding: 5px 20px;
+        flex-grow: 1;
+        max-width: 500px;
+    }
+
+        .search-box i {
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .search-box input {
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            width: 100%;
+            outline: none;
+        }
+
+    .btn-search {
+        background: #ff9800;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.3s;
+    }
+
+        .btn-search:hover {
+            background: #f57c00;
+        }
+
+    .bartender-select {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .bartender-select label {
+            font-weight: bold;
+        }
+
+        .bartender-select select {
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: none;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+
+    /* Order Header */
+    .order-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid #eee;
+        background: #f8f9fa;
+    }
+
+        .order-header h2 {
+            color: #1a237e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+    .order-meta {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+
+        .order-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+        }
+
+        .order-meta i {
+            color: #1a237e;
+        }
+
+    /* Order Table */
+    .order-table-container {
+        padding: 25px;
+    }
+
+    .table-header {
+        margin-bottom: 20px;
+    }
+
+        .table-header h3 {
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 100%;
+    }
+
+        .order-table thead {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        }
+
+        .order-table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            white-space: nowrap;
+        }
+
+        .order-table tbody tr {
+            transition: all 0.3s;
+            border-bottom: 1px solid #eee;
+        }
+
+            .order-table tbody tr:hover {
+                background-color: #f9f9f9;
+            }
+
+            .order-table tbody tr:nth-child(even) {
+                background-color: #fafafa;
+            }
+
+                .order-table tbody tr:nth-child(even):hover {
+                    background-color: #f5f5f5;
+                }
+
+        .order-table td {
+            padding: 18px 20px;
+            vertical-align: middle;
+        }
+
+            /* Estilos específicos de columnas */
+            .order-table td:first-child {
+                font-weight: 600;
+                color: #1a237e;
+                font-family: 'Courier New', monospace;
+            }
+
+            .order-table td:nth-child(2) {
+                color: #333;
+                line-height: 1.4;
+            }
+
+    .product-name {
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 5px;
+    }
+
+    .product-desc {
+        font-size: 13px;
+        color: #666;
+        font-style: italic;
+    }
+
+    .order-table td:nth-child(3) {
+        text-align: center;
+        font-weight: bold;
+        color: #555;
+        font-size: 16px;
+    }
+
+    .status-container {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-start;
+    }
+
+    .status-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        background: white;
+        overflow: hidden;
+    }
+
+        /* Estados APAGADOS (inactivos) */
+        .status-btn.preparing {
+            background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+        }
+
+        .status-btn.ready {
+            background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+        }
+
+        .status-btn.delivered {
+            background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+        }
+
+        /* Íconos apagados */
+        .status-btn .icon-off {
+            display: block;
+            color: #aaa;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .status-btn .icon-on {
+            display: none;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        /* Estados ENCENDIDOS (activos) */
+        .status-btn.active.preparing {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            border-color: #f44336;
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .status-btn.active.ready {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            border-color: #2e7d32;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .status-btn.active.delivered {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            border-color: #1565c0;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Cambiar íconos cuando está activo */
+        .status-btn.active .icon-off {
+            display: none;
+        }
+
+        .status-btn.active .icon-on {
+            display: block;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Efecto hover para botones apagados */
+        .status-btn:hover:not(.active) {
+            border-color: #bbb;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
+            transform: translateY(-1px);
+        }
+
+            .status-btn:hover:not(.active) .icon-off {
+                color: #888;
+                transform: scale(1.1);
+            }
+
+        /* Efecto hover para botones encendidos */
+        .status-btn.active:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+    /* Estado actual del item */
+    .current-status {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .current-status i {
+            font-size: 10px;
+        }
+
+    /* No data message */
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #888;
+    }
+
+        .no-data i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .no-data p {
+            font-size: 16px;
+        }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 30px;
+        padding: 25px;
+        border-top: 1px solid #eee;
+        background: #f8f9fa;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+    .btn-cancel {
+        background: white;
+        color: #666;
+        border: 1px solid #ddd;
+    }
+
+        .btn-cancel:hover {
+            background: #f5f5f5;
+            color: #d32f2f;
+            border-color: #d32f2f;
+        }
+
+    .btn-finish {
+        background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+        color: white;
+    }
+
+        .btn-finish:hover {
+            background: linear-gradient(135deg, #1b5e20 0%, #388e3c 100%);
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        body {
+            padding: 10px;
+        }
+
+        .search-section {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+        }
+
+        .search-box {
+            max-width: 100%;
+        }
+
+        .bartender-section {
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 15px;
+        }
+
+            .bartender-section select {
+                min-width: 100%;
+            }
+
+        .order-meta {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+            .order-meta span {
+                justify-content: center;
+            }
+
+        .order-table-container {
+            padding: 15px;
+        }
+
+        .table-responsive {
+            border: none;
+            box-shadow: none;
+        }
+
+        .status-container {
+            justify-content: center;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .btn {
+            justify-content: center;
+        }
+    }
+
+    /* Animación para filas */
+    @@keyframes fadeInRow {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .order-table tbody tr {
+        animation: fadeInRow 0.3s ease-out;
+    }
+
+    /* Indicador de estado en la fila */
+    .status-indicator {
+        width: 5px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+    }
+
+    .preparing-row .status-indicator {
+        background: #f44336;
+    }
+
+    .ready-row .status-indicator {
+        background: #2e7d32;
+    }
+
+    .delivered-row .status-indicator {
+        background: #1565c0;
+    }
+
+    /* Añadir estas reglas al CSS existente */
+
+    /* Barra de progreso */
+    .status-progress {
+        margin-top: 10px;
+        display: none;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 5px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        transition: width 0.5s ease;
+        border-radius: 3px;
+    }
+
+        .progress-fill.preparing {
+            background: linear-gradient(to right, #f44336, #ff9800);
+        }
+
+        .progress-fill.ready {
+            background: linear-gradient(to right, #f44336, #ff9800, #2e7d32);
+        }
+
+        .progress-fill.delivered {
+            background: linear-gradient(to right, #f44336, #ff9800, #2e7d32, #1565c0);
+        }
+
+    .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #999;
+    }
+
+        .progress-labels span.active {
+            color: #333;
+            font-weight: 600;
+        }
+
+    /* Check en estados completados */
+    .status-check {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #4caf50;
+        color: white;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        opacity: 0;
+        transform: scale(0);
+        transition: all 0.3s;
+    }
+
+    .status-btn.active .status-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* Hora del estado */
+    .status-time {
+        font-size: 11px;
+        color: #666;
+        margin-left: 5px;
+    }
+
+    /* Animación para botón de finalizar */
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(46, 125, 50, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+        }
+    }
+
+    .btn-finish.pulse {
+        animation: pulse 2s infinite;
+    }
+
+    /* Mostrar barra de progreso en hover */
+    .order-table tbody tr:hover .status-progress {
+        display: block;
+    }
+</style>
+
+
+<script>
+    InicializarTabla("../../Operacion/Reservacion/EliminarReservacion", "put", "frGenerico", "dtGenerico");
+</script>

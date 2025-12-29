@@ -1,0 +1,277 @@
+﻿@model IT.Model.Entidades.DtoPedidoDetalleFacturaUnica
+
+@{
+    ViewData["Title"] = "Agrupación de Cuentas";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+    <hr />
+    
+    <form asp-action="Index" method="post" id="accountGroupForm">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        
+        <div class="row">
+            <!-- Panel izquierdo: Selección de cuentas -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Cuentas Disponibles</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre de la cuenta grupal:</label>
+                            <input asp-for="GroupAccountName" class="form-control" placeholder="Ej: Grupo Familia Pérez" />
+                            <span asp-validation-for="GroupAccountName" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll" />
+                                        </th>
+                                        <th>Nombre</th>
+                                        <th>Número de Cuenta</th>
+                                        <th>Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @* @for (int i = 0; i < Model.AvailableAccounts.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" 
+                                                       class="account-checkbox" 
+                                                       value="@Model.AvailableAccounts[i].Id"
+                                                       data-name="@Model.AvailableAccounts[i].Name"
+                                                       data-number="@Model.AvailableAccounts[i].AccountNumber" />
+                                            </td>
+                                            <td>@Model.AvailableAccounts[i].Name</td>
+                                            <td>@Model.AvailableAccounts[i].AccountNumber</td>
+                                            <td class="text-end">@Model.AvailableAccounts[i].Balance.ToString("C2")</td>
+                                        </tr>
+                                    } *@
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="button" id="addSelected" class="btn btn-success">
+                                <i class="bi bi-arrow-right"></i> Agregar Seleccionados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Panel derecho: Cuentas seleccionadas para agrupar -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Cuentas a Agrupar</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="selectedAccountsContainer">
+                            <!-- Aquí se mostrarán las cuentas seleccionadas -->
+                            <div class="alert alert-info" id="noAccountsMessage">
+                                No hay cuentas seleccionadas. Seleccione cuentas del panel izquierdo.
+                            </div>
+                            
+                            <!-- Las cuentas seleccionadas se agregarán aquí dinámicamente -->
+                            <div id="selectedAccountsList" style="display: none;">
+                                <div class="table-responsive">
+                                    <table class="table" id="selectedAccountsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Cuenta</th>
+                                                <th>Número</th>
+                                                <th>Valor a Pagar</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Las filas se agregarán dinámicamente con JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-check-circle"></i> Crear Grupo de Cuentas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Campo oculto para mantener las cuentas seleccionadas -->
+        <input type="hidden" asp-for="SelectedAccountIds" id="selectedAccountIds" />
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            let selectedAccounts = [];
+            
+            // Seleccionar/Deseleccionar todos
+            $('#selectAll').change(function() {
+                $('.account-checkbox').prop('checked', this.checked);
+            });
+            
+            // Agregar cuentas seleccionadas
+            $('#addSelected').click(function() {
+                const selected = [];
+                $('.account-checkbox:checked').each(function() {
+                    const accountId = $(this).val();
+                    const accountName = $(this).data('name');
+                    const accountNumber = $(this).data('number');
+                    
+                    // Solo agregar si no existe ya
+                    if (!selectedAccounts.some(a => a.id === accountId)) {
+                        selectedAccounts.push({
+                            id: accountId,
+                            name: accountName,
+                            number: accountNumber,
+                            amount: 0
+                        });
+                        selected.push(accountId);
+                    }
+                });
+                
+                if (selected.length > 0) {
+                    updateSelectedAccountsTable();
+                    updateHiddenField();
+                    $('.account-checkbox:checked').prop('checked', false);
+                    $('#selectAll').prop('checked', false);
+                }
+            });
+            
+            // Actualizar tabla de cuentas seleccionadas
+            function updateSelectedAccountsTable() {
+                const tableBody = $('#selectedAccountsTable tbody');
+                tableBody.empty();
+                
+                if (selectedAccounts.length === 0) {
+                    $('#noAccountsMessage').show();
+                    $('#selectedAccountsList').hide();
+                    return;
+                }
+                
+                $('#noAccountsMessage').hide();
+                $('#selectedAccountsList').show();
+                
+                selectedAccounts.forEach(function(account, index) {
+                    const row = `
+                        <tr>
+                            <td>${account.name}</td>
+                            <td>${account.number}</td>
+                            <td>
+                                <input type="number" 
+                                       class="form-control amount-input" 
+                                       data-index="${index}"
+                                       min="0.01" 
+                                       step="0.01"
+                                       value="${account.amount}"
+                                       required />
+                                <div class="invalid-feedback">Ingrese un valor válido</div>
+                            </td>
+                            <td>
+                                <button type="button" 
+                                        class="btn btn-danger btn-sm remove-account"
+                                        data-index="${index}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    tableBody.append(row);
+                });
+            }
+            
+            // Eliminar cuenta de la lista
+            $(document).on('click', '.remove-account', function() {
+                const index = $(this).data('index');
+                selectedAccounts.splice(index, 1);
+                updateSelectedAccountsTable();
+                updateHiddenField();
+            });
+            
+            // Actualizar monto cuando cambia
+            $(document).on('change', '.amount-input', function() {
+                const index = $(this).data('index');
+                const amount = parseFloat($(this).val()) || 0;
+                selectedAccounts[index].amount = amount;
+            });
+            
+            // Actualizar campo oculto
+            function updateHiddenField() {
+                const ids = selectedAccounts.map(a => a.id);
+                $('#selectedAccountIds').val(JSON.stringify(ids));
+            }
+            
+            // Enviar formulario
+            $('#accountGroupForm').submit(function(e) {
+                // Validar que haya cuentas seleccionadas
+                if (selectedAccounts.length === 0) {
+                    e.preventDefault();
+                    alert('Seleccione al menos una cuenta para agrupar.');
+                    return false;
+                }
+                
+                // Validar montos
+                let valid = true;
+                $('.amount-input').each(function() {
+                    const value = parseFloat($(this).val());
+                    if (!value || value <= 0) {
+                        $(this).addClass('is-invalid');
+                        valid = false;
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+                
+                if (!valid) {
+                    e.preventDefault();
+                    alert('Ingrese valores válidos para todos los pagos.');
+                    return false;
+                }
+                
+                // Crear inputs dinámicos para los montos
+                selectedAccounts.forEach(function(account, index) {
+                    const input = `<input type="hidden" name="SelectedAccounts[${index}].AccountId" value="${account.id}" />
+                                   <input type="hidden" name="SelectedAccounts[${index}].AmountToPay" value="${account.amount}" />`;
+                    $('#accountGroupForm').append(input);
+                });
+                
+                return true;
+            });
+        });
+    </script>
+    
+    <style>
+        .card {
+            height: 100%;
+            min-height: 500px;
+        }
+        .card-header {
+            padding: 1rem 1.25rem;
+        }
+        .table th {
+            background-color: #f8f9fa;
+        }
+        .amount-input {
+            width: 120px;
+        }
+        .bi {
+            margin-right: 5px;
+        }
+    </style>
+}
+

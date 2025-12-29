@@ -1,10 +1,10 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoReservacion>
+﻿@model IT.Model.Entidades.DtoReservacionViewModel
 
 <style>
     /* Versión en una sola fila con alto al 60% */
     .resumen-puestos.fila-unica-60 {
-        width: 80%;
-        max-width: 700px;
+        width: 90%;
+        max-width: 800px;
         height: auto; /* Altura automática basada en contenido */
         min-height: 90px; /* Aprox 60% del original (original ~150px) */
         margin: 10px auto;
@@ -179,22 +179,22 @@
         <div class="resumen-puestos fila-unica-60">
             <div class="resumen-item">
                 <span class="resumen-label">Total de Puestos</span>
-                <span class="resumen-valor">@Model.FirstOrDefault().CapacidadPuesto</span>
+                <span class="resumen-valor">@Model.ResumenReservacionView.CapacidadPuesto</span>
             </div>
 
             <div class="resumen-item">
                 <span class="resumen-label">Puestos Reservados</span>
-        <span class="resumen-valor">@Model.FirstOrDefault().RegistroPuesto</span>
+        <span class="resumen-valor">@Model.ResumenReservacionView.RegistroPuesto</span>
             </div>
 
             <div class="resumen-item total">
                 <span class="resumen-label">Puestos Disponibles</span>
-        <span class="resumen-valor">@Model.FirstOrDefault().DisponiblePuesto</span>
+        <span class="resumen-valor">@Model.ResumenReservacionView.DisponiblePuesto</span>
             </div>
 
     <div class="resumen-item total">
-        <span class="resumen-label">Puestos Admitidos</span>
-        <span class="resumen-valor">@Model.FirstOrDefault().AdmitidoPuesto</span>
+        <span class="resumen-label">Puestos Registrados</span>
+        <span class="resumen-valor">@Model.ResumenReservacionView.AdmitidoPuesto</span>
     </div>
 
         </div>

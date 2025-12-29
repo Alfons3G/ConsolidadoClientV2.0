@@ -24,7 +24,8 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (string.IsNullOrEmpty(Identificacion))
                 {
-                    return BadRequest("La identificación es requerida");
+                    //return BadRequest("La identificación es requerida");
+                    return Json(new { error = "Error: La identificación es requerida." });
                 }
 
                 DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
@@ -91,6 +92,52 @@ namespace IT.Web.Areas.Administracion.Controllers
             catch
             {
                 throw;
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuardarPersona(DtoPersona dtoPersona)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    DtoPersona lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Entidad + "/GuardarPersona");
+                    List<DtoPersona> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+
+                    return View("ListaPersonas", lstReservacions);
+                }
+                else
+                    return View();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        [HttpPut]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ActualizarPersona([FromForm] DtoPersona dtoPersona)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Entidad + "/ActualizarPersona/" + dtoPersona.Id);
+
+                    List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+                    return View("ListaPersonas", lstPersonas);
+                }
+                else
+                    return BadRequest(ModelState);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
     }

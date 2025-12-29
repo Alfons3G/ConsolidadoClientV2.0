@@ -27,8 +27,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Acceso/Login";
+        options.LoginPath = "/Administracion/Usuario/Login";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(20);
+        options.SlidingExpiration = true; // Renueva si hay actividad
     });
 
 builder.Services.Configure<MySettingsModel>(builder.Configuration.GetSection("MySettings"));
