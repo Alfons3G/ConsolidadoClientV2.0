@@ -75,7 +75,7 @@
                             <td>
                 <div class="status-container">
                     <div class="status-btn preparing ${isPreparingActive ? 'active' : ''}"
-                                         data-item="${item.id}" data-status="preparing" title="Preparando" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
+                                         data-item="${item.id}" data-status="preparing" title="En Proceso" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
                         <i class="fas fa-clock icon-off"></i>
                         <i class="fas fa-clock icon-on"></i>
                         <div class="status-check">
@@ -83,7 +83,7 @@
                         </div>
                     </div>
                     <div class="status-btn ready ${isReadyActive ? 'active' : ''}" 
-                         data-item="${item.id}" data-status="ready" title="Listo" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
+                         data-item="${item.id}" data-status="ready" title="Completado" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
                         <i class="fas fa-check icon-off"></i>
                         <i class="fas fa-check icon-on"></i>
                         <div class="status-check">
@@ -104,8 +104,8 @@
                         <div class="progress-fill ${item.status}" style="width: ${getProgressWidth(item.status)}%"></div>
                     </div>
                     <div class="progress-labels">
-                        <span class="${isPreparingActive ? 'active' : ''}">Preparando</span>
-                        <span class="${isReadyActive ? 'active' : ''}">Listo</span>
+                        <span class="${isPreparingActive ? 'active' : ''}">En Proceso</span>
+                        <span class="${isReadyActive ? 'active' : ''}">Completado</span>
                         <span class="${isDeliveredActive ? 'active' : ''}">Entregado</span>
                     </div>
                 </div>
@@ -385,6 +385,10 @@
             background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
         }
 
+        .status-btn.partial {
+            background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+        }
+
         .status-btn.ready {
             background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
         }
@@ -410,6 +414,13 @@
         /* Estados ENCENDIDOS (activos) */
         .status-btn.active.preparing {
             background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            border-color: #f44336;
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .status-btn.active.partial {
+            background: linear-gradient(135deg, #f23006 0%, #f23220 100%);
             border-color: #f44336;
             box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
             transform: translateY(-2px);
@@ -628,6 +639,10 @@
         background: #f44336;
     }
 
+    .partial-row .status-indicator {
+        background: #f23220;
+    }
+
     .ready-row .status-indicator {
         background: #2e7d32;
     }
@@ -660,6 +675,10 @@
 
         .progress-fill.preparing {
             background: linear-gradient(to right, #f44336, #ff9800);
+        }
+
+        .progress-fill.partial {
+            background: linear-gradient(to right, #f44336, #ff9800, #233332);
         }
 
         .progress-fill.ready {
@@ -737,3 +756,4 @@
         display: block;
     }
 </style>
+

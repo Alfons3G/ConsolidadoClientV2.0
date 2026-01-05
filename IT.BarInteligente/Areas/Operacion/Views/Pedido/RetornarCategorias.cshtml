@@ -1,4 +1,5 @@
-﻿@model IEnumerable<IT.Model.Entidades.DtoCategoria>
+﻿@using IT.Model.Entidades
+@model IEnumerable<IT.Model.Entidades.DtoCategoria>
 
 @* @page
 @model MenuModel
@@ -13,9 +14,11 @@
     <h2 class="section-title mb-4">CATEGORÍAS</h2>
 
     <div class="row">
-
+        @if(((DtoUsuario)ViewBag.UsuarioLogin).Id != 31){
         @foreach (var item in Model)
         {
+            
+
             <!-- Plato 1 -->
             
             <div class="col-lg-4 col-md-6 mb-4" style="cursor: pointer">
@@ -34,6 +37,37 @@
                 </div>
                 </a>
             </div>
+            
+            }
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+
+
+                <!-- Plato 1 -->
+                if (@item.Nombre == "Bebidas - Licores")
+                {
+                    <div class="col-lg-4 col-md-6 mb-4" style="cursor: pointer">
+                        <a href="javascript:parent.EjecutarAccion('../../Administracion/Producto/ConsultarProductosCategoriaId?CategoriaId=@item.Id','GET')">
+                        <div class="card h-100 shadow-sm">
+                            <div class="image-container">
+                                <img src="@item.RutaImagen"
+                                     class="card-img-top"
+                                     alt="@item.Nombre"
+                                     loading="lazy">
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">@item.Nombre</h5>
+                                <p class="card-text">@item.Descripcion</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                }
+         
+            }
             
         }
 

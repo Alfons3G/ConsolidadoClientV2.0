@@ -49,7 +49,7 @@
                 <div id="contenedorProductos"
                      class="h-100 w-100 position-absolute overflow-auto p-3"
                      style="scrollbar-width: thin;">
-                    <input type="text" id="ReservaPersonaId" name="ReservaPersonaId" />
+                    <input type="hidden" id="ReservaPersonaId" name="ReservaPersonaId" />
                     <!-- VERSIÓN COMPACTA -->
                     <div id="listaProductos">
                         @if (Model.Any())
@@ -202,10 +202,13 @@
                                     <div class="col-md-8">
                                         <div class="mb-7">
                                             <label for="observaciones" class="form-label small">
-                                                <i class="fas fa-sticky-note"></i> Observaciones:
+                                                <i class="fas fa-sticky-note"></i> Seleccione la forma de Pago:
                                             </label>
-                                            <textarea id="Observaciones" class="form-control form-control-sm"
-                                                      rows="2" placeholder="Agregar notas u observaciones..."></textarea>
+                                            <select class="input-group input-group-lg" id="TipoIdentificacion" name="TipoIdentificacion" required>
+                                                <option value="PU">Pago único - Una sola cuenta</option>
+                                                <option value="PC">Pago Compartido - Todos pagan igual</option>
+                                                <option value="PD">Pago Distributivo - Cada quien paga una parte</option>
+                                            </select>
                                         </div>
                                     </div>
                                     <!--div class="col-md-4">

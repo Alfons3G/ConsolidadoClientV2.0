@@ -192,5 +192,23 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 throw;
             }
         }
+
+        public async Task<IActionResult> PagoConsumo()
+        {
+
+            DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+            DtoReservacionPersona dtoReservacionPersona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacionPersona>(mEUsuario.PersonaId, "Reservaciones/ConsultarCodigoQr");
+
+            // Ejemplo: obtener los bytes desde la base de datos
+            var qrBytes = dtoReservacionPersona.CodigoQr;
+
+            if (qrBytes != null)
+            {
+                string base64String = Convert.ToBase64String(qrBytes);
+                ViewBag.QrImage = $"data:image/png;base64,{base64String}";
+            }
+
+            return View("PagoConsumo", dtoReservacionPersona);
+        }
     }
 }

@@ -664,9 +664,9 @@ let categoriaActual = '@categoria';
 function vincularEventos() {
     // Búsqueda de productos
     $('#btnBuscar').click(buscarProductos);
-    $('#filtroNombre').keypress(function (e) {
-        if (e.which === 13) buscarProductos();
-    });
+    //$('#filtroNombre').keyup(function (e) {
+    //    buscarProductos();
+    //});
     $('#btnLimpiarBusqueda').click(limpiarBusqueda);
 
     // Carrito
