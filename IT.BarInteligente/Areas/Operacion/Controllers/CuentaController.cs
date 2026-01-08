@@ -113,19 +113,6 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         }
 
 
-        public async Task<IActionResult> PagarCuentaIndividualCaja(string Identificacion)
-        {
-            List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
-            if (Identificacion != null)
-            {
-                pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCuentaIndividual>("Pedidos/ConsultarCuentaIndividualCaja/" + Identificacion);
-
-                return View("DetalleFactura", pedidoDetalle);
-            }
-            return View("PagarCuentaIndividualCaja", pedidoDetalle);
-
-        }
-
         public async Task<IActionResult> PagarCuentaUnicaCajaAsync(int ReservaId)
         {
             try
@@ -225,5 +212,48 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
+        public async Task<IActionResult> PagarCuentaIndividualCaja(string Identificacion)
+        {
+            List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
+            if (Identificacion != null)
+            {
+                pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCuentaIndividual>("Pedidos/ConsultarCuentaIndividualCaja/" + Identificacion);
+
+                if(pedidoDetalle.Count == 0)
+                {
+                    return BadRequest(new { error = "No se han encontrado Pedidos pendientes para el usuario: " + Identificacion });
+                }
+
+                return View("DetalleFactura", pedidoDetalle);
+            }
+            return View("PagarCuentaIndividualCaja", pedidoDetalle);
+
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EjecutarPagoCuentaIndividualCaja(DtoPedidoFactura dtoPedidoFactura)
+        {
+
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoPedidoFactura.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPedidoFactura>(dtoPedidoFactura, Entidad + "/EjecutarPagoCuentaIndividualCaja");
+
+                    List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
+
+                    return View("PagarCuentaIndividualCaja", pedidoDetalle);
+                }
+                else
+                    return View();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex);
+            }
+
+        }
     }
 }

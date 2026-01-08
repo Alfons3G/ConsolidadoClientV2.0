@@ -37,20 +37,24 @@
                             </td>
 
                             <td>
-                                <div class="product-name">@item.NombreCategoria</div>
+                                <div class="product-name">@item.NombreProducto</div>
+                                <div class="product-desc">@item.CodigoProducto</div>
                             </td>
 
                             <td>@item.Cantidad</td>
-
-                            @if (item.EstadoPreparacion == "NO")
+                            @if (item.EstadoCocina == null)
+                            {
+                                <td></td>
+                            }
+                            @if (item.EstadoCocina == "E")
                             {
                                 <td><span class="estado-nueva">Nueva</span></td>
                             }
-         @if (item.EstadoPreparacion == "PR")
+                            @if (item.EstadoCocina == "P")
         {
                                 <td><span class="estado-proceso">Proceso</span></td>
                             }
-         @if (item.EstadoPreparacion == "PA")
+                            @if (item.EstadoCocina == "T")
         {
                                 <td><span class="estado-parcial">Parcial</span></td>
                             }

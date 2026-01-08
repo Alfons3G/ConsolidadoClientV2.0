@@ -99,7 +99,8 @@
                                                  data-preciounitario="@producto.ProductoPrecio.FirstOrDefault().PrecioUnitario"
                                                  data-precioiva="@producto.ProductoPrecio.FirstOrDefault().PrecioIva"
                                                  data-preciototal="@producto.ProductoPrecio.FirstOrDefault().PrecioTotal"
-                                                 data-stock="@producto.Stock">
+                                                 data-stock="@producto.Stock"
+                                                 data-observacion="">
 
                                                 @if (producto.Stock > 0)
                                                 {
@@ -219,36 +220,6 @@
                                         <!-- Se llenará dinámicamente -->
                                     </tbody>
                                 </table>
-                            </div>
-
-                            <!-- RESUMEN SIMPLIFICADO -->
-                            <div class="mt-4 p-3 border rounded bg-light">
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <div class="mb-7">
-                                            <label for="observaciones" class="form-label small">
-                                                <i class="fas fa-sticky-note"></i> Observaciones:
-                                            </label>
-                                            <textarea id="Observaciones" class="form-control form-control-sm"
-                                                      rows="2" placeholder="Agregar notas u observaciones..."></textarea>
-                                        </div>
-                                    </div>
-                                    <!--div class="col-md-4">
-                                        <div class="text-end h-100 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div class="mb-2">
-                                                    <span class="text-muted">Total:</span>
-                                                    <span id="totalProductosSeleccionados" class="fw-bold ms-2">0</span>
-                                                    <span class="text-muted">productos</span>
-                                                </div>
-                                                <div>
-                                                    <span class="text-muted">Total a Pagar:</span>
-                                                    <span id="totalPagar" class="fs-5 text-success fw-bold ms-2">$0.00</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div -->
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -551,6 +522,33 @@
         </div>
     </div>
 </div>
+
+<div id="modalComentario" class="modal fade" id="default-example-modal-center" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    Ephimero Control V1.0 - Comentario Pedido
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true"><i class="fal fa-times"></i></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group d-flex flex-column align-items-left"> 
+                    <label for="Observacion" class="required">Observación</label> 
+                    <textarea id="Observacion" name="Observacion" rows="4" cols="10"></textarea> 
+                    <input type="text" id="ProductoId" name="ProductoId" /> 
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="GuardarComentario();">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 
 <!-- Estilos adicionales para los tabs -->

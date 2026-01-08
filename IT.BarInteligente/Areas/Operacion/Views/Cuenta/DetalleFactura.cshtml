@@ -185,7 +185,8 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form id="formDatosFacturacion">
+            <form id="frmDatosFacturacion">
+                @Html.AntiForgeryToken()
                 <div class="modal-body p-3">
                     <div class="row">
                         <!-- Columna izquierda: Datos de la Persona -->
@@ -202,8 +203,16 @@
                                             Identificación <span class="text-danger">*</span>
                                         </label>
                                         <input type="text" class="form-control form-control-sm"
-                                               id="modalIdentificacion" value="@(Model?.FirstOrDefault()?.Identificacion ?? "")"
+                                               id="ReservacionPersonaId" name="ReservacionPersonaId"
+                                               value="@(Model?.FirstOrDefault()?.ReservacionPersonaId.ToString() ?? "")"
                                                required />
+                                        <input type="text" class="form-control form-control-sm LimpiarControl"
+                                               id="PersonaId" name="PersonaId"
+                                               value="@(Model?.FirstOrDefault()?.PersonaId.ToString() ?? "")"
+                                               required />
+                                        <input type="text" class="form-control form-control-sm LimpiarControl"
+                                               id="Identificacion" name="Identificacion" value="@(Model?.FirstOrDefault()?.Identificacion ?? "")"
+                                               required onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');" />
                                         <div class="invalid-feedback">
                                             La identificación es requerida
                                         </div>
@@ -213,11 +222,11 @@
                                 <!-- Nombres -->
                                 <div class="col-md-6">
                                     <div class="form-group mb-2">
-                                        <label for="modalNombres" class="small font-weight-bold">
+                                        <label for="Nombres" class="small font-weight-bold">
                                             Nombres <span class="text-danger">*</span>
                                         </label>
-                                        <input type="text" class="form-control form-control-sm"
-                                               id="modalNombres"
+                                        <input type="text" class="form-control form-control-sm LimpiarControl"
+                                               id="Nombres"
                                                value="@(Model?.FirstOrDefault()?.Nombre ?? "")"
                                                required />
                                         <div class="invalid-feedback">
@@ -229,11 +238,11 @@
                                 <!-- Apellidos -->
                                 <div class="col-md-6">
                                     <div class="form-group mb-2">
-                                        <label for="modalApellidos" class="small font-weight-bold">
+                                        <label for="Apellidos" class="small font-weight-bold">
                                             Apellidos <span class="text-danger">*</span>
                                         </label>
-                                        <input type="text" class="form-control form-control-sm"
-                                               id="modalApellidos"
+                                        <input type="text" class="form-control form-control-sm LimpiarControl"
+                                               id="Apellidos"
                                                value="@(Model?.FirstOrDefault()?.Apellido ?? "")"
                                                required />
                                         <div class="invalid-feedback">
@@ -245,11 +254,11 @@
                                 <!-- Teléfono -->
                                 <div class="col-md-6">
                                     <div class="form-group mb-2">
-                                        <label for="modalTelefono" class="small font-weight-bold">
+                                        <label for="Telefono" class="small font-weight-bold">
                                             Teléfono <span class="text-danger">*</span>
                                         </label>
-                                        <input type="tel" class="form-control form-control-sm"
-                                               id="modalTelefono"
+                                        <input type="tel" class="form-control form-control-sm LimpiarControl"
+                                               id="Telefono"
                                                value="@(Model?.FirstOrDefault()?.Telefono ?? "")"
                                                required />
                                         <div class="invalid-feedback">
@@ -261,11 +270,11 @@
                                 <!-- Email -->
                                 <div class="col-md-6">
                                     <div class="form-group mb-2">
-                                        <label for="modalEmail" class="small font-weight-bold">
+                                        <label for="Email" class="small font-weight-bold">
                                             Email <span class="text-danger">*</span>
                                         </label>
-                                        <input type="email" class="form-control form-control-sm"
-                                               id="modalEmail"
+                                        <input type="email" class="form-control form-control-sm LimpiarControl"
+                                               id="Email"
                                                value="@(Model?.FirstOrDefault()?.Email ?? "")"
                                                required />
                                         <div class="invalid-feedback">
@@ -277,11 +286,11 @@
                                 <!-- Dirección -->
                                 <div class="col-12">
                                     <div class="form-group mb-0">
-                                        <label for="modalDireccion" class="small font-weight-bold">
+                                        <label for="Direccion" class="small font-weight-bold">
                                             Dirección <span class="text-danger">*</span>
                                         </label>
-                                        <textarea class="form-control form-control-sm"
-                                                  id="modalDireccion"
+                                        <textarea class="form-control form-control-sm LimpiarControl"
+                                                  id="Direccion"
                                                   rows="2"
                                                   required>@(Model?.FirstOrDefault()?.Direccion ?? "")</textarea>
                                         <div class="invalid-feedback">
@@ -293,7 +302,7 @@
 
                             <!-- Checkbox para copiar datos del formulario principal -->
                             <div class="form-check mt-3">
-                                <input type="checkbox" class="form-check-input" id="copiarDatosCliente" checked>
+                                <input type="checkbox" class="form-check-input" id="copiarDatosCliente" checked onchange="javascript:LimpiarFormulario('frmDatosFacturacion');">
                                 <label class="form-check-label small" for="copiarDatosCliente">
                                     Usar datos del cliente principal
                                 </label>
@@ -323,6 +332,10 @@
                                             <tr>
                                                 <td class="small p-0">IVA:</td>
                                                 <td class="small p-0 text-right">$<span id="modalIVA">@(Model?.Sum(x => x.PrecioIva).ToString())</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="small p-0">Propina:</td>
+                                                <td class="small p-0 text-right">$<span id="Propina">@(Model?.Sum(x => x.PrecioIva).ToString())</span></td>
                                             </tr>
                                             <tr class="border-top" style="background-color: darkolivegreen;">
                                                 <td class="p-0 pt-1"><strong>Total:</strong></td>
@@ -388,7 +401,7 @@
                     <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" >
                         <i class="fas fa-times fa-xs"></i> Cancelar
                     </button>
-                    <button type="button" class="btn btn-success btn-sm" onclick="javascript:parent.EjecutarAccion('../../Operacion/Cuenta/PagarCuentaIndividualCaja', 'get')">
+                    <button type="button" class="btn btn-success btn-sm" onclick="javascript:EjecutarAccionFormulario('../../Operacion/Cuenta/EjecutarPagoCuentaIndividualCaja', 'post', 'frmDatosFacturacion'); return false;" >
                         <i class="fas fa-check fa-xs"></i> Confirmar Pago y Facturación
                     </button>
                 </div>

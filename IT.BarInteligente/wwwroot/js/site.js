@@ -305,6 +305,7 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             // Se ejecuta si todo fue bien.
             .done(function (result) {
                 if (result.length > 0) {
+                    cerrarModalYBackdrop("modalPago");
                     $('#dvContenido').html(result);
                 }
             })
@@ -368,8 +369,24 @@ function EjecutarConsolidado(urlVista, verboHttp) {
     }
 
 
+function LimpiarFormulario(formulario) {
+    var $form = $("#" + formulario);
 
+    $form.find(".LimpiarControl").each(function () {
+        var $control = $(this);
 
+        // Dependiendo del tipo de control, se limpia de manera adecuada
+        if ($control.is("input[type=text], input[type=password], input[type=email], input[type=number], input[type=date], input[type=tel]")) {
+            $control.val("");
+        } else if ($control.is("textarea")) {
+            $control.val("");
+        } else if ($control.is("select")) {
+            $control.prop("selectedIndex", 0); // Reinicia al primer valor
+        } else if ($control.is("input[type=checkbox], input[type=radio]")) {
+            $control.prop("checked", false);
+        }
+    });
+}
 
     function ValidarFormulario(formulario) {
 
@@ -511,6 +528,8 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
         $('#Email').val(response.email);
         if ($('#Direccion') != undefined)
             $('#Direccion').val(response.direccion);
+        if ($('#PersonaId') != undefined)
+            $('#PersonaId').val(response.id);
     } else {
         $('#RepresentanteId').val('');
         $('#Apellidos').val('');
@@ -519,6 +538,8 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
         $('#email').val('');
         if ($('#Direccion') != undefined)
             $('#Direccion').val('');
+        if ($('#PersonaId') != undefined)
+            $('#PersonaId').val('');
     }
 }
 
@@ -819,7 +840,8 @@ function agregarProducto(productoId, elemento) {
             precioiva: productoData.precioiva,
             preciototal: productoData.preciototal,
             stock: productoData.stock,
-            cantidad: 1
+            cantidad: 1,
+            observacion: '',
         });
 
         mostrarNotificacion(`Producto agregado: ${productoData.nombre}`, 'success');
@@ -884,11 +906,12 @@ function actualizarCarrito() {
                                 </span>
                             </div>
                         </div>
+
                         <div class="d-flex align-items-center">
-                            <button class="btn btn-sm btn-outline-danger me-2" 
-                                    onclick="removerProducto(${producto.id})"
-                                    title="Eliminar producto">
-                                <i class="fas fa-trash"></i>
+                            <button class="btn btn-sm btn-outline-info me-2"
+                                    onclick="IngresarComentario(${producto.id})"
+                                    title="Ingresar Comentario">
+                                <i class="fas fa-info"></i>
                             </button>
                         </div>
                     </div>
@@ -924,6 +947,14 @@ function actualizarCarrito() {
                                 title="Aumentar cantidad">
                             <i class="fas fa-plus"></i>
                         </button>
+
+                        <div class="d-flex align-items-center">&nbsp;
+                            <button class="btn btn-sm btn-outline-danger me-2"
+                                    onclick="removerProducto(${producto.id})"
+                                    title="Eliminar producto">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -1075,7 +1106,7 @@ function guardarPedidoDetalle() {
         PrecioIva: p.precioiva,
         PrecioTotal: p.preciototal,
         Cantidad: p.cantidad,
-        Observaciones: $('#Observaciones').val() || ''
+        Observacion: p.observacion,
     }));
 
     // Deshabilitar botón y mostrar loading
@@ -1396,7 +1427,11 @@ function getStatusTime() {
 }
 
 // Actualizar estado de un item
-function updateItemStatus(itemId, status, clickedElement) {
+function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, clickedElement) {
+    $('#Id').val(itemId);
+
+    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+
     // Encontrar la fila del item
     const row = clickedElement.closest('tr');
     row.setAttribute('data-item', itemId);
@@ -1454,6 +1489,8 @@ function updateItemStatus(itemId, status, clickedElement) {
     //if (itemIndex !== -1) {
     //    sampleOrder.items[itemIndex].status = status;
     //}
+
+    
 
     // Mostrar notificación
     showMessage(`${itemId}: Cambiado a "${getStatusText(status)}"`, 'info');
@@ -1720,5 +1757,42 @@ td { vertical-align: middle; /* centra verticalmente */ } td .d-flex { width: 10
         tbody.append(filaCuenta);
     });
 }
+
+function cerrarModalYBackdrop(divModal) {
+    // Ocultar el modal
+    $('#' + divModal).modal('hide');
+
+    // Esperar a que termine la animación y eliminar el backdrop
+    setTimeout(function () {
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open');
+        $('body').css('padding-right', ''); // Eliminar padding añadido por Bootstrap
+    }, 500); // Tiempo de la animación fade
+}
+
+function IngresarComentario(ProductoId) {
+    const producto = productosSeleccionados.find(p => p.id === ProductoId);
+    if (producto) {
+        $('#Observacion').val(producto.observacion);
+    }
+    $('#ProductoId').val(ProductoId);
+
+    $('#modalComentario').modal('show');    
+}
+
+function GuardarComentario() {
+    var ProductoId = parseInt($('#ProductoId').val(), 10);
+    // Ocultar el modal
+    const producto = productosSeleccionados.find(p => p.id === ProductoId);
+    if (producto) {
+        producto.observacion = $('#Observacion').val();
+    }
+
+    guardarEnLocalStorage();
+
+    $('#modalComentario').modal('hide');
+}
+
+
 
 

@@ -148,7 +148,23 @@
                                 </div>
                             </div>
                         </div>
-
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-right">
+                                <label asp-for="Total" class="font-weight-bold mb-0 d-block">
+                                    Propina:
+                                </label>
+                            </div>
+                            <div class="text-left" style="min-width: 140px;">
+                                <div class="input-group input-group-sm">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text font-weight-bold">$</span>
+                                    </div>
+                                    <input asp-for="Propina" class="form-control form-control-sm text-right font-weight-bold"
+                                           id="total" readonly
+                                           style="background-color: #f8f9fa;" value="@(pedidoDetalle.Sum(x => x.PrecioTotal).ToString())" />
+                                </div>
+                            </div>
+                        </div>
                         <!-- Fila 3: Total -->
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="text-right">
