@@ -75,7 +75,7 @@
                                     <td>
                                         <div class="status-container">
                                             <div class="status-btn preparing ${isPreparingActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="preparing" title="En Proceso" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
+                                                 data-item="${item.id}" data-status="preparing" title="En Proceso" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarEstadoPedidoDetalle', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                                                 <i class="fas fa-clock icon-off"></i>
                                                 <i class="fas fa-clock icon-on"></i>
                                                 <div class="status-check">
@@ -83,17 +83,8 @@
                                                 </div>
                                             </div>
 
-                                            <div class="status-btn partial ${isPartialActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="partial" title="Parcial" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
-                                                <i class="fas fa-check icon-off"></i>
-                                                <i class="fas fa-check icon-on"></i>
-                                                <div class="status-check">
-                                                    <i class="fas fa-check"></i>
-                                                </div>
-                                            </div>
-
                                             <div class="status-btn ready ${isReadyActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="ready" title="Completado" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
+                                                 data-item="${item.id}" data-status="ready" title="Completado" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarEstadoPedidoDetalle', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                                                 <i class="fas fa-check icon-off"></i>
                                                 <i class="fas fa-check icon-on"></i>
                                                 <div class="status-check">
@@ -148,6 +139,14 @@
         </div>
 
     </div>
+
+    <form id="frGenerico">
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <input type="text" id="Id" name="Id" readonly>
+            <input type="text" id="Preparado" name="Preparado" value="true" readonly>
+        </div>
+    </form>
 </div>
 
 <style>

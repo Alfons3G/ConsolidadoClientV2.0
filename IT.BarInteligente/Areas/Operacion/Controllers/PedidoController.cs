@@ -171,7 +171,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocinaBarra/C");
+                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocina/C");
                 return View(lstUsuarios);
             }
             catch
@@ -184,7 +184,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocinaBarra/B");
+                List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosBarra/B");
                 return View(lstUsuarios);
             }
             catch
