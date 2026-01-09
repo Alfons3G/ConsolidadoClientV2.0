@@ -1789,6 +1789,11 @@ function GuardarComentario() {
     $('#modalComentario').modal('hide');
 }
 
+function FinalizarPedido(urlVista, verboHttp, formulario, itemId, status) {
+    $('#Id').val(itemId);
+    $('#Estado').val(status);
 
+    EjecutarAccionFormulario(urlVista, verboHttp, formulario);
+}
 
 

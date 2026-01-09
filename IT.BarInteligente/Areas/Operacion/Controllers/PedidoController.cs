@@ -253,10 +253,35 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 else
                     return BadRequest(ModelState);
             }
-            catch (Exception ex)
+            catch
             {
                 return BadRequest(new { error = "Ha habido un error al cambiar  de estado al pedido. Inténtelo nuevamente" });
             }
         }
+
+        [HttpPut]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> FinalizarPedido([FromForm] DtoPedidoDetalleEstado dtoPedido)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoPedido.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedido, Entidad + "/FinalizarPedido/" + dtoPedido.Id);
+
+
+                    List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosExtra");
+                return View("ListaPedidoExtra", lstUsuarios);
+                }
+                else
+                    return BadRequest(ModelState);
+            }
+            catch
+            {
+                return BadRequest(new { error = "Ha habido un error al finlizar el pedido. Inténtelo nuevamente" });
+            }
+        }
+        
     }
 }
