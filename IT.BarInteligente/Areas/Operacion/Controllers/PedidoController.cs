@@ -239,24 +239,23 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         [HttpPut]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ActualizarEstadoPedidoDetalle([FromForm] DtoPersona dtoPersona)
+        public async Task<IActionResult> ActualizarPedidoDetalleEstado([FromForm] DtoPedidoDetalleEstado dtoPedidoDetalle)
         {
             try
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Entidad + "/ActualizarPersona/" + dtoPersona.Id);
+                    dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Entidad + "/ActualizarPedidoDetalleEstado/" + dtoPedidoDetalle.Id);
 
-                    List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
-                    return View("ListaPersonas", lstPersonas);
+                    return Ok("ok");
                 }
                 else
                     return BadRequest(ModelState);
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { error = "Ha habido un error al cambiar  de estado al pedido. Inténtelo nuevamente" });
             }
         }
     }

@@ -1404,19 +1404,15 @@ function ConsultarDatosPedidoFactura(urlVista, verboHttp, divContenido, valor) {
 function getStatusColor(status) {
     const colors = {
         'preparing': '#f44336',
-        'partial': '#f24306',
-        'ready': '#2e7d32',
-        'delivered': '#1565c0'
+        'ready': '#2e7d32'
     };
     return colors[status] || '#666';
 }
 // Obtener ancho de la barra de progreso
 function getProgressWidth(status) {
     const widths = {
-        'preparing': 33,
-        'partial': 33,
-        'ready': 33,
-        'delivered': 100
+        'preparing': 50,
+        'ready': 100
     };
     return widths[status] || 0;
 }
@@ -1430,6 +1426,7 @@ function getStatusTime() {
 // Actualizar estado de un item
 function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, clickedElement) {
     $('#Id').val(itemId);
+    $('#Estado').val(status);
 
     var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
 
@@ -1445,7 +1442,7 @@ function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, click
     const allButtons = container.querySelectorAll('.status-btn');
 
     // Determinar qué botones deben estar activos basado en el nuevo estado
-    const statusOrder = ['preparing', 'partial', 'ready', 'delivered'];
+    const statusOrder = ['preparing', 'ready'];
     const newStatusIndex = statusOrder.indexOf(status);
 
     // Activar todos los estados hasta el seleccionado (incluyéndolo)
@@ -1517,10 +1514,8 @@ function checkAllDelivered() {
 // Obtener texto del estado
 function getStatusText(status) {
     const statusMap = {
-        'preparing': 'En Proceso',
-        'partial': 'Parcial',
+        'preparing': 'Preparando',
         'ready': 'Completado',
-        'delivered': 'Entregado'
     };
     return statusMap[status] || status;
 }

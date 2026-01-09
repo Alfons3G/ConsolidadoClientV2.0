@@ -74,16 +74,16 @@
                             <td>@item.Cantidad</td>
                             <td>
                 <div class="status-container">
-                    <div class="status-btn preparing ${isPreparingActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="preparing" title="En Proceso" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarEstadoPedidoDetalle', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
+                    <div class="status-btn preparing (@item.Preparado ? active : '') "
+                        data-item="@item.Id" data-status="preparing" title="En Proceso" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                         <i class="fas fa-clock icon-off"></i>
                         <i class="fas fa-clock icon-on"></i>
                         <div class="status-check">
                             <i class="fas fa-check"></i>
                         </div>
                     </div>
-                    <div class="status-btn ready ${isReadyActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="ready" title="Completado" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarEstadoPedidoDetalle', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
+                    <div class="status-btn ready (@item.Listo ? active : '') "
+                        data-item="@item.Id" data-status="ready" title="Completado" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                         <i class="fas fa-check icon-off"></i>
                         <i class="fas fa-check icon-on"></i>
                         <div class="status-check">
@@ -104,9 +104,8 @@
                         <div class="progress-fill ${item.status}" style="width: ${getProgressWidth(item.status)}%"></div>
                     </div>
                     <div class="progress-labels">
-                        <span class="${isPreparingActive ? 'active' : ''}">En Proceso</span>
-                        <span class="${isReadyActive ? 'active' : ''}">Completado</span>
-                        <span class="${isDeliveredActive ? 'active' : ''}">Entregado</span>
+                                                <span class="${isPreparingActive ? 'active' : ''} (@item.Preparado ? active : '') ">En Proceso</span>
+                                                <span class="${isReadyActive ? 'active' : ''} (@item.Listo ? active : '')">Completado</span>
                     </div>
                 </div>
                             </td>
@@ -141,7 +140,7 @@
         @Html.AntiForgeryToken()
         <div class="form-group">
             <input type="text" id="Id" name="Id" readonly>
-            <input type="text" id="Preparado" name="Preparado" value="true" readonly>
+            <input type="text" id="Estado" name="Estado" readonly>
         </div>
     </form>
 </div>
