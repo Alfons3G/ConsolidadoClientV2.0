@@ -1500,7 +1500,7 @@ function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, click
 // Verificar si todos los items están entregados
 function checkAllDelivered() {
     const allItems = document.querySelectorAll('.order-table tbody tr');
-    const deliveredItems = document.querySelectorAll('.delivered-row');
+    const deliveredItems = document.querySelectorAll('.ready-row');
 
     if (allItems.length === deliveredItems.length && allItems.length > 0) {
         showMessage('¡Todos los items han sido entregados! Puedes finalizar el pedido.', 'success');
@@ -1793,6 +1793,13 @@ function FinalizarPedido(urlVista, verboHttp, formulario, itemId, status) {
     $('#Id').val(itemId);
     $('#Estado').val(status);
 
+    const allItems = document.querySelectorAll('.order-table tbody tr');
+    const deliveredItems = document.querySelectorAll('.ready-row');
+
+    if (allItems.length !== deliveredItems.length || allItems.length <= 0) {
+        alert("No se puede finalizar el pedido. Existen ítems que no están en estado Listo.");
+        return;
+    }
     EjecutarAccionFormulario(urlVista, verboHttp, formulario);
 }
 

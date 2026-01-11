@@ -261,18 +261,34 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         [HttpPut]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> FinalizarPedido([FromForm] DtoPedidoDetalleEstado dtoPedido)
+        public async Task<IActionResult> FinalizarPedido([FromForm] DtoPedidoDetalleEstado dtoPedidoDetalle)
         {
             try
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPedido.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedido, Entidad + "/FinalizarPedido/" + dtoPedido.Id);
+                    List<DtoPedidoCocinaBarra> lstPedidoDetalle = new List<DtoPedidoCocinaBarra>();
 
+                    dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Entidad + "/FinalizarPedido/" + dtoPedidoDetalle.Id);
 
-                    List<DtoPedidoCocinaBarra> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosExtra");
-                return View("ListaPedidoExtra", lstUsuarios);
+                    switch (dtoPedidoDetalle.Estado)
+                    {
+                        case "Barra":
+                            lstPedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosBarra/B");
+                            return View("ListaPedidoBarra", lstPedidoDetalle);
+
+                        case "Cocina":
+                            lstPedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosCocina/C");
+                            return View("ListaPedidoCocina", lstPedidoDetalle);
+
+                        case "Extra":
+                            lstPedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCocinaBarra>("Pedidos/ConsultarPedidosExtra");
+                            return View("ListaPedidoExtra", lstPedidoDetalle);
+
+                        default: // Manejo de caso por defecto si el estado no coincide
+                                 return BadRequest(new { error = "Acción no implementada: " + dtoPedidoDetalle.Estado });
+                    }
                 }
                 else
                     return BadRequest(ModelState);

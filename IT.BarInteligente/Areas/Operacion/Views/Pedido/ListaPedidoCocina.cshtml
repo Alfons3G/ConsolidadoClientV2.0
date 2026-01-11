@@ -8,11 +8,11 @@
         <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
             <thead>
                 <tr>
-                    <th width="8%">ID Pedido</th>
-                    <th width="26%">Cliente</th>
+                    <th width="8%">ID Pedido</th>                    
                     <th width="26%">Mesero</th>
                     <th width="26%">Producto</th>
                     <th width="8%">Cantidad</th>
+                    <th width="26%">Instrucciones</th>
                     <th width="20%">Estado Orden</th>
                     <th></th>
                 </tr>
@@ -25,12 +25,6 @@
                         <tr>
                             <td>@item.OrdenId</td>
                             <td>
-                                <div class="product-name">@item.NombreCliente @item.ApellidoCliente</div>
-                                <div class="product-desc">@item.IdentificacionCliente</div>
-
-                            </td>
-
-                            <td>
                                 <div class="product-name">@item.NombreMesero @item.ApellidoMesero</div>
                                 <div class="product-desc">@item.IdentificacionMesero</div>
  
@@ -42,6 +36,9 @@
                             </td>
 
                             <td>@item.Cantidad</td>
+                            <td>
+                                <div class="product-desc">@item.Observacion</div>
+                            </td>
                             @if (item.EstadoCocina == null)
                             {
                                 <td></td>

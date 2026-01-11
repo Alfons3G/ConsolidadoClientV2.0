@@ -9,10 +9,10 @@
             <thead>
                 <tr>
                     <th width="8%">ID Pedido</th>
-                    <th width="26%">Cliente</th>
                     <th width="26%">Servicio</th>
                     <th width="26%">Producto</th>
                     <th width="8%">Cantidad</th>
+                    <th width="26%">Instrucciones</th>
                     <th width="20%">Estado Orden</th>
                     <th></th>
                 </tr>
@@ -42,6 +42,10 @@
                             </td>
 
                             <td>@item.Cantidad</td>
+                            <td>
+                                <div class="product-desc">@item.Observacion</div>
+                            </td>
+
                             @if (item.EstadoExtra == null)
                             {
                                 <td></td>
