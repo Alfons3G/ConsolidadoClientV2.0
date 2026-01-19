@@ -1,4 +1,6 @@
-﻿using IT.Model.Entidades;
+﻿using AppLogin.Models;
+using IT.BarInteligente.Areas.Operacion.Controllers;
+using IT.Model.Entidades;
 using IT.Model.Transacciones;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
@@ -11,18 +13,21 @@ namespace IT.Web.Areas.Administracion.Controllers
     [Area("Administracion")]
     public class UsuarioController : BaseController
     {
+        private readonly ILogger<UsuarioController> _logger;
+
         private DtoUsuario mEUsuario = new DtoUsuario();
 
         MEMensaje<MEPerfil> _msjPerfil;
         MEMensaje<DtoUsuario> _msjUsuario;
 
-        public UsuarioController(IOptions<MySettingsModel> app)
+        public UsuarioController(IOptions<MySettingsModel> app, ILogger<UsuarioController> logger)
         {
             appSettings = app;
             Entidad = "Usuarios";
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
             _msjPerfil = new MEMensaje<MEPerfil>();
             _msjUsuario = new MEMensaje<DtoUsuario>();
+            _logger = logger;
         }
 
 
@@ -50,9 +55,11 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    //objUsuario = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objUsuario) as DtoUsuario;
+                    _logger.LogInformation("Consultando datos usuario");
                     //objUsuario.Clave = "12345";
-                    DtoUsuario dtoUsuario = await ApiClientFactory.Instance.AutenticarUsuario<DtoUsuario>(objUsuario, Entidad);
+                    _logger.LogInformation("Usuario a Consultar: {@DtoUsuario}", objUsuario);
+                    DtoUsuario dtoUsuario = await ApiClientFactory.Instance.AutenticarUsuario<DtoUsuario>(objUsuario, Entidad);                    
+                    _logger.LogInformation("Usuario Consultado: {@DtoUsuario}", dtoUsuario);
 
                     if (dtoUsuario != null)
                     {

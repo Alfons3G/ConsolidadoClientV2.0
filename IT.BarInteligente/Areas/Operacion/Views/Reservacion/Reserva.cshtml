@@ -98,7 +98,7 @@
                                     <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
                                 </div>
                                 <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Identificacion)" onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
-                                <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control requerido" minlength="2" maxlength="20" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Id)">
+                                <input type="text" id="RepresentanteId" name="RepresentanteId" class="form-control requerido" minlength="2" maxlength="20" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Id)">
                             </div>
                         </div>
                     </div>
@@ -141,7 +141,7 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
                                 </div>
-                                <input type="email" id="email" name="email" class="form-control requerido emailvalido" aria-label="email" aria-describedby="basic-addon1" minlength="2" maxlength="50" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Email)" />
+                                <input type="email" id="Email" name="Email" class="form-control requerido emailvalido" aria-label="email" aria-describedby="basic-addon1" minlength="2" maxlength="50" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Email)" />
 
                             </div>
                         </div>
@@ -200,7 +200,7 @@
     @Html.AntiForgeryToken()
     <div class="panel-hdr">
         <div class="panel-toolbar">
-            <input type="hidden" id="Identificacion" name="Identificacion" class="form-control">
+            <input type="text" id="Identificacion" name="Identificacion" class="form-control">
         </div>
     </div>
 </form>

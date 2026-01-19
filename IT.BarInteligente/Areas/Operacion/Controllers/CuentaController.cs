@@ -255,5 +255,24 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
 
         }
+
+        public async Task<IActionResult> ConsultarFacturaIdentificacion(string Identificacion)
+        {
+            List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
+            if (Identificacion != null)
+            {
+                pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoCuentaIndividual>("Pedidos/ConsultarCuentaIndividualCaja/" + Identificacion);
+
+                if (pedidoDetalle.Count == 0)
+                {
+                    return BadRequest(new { error = "No se han encontrado Pedidos pendientes para el usuario: " + Identificacion });
+                }
+
+                return View(pedidoDetalle);
+            }
+            return View("PagarCuentaIndividualCaja", pedidoDetalle);
+
+        }
+
     }
 }

@@ -45,6 +45,11 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View("CodigoQr", dtoReservacionPersona);
         }
 
+        public IActionResult DashboardCliente()
+        {
+            return View();
+        }
+
         public async Task<IActionResult> Pedido()
         {
             DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
@@ -298,6 +303,43 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 return BadRequest(new { error = "Ha habido un error al finlizar el pedido. Inténtelo nuevamente" });
             }
         }
-        
+
+        public async Task<IActionResult> ListaPedidoTerminado()
+        {
+            try
+            {
+                int usuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+
+                List<DtoPedidoTerminado> lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPedidoTerminado>("Pedidos/ConsultarPedidosTerminado/" + usuarioId);
+                return View(lstUsuarios);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        [HttpPut]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EntregarPedidoDetalle([FromForm] DtoPedidoDetalle dtoPedidoDetalle)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+
+                    dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalle>(dtoPedidoDetalle, Entidad + "/EntregarPedidoDetalle/" + dtoPedidoDetalle.Id);
+                    return Ok("Ok");
+                }
+                else
+                    return BadRequest(ModelState);
+            }
+            catch
+            {
+                return BadRequest(new { error = "Ha habido un error al finlizar el pedido. Inténtelo nuevamente" });
+            }
+        }
+
     }
 }

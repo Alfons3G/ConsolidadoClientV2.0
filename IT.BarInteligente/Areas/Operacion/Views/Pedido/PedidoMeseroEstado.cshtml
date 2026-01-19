@@ -1,0 +1,118 @@
+﻿
+
+@* @{
+    var UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+} *@
+
+<div id="pedidosTerminados" class="barra-pedidos1">
+    <h4>
+        <span id="cronometro" style="float:right;"></span>
+    </h4>
+    <div id="listaPedidos"></div>
+</div>
+
+<style>
+    .barra-pedidos {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%; /* ancho del 90% */
+        max-height: 200px;
+        background: #222;
+        color: #fff;
+        border-top: 2px solid #444;
+        overflow-y: auto;
+        padding: 10px;
+        font-family: Arial, sans-serif;
+        z-index: 9999;
+        border-radius: 8px; /* borde redondeado */
+        box-shadow: 0 0 10px rgba(0,0,0,0.5); /* sombra */
+    }
+
+    .pedido {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #333;
+        border-radius: 4px;
+        padding: 5px;
+        margin-bottom: 4px;
+    }
+
+    .pedido img {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+    }
+
+    #cronometro {
+        font-weight: bold;
+        color: black;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+
+        // AudioContext global
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Habilitar sonido en la primera interacción
+        document.body.addEventListener("click", function() {
+            ctx.resume();
+        }, {once:true});
+
+        function beep(duracion = 0.5, frecuencia = 800) {
+            var oscillator = ctx.createOscillator();
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(frecuencia, ctx.currentTime);
+            oscillator.connect(ctx.destination);
+            oscillator.start();
+            oscillator.stop(ctx.currentTime + duracion);
+        }
+
+        function renderPedidos() {
+            EjecutarAccionCargaDiv('../../Operacion/Pedido/ListaPedidoTerminado', 'get', 'listaPedidos')
+        }
+
+        // Cronómetro
+        var intervaloRecarga = 60; // segundos
+        var tiempoRestante = intervaloRecarga;
+
+        function formatoTiempo(segundos) {
+            var m = Math.floor(segundos / 60);
+            var s = segundos % 60;
+            return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+        }
+
+    function anunciarPedidoListo(idPedidoPrimero) {
+        var mensaje = new SpeechSynthesisUtterance("Pedido " + idPedidoPrimero + " Listo");
+        mensaje.lang = "es-ES";       // idioma español
+        mensaje.rate = 1;             // velocidad normal
+        mensaje.pitch = 1;            // tono normal
+        speechSynthesis.speak(mensaje);
+    }
+
+        function actualizarCronometro() {
+            $("#cronometro").text("Recarga en: " + formatoTiempo(tiempoRestante));
+            tiempoRestante--;
+            if (tiempoRestante < 0) {
+                tiempoRestante = intervaloRecarga;
+                renderPedidos(); // recarga la vista
+                let idPedidoPrimero = $("#dtGenerico tbody tr:first td:first").text();
+                if(idPedidoPrimero != ""){
+                    anunciarPedidoListo(idPedidoPrimero);
+                }
+            }
+        }
+
+        // Render inicial
+        renderPedidos();
+        actualizarCronometro();
+
+        // Actualizar cronómetro cada segundo
+        setInterval(actualizarCronometro, 1000);
+
+    });
+</script>

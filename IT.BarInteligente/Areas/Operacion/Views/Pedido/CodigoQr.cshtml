@@ -7,17 +7,6 @@
 
     <style>
 
-        /* Contenedor principal centrado */
-        .main-container {
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-
-        /* Encabezado simple */
     .header {
         display: flex; /* coloca los div internos en fila */
         justify-content: center; /* centra horizontalmente */
@@ -49,13 +38,6 @@
             padding: 15px;
             margin-bottom: 20px;
             border-left: 4px solid #3498db;
-        }
-
-        .product-name {
-            font-size: 1.2rem;
-            font-weight: 600;
-        color: black;
-            margin-bottom: 5px;
         }
 
         .product-code {
@@ -119,23 +101,6 @@
             .download-btn:active {
                 transform: translateY(0);
             }
-
-        /* Estados */
-        .loading-state {
-            text-align: center;
-            color: white;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-            margin-bottom: 15px;
-        }
 
     @@keyframes spin {
         to
@@ -205,6 +170,12 @@
 
 
         <div class="qr-card">
+            <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+                <h4 class="mb-0">Código QR</h4>
+                <a href="javascript:EjecutarAccion('../../Operacion/Pedido/DashboardCliente', 'get')" class="btn btn-warning btn-sm">
+                    <i class="fas fa-home"></i> Volver al inicio
+                </a>
+            </div>
             <div class="product-mini-info">
                 <div class="product-code">
                     <strong>Rol:</strong> @(Model.Rol == 1 ? "Representante" : "Invitado")

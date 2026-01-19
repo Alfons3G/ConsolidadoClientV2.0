@@ -546,7 +546,7 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
 
 function ConsultarDatosPorCedulaGrid(urlVista, verboHttp, formulario, control) {
 
-    if ($('#Identificacion').val() == '')
+    if (control.value == "")
         return;
 
     var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
@@ -568,10 +568,23 @@ function actualizarFilaConRespuesta(fila, data) {
     fila.find('td').eq(5).html('<span><button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Invitado" style="cursor: default;"><i class="fal fa-eye"></i></button></span>');
 
     fila.find('td').eq(6).html(`
-                <button class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed btn-eliminar">
+                <a class="btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                    data-id=` + data.id + `
+                    data-current-state="false"
+                    href="javascript:void(0)"
+                    onclick="RegistroParqueadero(this, ` + data.id + `)"
+                    role="button">
                     <i class="fal fa-times"></i>
-                </button>
+                </a>
             `);
+
+    fila.find('td').eq(7).html(`
+                <a class="btn btn-danger btn-block btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                    <i class="fal fa-times"></i>
+                </a>
+            `);
+
+    filaEnEdicion = false;
 }
 
 function CambioEstadoRegistro(urlAccion, verboHttp, id, estado, formulario) {
@@ -581,6 +594,14 @@ function CambioEstadoRegistro(urlAccion, verboHttp, id, estado, formulario) {
 
     var response = EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
 
+}
+
+function RegistrarParqueadero(urlAccion, verboHttp, id, estado, formulario) {
+
+    $('#ReservacionPersonaId').val(id);
+    $('#Parqueadero').val(estado);
+
+    return EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
 }
 
 
@@ -676,6 +697,35 @@ function toggleEstadoSalida(button, id) {
         'PUT', id, newState, 'frGenerico');
 }
 
+function RegistroParqueadero(button, id) {
+    // Determinar el nuevo estado
+    const currentState = button.getAttribute('data-current-state');
+    const newState = currentState === 'true' ? 'false' : 'true';
+
+    var respuesta = RegistrarParqueadero('../../Operacion/Reservacion/RegistrarParqueadero/' + id,
+        'PUT', id, newState, 'frParqueadero');
+
+    if (respuesta != "Ok") {
+        return;
+    }
+
+    // Actualizar inmediatamente el atributo
+    button.setAttribute('data-current-state', newState);
+
+    // Cambiar la apariencia del botón inmediatamente (feedback visual)
+    if (newState === 'false') {
+        // Cambiar a estado "Registrado"
+        button.className = 'btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn';
+        button.innerHTML = '<i class="fal fa-times"></i>';
+        button.setAttribute('data-current-state', 'false');
+    } else {
+        // Cambiar a estado "Admitido"
+        button.className = 'btn btn-success btn-icon rounded-circle waves-effect waves-themed toggle-btn';
+        button.innerHTML = '<i class="fal fa-edit"></i>';
+        button.setAttribute('data-current-state', 'true');
+    }
+
+}
 
 /// inicia filtrado de productos
 
@@ -695,11 +745,11 @@ function vincularEventos() {
     $('#btnVaciarCarrito').click(vaciarCarrito);
     $('#btnFinalizar').click(finalizarSeleccion);
 
-    // Eventos delegados para productos cargados dinámicamente
-    $(document).on('click', '.btn-agregar', function () {
-        const productoId = $(this).data('id');
-        agregarProducto(productoId, this);
-    });
+    //// Eventos delegados para productos cargados dinámicamente
+    //$(document).on('click', '.btn-agregar', function () {
+    //    const productoId = $(this).data('id');
+    //    agregarProducto(productoId, this);
+    //});
 
     // Exportar
     $(document).on('click', '#btnExportar', exportarSeleccion);
@@ -740,19 +790,19 @@ function buscarProductos() {
 }
 
 function filtrarProductosLocalmente(filtro) {
-    const items = $('.producto-item');
+    const items = $('.producto-card');
     let visibles = 0;
 
     items.each(function () {
         const nombre = $(this).data('nombre').toLowerCase();
-        const categoria = $(this).data('categoria').toLowerCase();
+        const codigo = $(this).data('codigo').toLowerCase();
         const busqueda = filtro.toLowerCase();
 
-        if (filtro === '' || nombre.includes(busqueda) || categoria.includes(busqueda)) {
-            $(this).show();
+        if (filtro === '' || nombre.startsWith(busqueda) || codigo.startsWith(busqueda)) {
+            $(this).closest('.poductofiltroBuscar').show();
             visibles++;
         } else {
-            $(this).hide();
+            $(this).closest('.poductofiltroBuscar').hide();
         }
     });
 
@@ -808,6 +858,7 @@ function agregarProducto(productoId, elemento) {
     const productoData = {
         id: productoId,
         nombre: $div.data("nombre"),
+        codigo: $div.data("codigo"),
         categoria: $div.data("categoria"),
         preciounitario: $div.data("preciounitario"),
         precioiva: $div.data("precioiva"),
@@ -836,6 +887,7 @@ function agregarProducto(productoId, elemento) {
         productosSeleccionados.push({
             id: productoId,
             nombre: productoData.nombre,
+            codigo: productoData.codigo,
             categoria: productoData.categoria,
             preciounitario: productoData.preciounitario,
             precioiva: productoData.precioiva,
@@ -897,7 +949,7 @@ function actualizarCarrito() {
                             <strong class="d-block">${producto.nombre}</strong>
                             <div class="small text-muted">
                                 <span class="badge bg-light text-dark border me-2">
-                                   categoria
+                                   ${producto.codigo}
                                 </span>
                                 <span class="text-success">
                                     ${producto.preciototal}
@@ -1421,6 +1473,18 @@ function getProgressWidth(status) {
 function getStatusTime() {
     const now = new Date();
     return ` • ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+}
+
+function EntregarPedido(urlVista, verboHttp, formulario, itemId, status, clickedElement) {
+    $('#Id').val(itemId);
+    $('#Entregado').val(status);
+
+    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+
+    if (response == "Ok") {
+        $(clickedElement).closest("tr").remove();
+    }
+
 }
 
 // Actualizar estado de un item

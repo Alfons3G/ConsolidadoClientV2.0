@@ -81,11 +81,11 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     
                     string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
 
-                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
                     ViewBag.Fecha = Fecha;
 
                     //List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ListaReserva");
-                    return View("ListaReserva", lstReservacions);
+                    return View("ListaReserva", reservacions);
                 }
                 else
                     return View();
@@ -108,9 +108,9 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
                     string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
 
-                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
                     ViewBag.Fecha = Fecha;
-                    return View("ListaReserva", lstReservacions);
+                    return View("ListaReserva", reservacions);
                 }
                 else
                     return View();
@@ -359,6 +359,23 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             catch (Exception ex)
             {
                 return View();
+            }
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> RegistrarParqueadero(int Id, [FromForm] DtoReservacionPersona dtoReservacionPersona)
+        {
+            try
+            {
+                dtoReservacionPersona.Id = Id;
+                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarParqueadero/" + Id);
+                return Ok("Ok");
+            }
+            catch
+            {
+                return BadRequest(new { error = "Hubo un error al registrar el uso del Parqueadero. Inténtelo nuevamente."});
             }
         }
 

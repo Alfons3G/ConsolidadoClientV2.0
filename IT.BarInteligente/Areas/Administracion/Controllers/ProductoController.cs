@@ -53,8 +53,8 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
 
             }
-
-            return View("ConsultarProductosCategoria", dtoProducto);
+            // ConsultarProductosCategoria
+            return View("ConsultarProductoPedido", dtoProducto);
         }
     }
 }

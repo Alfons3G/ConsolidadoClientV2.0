@@ -70,6 +70,8 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="NLog" Version="6.0.7" />
+    <PackageReference Include="NLog.Web.AspNetCore" Version="6.1.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -79,6 +81,14 @@
     <Reference Include="IT.Model">
       <HintPath>..\IT.WebApi.Referencias\IT.Model.dll</HintPath>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EditorConfigFiles Remove="C:\Users\usuario\Documents\INTEGRA TOTAL\IT.App\IT.BarInteligente\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="C:\Users\usuario\Documents\INTEGRA TOTAL\IT.App\IT.BarInteligente\.editorconfig" />
   </ItemGroup>
 
 </Project>

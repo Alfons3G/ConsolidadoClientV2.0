@@ -1,4 +1,5 @@
-﻿@using IT.Model.Entidades 
+﻿@using IT.BarInteligente.Utilitarios
+@using IT.Model.Entidades
 @model IT.Model.Entidades.DtoPedidoDetalleBarraCocina
 
 @{
@@ -11,7 +12,7 @@
 
         <div class="search-container">
             <div class="bartender-select">
-                <label for="bartender"><i class="fas fa-user-check"></i> Bartender:</label>
+                <label for="bartender"><i class="fas fa-user-check"></i> Cocinero:</label>
                 <span>
                     @if (Model != null)
                     {
@@ -50,9 +51,10 @@
                 <table class="order-table">
                     <thead>
                         <tr>
-                            <th width="15%">ID Item</th>
-                            <th width="50%">Producto</th>
-                            <th width="15%">Cantidad</th>
+                            <th width="10%">ID Item</th>
+                            <th width="30%">Producto</th>
+                            <th width="30%">Instrucciones</th>
+                            <th width="10%">Cantidad</th>
                             <th width="20%">Estado</th>
                         </tr>
                     </thead>
@@ -61,54 +63,65 @@
                         {
                             @foreach (var item in Model.Pedido.PedidoDetalle)
                             {
-                                <tr>
+                                var cssClassPreparado = $"status-btn preparing {(item.Preparado ? "active" : "")}";
+                                var cssClassListo = $"status-btn ready {(item.Listo ? "active" : "")}";
+                                var estadoInicial = "";
+
+                                if (item.Preparado)
+                                {
+                                    estadoInicial = "preparing";
+                                }
+                                if (item.Listo)
+                                {
+                                    estadoInicial = "ready";
+                                }
+
+                                <tr class="@estadoInicial-row">
                                     <td>@item.Id</td>
                                     <td>
                                         <div class="product-name">@item.Producto.Nombre</div>
                                         <div class="product-desc">@item.Producto.Codigo</div>
                                         <div class="current-status">
-                                            <i class="fas fa-circle" style="color: ${getStatusColor(item.status)}"></i>
-                                            ${getStatusText(item.status)}
+                                            <i class="fas fa-circle" style="color: @PedidosUtil.GetStatusColor(estadoInicial)"></i>
+                                            @PedidosUtil.GetStatusText(estadoInicial)
                                         </div>
                                     </td>
+                                    <td><div class="product-obse">@item.Observacion</div></td>
                                     <td>@item.Cantidad</td>
                                     <td>
                                         <div class="status-container">
-                                            <div class="status-btn preparing ${isPreparingActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="preparing" title="En Proceso" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
+                                            <div class="@cssClassPreparado"
+                                                 data-item="@item.Id" data-status="preparing" title="En Preparación" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                                                 <i class="fas fa-clock icon-off"></i>
                                                 <i class="fas fa-clock icon-on"></i>
                                                 <div class="status-check">
                                                     <i class="fas fa-check"></i>
                                                 </div>
                                             </div>
-
-                                            <div class="status-btn ready ${isReadyActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="ready" title="Completado" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
+                                            <div class="@cssClassListo"
+                                                 data-item="@item.Id" data-status="ready" title="Completado" onclick="updateItemStatus('../../Operacion/Pedido/ActualizarPedidoDetalleEstado', 'put', 'frGenerico', @item.Id, this.getAttribute('data-status'), this);">
                                                 <i class="fas fa-check icon-off"></i>
                                                 <i class="fas fa-check icon-on"></i>
                                                 <div class="status-check">
                                                     <i class="fas fa-check"></i>
                                                 </div>
                                             </div>
-@*                                             <div class="status-btn delivered ${isDeliveredActive ? 'active' : ''}"
-                                                 data-item="${item.id}" data-status="delivered" title="Entregado" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
-                                                <i class="fas fa-truck icon-off"></i>
-                                                <i class="fas fa-truck icon-on"></i>
-                                                <div class="status-check">
-                                                    <i class="fas fa-check"></i>
-                                                </div>
-                                            </div> *@
+                                            @*                     <div class="status-btn delivered ${isDeliveredActive ? 'active' : ''}"
+                                         data-item="${item.id}" data-status="delivered" title="Entregado" onclick="updateItemStatus(@item.Id, this.getAttribute('data-status'), this);">
+                        <i class="fas fa-truck icon-off"></i>
+                        <i class="fas fa-truck icon-on"></i>
+                        <div class="status-check">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div> *@
                                         </div>
                                         <div class="status-progress">
                                             <div class="progress-bar">
-                                                <div class="progress-fill ${item.status}" style="width: ${getProgressWidth(item.status)}%"></div>
+                                                <div class="progress-fill @estadoInicial" style="width: @PedidosUtil.GetProgressWidth(estadoInicial)px"></div>
                                             </div>
                                             <div class="progress-labels">
-                                                <span class="${isPreparingActive ? 'active' : ''}">Proceso</span>
-                                                <span class="${isPartialActive ? 'active' : ''}">Parcial</span>
-                                                <span class="${isReadyActive ? 'active' : ''}">Completado</span>
-                                                <span class="${isDeliveredActive ? 'active' : ''}">Entregado</span>
+                                                <span class="(@item.Preparado ? active : '') ">En Proceso</span>
+                                                <span class="(@item.Listo ? active : '')">Completado</span>
                                             </div>
                                         </div>
                                     </td>
@@ -132,19 +145,18 @@
                 <button id="cancelBtn" class="btn btn-cancel" onclick="javascript:EjecutarAccion('../../Operacion/Pedido/ListaPedidoCocina', 'get')">
                     <i class="fas fa-times-circle"></i> Cancelar Pedido
                 </button>
-                <button id="finishBtn" class="btn btn-finish" onclick="javascript:FinalizarPedido('../../Operacion/Pedido/FinalizarPedido?PedidoId=@Model.Pedido.Id', 'put' , 'frGenerico', @Model.Pedido.Id, 'Barra');">
+                <button id="finishBtn" class="btn btn-finish" onclick="javascript:FinalizarPedido('../../Operacion/Pedido/FinalizarPedido?PedidoId=@Model.Pedido.Id', 'put' , 'frGenerico', @Model.Pedido.Id, 'Cocina');">
                     <i class="fas fa-check-circle"></i> Finalizar Pedido
                 </button>
             </div>
         </div>
 
     </div>
-
     <form id="frGenerico">
         @Html.AntiForgeryToken()
         <div class="form-group">
-            <input type="text" id="Id" name="Id" readonly>
-            <input type="text" id="Estado" name="Estado" readonly>
+            <input type="hidden" id="Id" name="Id" readonly>
+            <input type="hidden" id="Estado" name="Estado" readonly>
         </div>
     </form>
 </div>
@@ -360,6 +372,13 @@
         font-size: 13px;
         color: #666;
         font-style: italic;
+    }
+
+    .product-obse {
+        text-align: left;
+        font-size: 13px;
+        color: #666;
+        font-style: normal;
     }
 
     .order-table td:nth-child(3) {

@@ -1,0 +1,470 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoPedidoCuentaIndividual>
+@{
+    if (Model.Count() == 0)
+    {
+        var unico = new List<IT.Model.Entidades.DtoPedidoCuentaIndividual>();
+    }
+
+    // Calcular valores iniciales
+    var subtotal = Model.Sum(x => x.PrecioUnitario);
+    var iva = Model.Sum(x => x.PrecioIva);
+    var totalSinPropina = Model.Sum(x => x.PrecioTotal);
+
+    // Obtener datos del primer item para mostrar
+    var primerItem = Model.FirstOrDefault();
+}
+
+<!-- Configurar variables globales para JavaScript -->
+<script>
+    // Pasar valores del modelo a JavaScript
+    window.facturacionData = {
+        subtotal: @subtotal,
+        iva: @iva,
+        totalBase: @(subtotal + iva),
+        primerItem: {
+            nombre: '@Html.Raw(primerItem?.Nombre ?? "")',
+            apellido: '@Html.Raw(primerItem?.Apellido ?? "")',
+            telefono: '@Html.Raw(primerItem?.Telefono ?? "")',
+            email: '@Html.Raw(primerItem?.Email ?? "")',
+            identificacion: '@Html.Raw(primerItem?.Identificacion ?? "")',
+            direccion: '@Html.Raw(primerItem?.Direccion ?? "")',
+            reservacionPersonaId: '@(primerItem?.ReservacionPersonaId.ToString() ?? "")',
+            personaId: '@(primerItem?.PersonaId.ToString() ?? "")'
+        }
+    };
+</script>
+
+<!-- MODAL DE PAGO - CON PROPINA EDITABLE -->
+<div id="modalPago" tabindex="-1" class="w-100">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 font-weight-bold">
+                    <i class="fas fa-file-invoice-dollar mr-2"></i>Facturación Individual
+                </h4>
+                <span class="badge badge-light h5 mb-0 px-3 py-2">
+                    <i class="fas fa-calendar-alt mr-2"></i>@DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                </span>
+            </div>
+            <form id="frmDatosFacturacion">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <!-- DATOS DE FACTURACIÓN -->
+                        <div class="col-lg-6">
+                            <div class="card h-100 border-success">
+                                <div class="card-header bg-success text-white py-3">
+                                    <h5 class="mb-0 font-weight-bold">
+                                        <i class="fas fa-user-edit mr-2"></i>Datos para Facturación
+                                    </h5>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="row g-3">
+                                        <!-- Identificación -->
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="Identificacion" class="h6 font-weight-bold text-dark mb-2">
+                                                    Identificación
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="input-group input-group-lg">
+                                                    <input type="hidden" id="ReservacionPersonaId" name="ReservacionPersonaId"
+                                                           value="@(primerItem?.ReservacionPersonaId.ToString() ?? "")" />
+                                                    <input type="hidden" id="PersonaId" name="PersonaId"
+                                                           value="@(primerItem?.PersonaId.ToString() ?? "")" />
+                                                    <input type="text" class="form-control form-control-lg border-left-0 LimpiarControl"
+                                                           id="Identificacion" name="Identificacion"
+                                                           value="@(primerItem?.Identificacion ?? "")"
+                                                           onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Nombres y Apellidos -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="Nombres" class="h6 font-weight-bold text-dark mb-2">
+                                                    Nombres
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" class="form-control form-control-lg LimpiarControl"
+                                                       id="Nombres"
+                                                       value="@(primerItem?.Nombre ?? "")"
+                                                       required
+                                                       />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="Apellidos" class="h6 font-weight-bold text-dark mb-2">
+                                                    Apellidos
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" class="form-control form-control-lg LimpiarControl"
+                                                       id="Apellidos"
+                                                       value="@(primerItem?.Apellido ?? "")"
+                                                       required
+                                                       />
+                                            </div>
+                                        </div>
+
+                                        <!-- Teléfono y Email -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="Telefono" class="h6 font-weight-bold text-dark mb-2">
+                                                    Teléfono
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="input-group input-group-lg">
+                                                    <input type="tel" class="form-control form-control-lg LimpiarControl"
+                                                           id="Telefono"
+                                                           value="@(primerItem?.Telefono ?? "")"
+                                                           required
+                                                           />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="Email" class="h6 font-weight-bold text-dark mb-2">
+                                                    Email
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <div class="input-group input-group-lg">
+                                                    <input type="email" class="form-control form-control-lg LimpiarControl"
+                                                           id="Email"
+                                                           value="@(primerItem?.Email ?? "")"
+                                                           required
+                                                           />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Dirección -->
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="Direccion" class="h6 font-weight-bold text-dark mb-2">
+                                                    Dirección
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <textarea class="form-control form-control-lg LimpiarControl"
+                                                          id="Direccion"
+                                                          rows="3"
+                                                          required
+                                                          >@(primerItem?.Direccion ?? "")</textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- Checkbox -->
+                                        <div class="col-12">
+                                            <div class="custom-control custom-checkbox custom-control-lg">
+                                                <input type="checkbox" class="custom-control-input" id="copiarDatosCliente" checked onchange="javascript:LimpiarFormulario('frmDatosFacturacion');">
+                                                <label class="custom-control-label h6 font-weight-normal text-dark" for="copiarDatosCliente">
+                                                    Usar datos del cliente principal
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MÉTODO DE PAGO Y RESUMEN -->
+                        <div class="col-lg-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-header bg-primary text-white py-3">
+                                    <h5 class="mb-0 font-weight-bold">
+                                        <i class="fas fa-credit-card mr-2"></i>Método de Pago
+                                    </h5>
+                                </div>
+                                <div class="card-body p-4">
+                                    <!-- Resumen de la Factura CON PROPINA EDITABLE -->
+                                    <div class="card bg-gradient-light mb-4 border-0 shadow-sm">
+                                        <div class="card-body p-4">
+                                            <h5 class="card-title font-weight-bold text-dark mb-3">
+                                                <i class="fas fa-file-invoice mr-2"></i>Resumen de Factura
+                                            </h5>
+                                            <div class="table-responsive">
+                                                <table class="table table-borderless mb-0">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="h6 p-3 font-weight-bold text-dark">Fecha:</td>
+                                                            <td class="h6 p-3 text-right font-weight-bold">
+                                                                @DateTime.Now.ToString("dd/MM/yyyy")
+                                                            </td>
+                                                        </tr>
+                                                        <tr class="border-top">
+                                                            <td class="h5 p-3 font-weight-bold text-dark">Sub Total:</td>
+                                                            <td class="h5 p-3 text-right font-weight-bold text-primary">
+                                                                $<span id="modalSubtotal">@subtotal.ToString("N2")</span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="h5 p-3 font-weight-bold text-dark">IVA (15%):</td>
+                                                            <td class="h5 p-3 text-right font-weight-bold text-success">
+                                                                $<span id="modalIVA">@iva.ToString("N2")</span>
+                                                            </td>
+                                                        </tr>
+                                                        <!-- PROPINA EDITABLE EN EL MODAL -->
+                                                        <tr>
+                                                            <td class="h5 p-3 font-weight-bold text-dark">
+                                                                <i class="fas fa-hand-holding-usd mr-2 text-warning"></i>Propina:
+                                                                <br>
+                                                                <small class="text-muted font-weight-normal">
+                                                                    <button type="button" class="btn btn-xs btn-outline-warning mt-1 btn-propina-modal-5">
+                                                                        5%
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-xs btn-outline-warning mt-1 btn-propina-modal-10">
+                                                                        10%
+                                                                    </button>
+                                                                    <button type="button" class="btn btn-xs btn-outline-warning mt-1 btn-propina-modal-15">
+                                                                        15%
+                                                                    </button>
+                                                                </small>
+                                                            </td>
+                                                            <td class="h5 p-3 text-right">
+                                                                <div class="input-group input-group-sm">
+                                                                    <div class="input-group-prepend">
+                                                                        <span class="input-group-text bg-warning text-white">$</span>
+                                                                    </div>
+                                                                    <input type="number" class="form-control text-right font-weight-bold"
+                                                                           id="modalPropinaInput"
+                                                                           value="0.00"
+                                                                           step="0.01"
+                                                                           min="0"
+                                                                           style="border-color: #ffc107;" />
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <tr class="border-top bg-gradient-danger text-white">
+                                                            <td class="h4 p-3 font-weight-bold">
+                                                                <i class="fas fa-file-invoice-dollar mr-2"></i>TOTAL:
+                                                            </td>
+                                                            <td class="h4 p-3 text-right font-weight-bold">
+                                                                $<span id="modalTotal">@totalSinPropina.ToString("N2")</span>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Método de Pago -->
+                                    <div class="form-group mb-4">
+                                        <label for="metodoPagoSeleccionado" class="h6 font-weight-bold text-dark mb-3">
+                                            <i class="fas fa-money-check-alt mr-2"></i>Seleccione Método de Pago
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-control form-control-lg" id="metodoPagoSeleccionado" required>
+                                            <option value="">-- Seleccione método de pago --</option>
+                                            <option value="1">💰 Efectivo</option>
+                                            <option value="2">💳 Tarjeta de Crédito</option>
+                                            <option value="3">💳 Tarjeta de Débito</option>
+                                            <option value="4">📱 Transferencia Bancaria</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Información Adicional según Método -->
+                                    <div class="row g-3" id="infoPagoAdicional">
+                                        <!-- Referencia/Número -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="referenciaPago" class="h6 font-weight-bold text-dark mb-2">
+                                                    <i class="fas fa-hashtag mr-1"></i>Referencia/Número
+                                                </label>
+                                                <input type="text" class="form-control form-control-lg"
+                                                       id="referenciaPago"
+                                                       placeholder="Número de referencia" />
+                                            </div>
+                                        </div>
+
+                                        <!-- Nombre Banco -->
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="nombreBanco" class="h6 font-weight-bold text-dark mb-2">
+                                                    <i class="fas fa-university mr-1"></i>Nombre Banco
+                                                </label>
+                                                <input type="text" class="form-control form-control-lg"
+                                                       id="nombreBanco"
+                                                       placeholder="Nombre del banco" />
+                                            </div>
+                                        </div>
+
+                                        <!-- Cambio (solo para efectivo) -->
+                                        <div class="col-12" id="grupoCambio" style="display: none;">
+                                            <div class="form-group">
+                                                <label for="cambio" class="h6 font-weight-bold text-dark mb-2">
+                                                    <i class="fas fa-exchange-alt mr-1"></i>Cambio
+                                                </label>
+                                                <div class="input-group input-group-lg">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text bg-success text-white font-weight-bold">$</span>
+                                                    </div>
+                                                    <input type="number" class="form-control form-control-lg"
+                                                           id="cambio"
+                                                           placeholder="Monto recibido"
+                                                           step="0.01" />
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text bg-light font-weight-bold">
+                                                            Cambio: $<span id="cambioCalculado">0.00</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER DEL MODAL -->
+                <div class="modal-footer bg-light py-4">
+                    <div class="d-flex justify-content-between w-100">
+                        <button type="button" class="btn btn-outline-secondary btn-lg px-5" data-dismiss="modal" id="btnCancelarModal">
+                            <i class="fas fa-times mr-2"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn btn-success btn-lg px-5 shadow" id="btnConfirmarPago" onclick="javascript:EjecutarAccionFormulario('../../Operacion/Cuenta/EjecutarPagoCuentaIndividualCaja', 'post', 'frmDatosFacturacion'); return false;">
+                            <i class="fas fa-check-circle mr-2"></i>Confirmar Pago y Facturación
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Incluir archivo JavaScript externo -->
+@section Scripts {
+    <script src="~/js/facturacion.js"></script>
+}
+
+<!-- ESTILOS ADICIONALES -->
+<style>
+    /* Estilos responsivos */
+    @@media (max-width: 768px) {
+        .modal-dialog {
+            margin: 10px;
+        }
+
+        .btn-lg, .form-control-lg, .input-group-lg > .form-control {
+            font-size: 1rem !important;
+            padding: 0.75rem !important;
+        }
+
+        .h4, .h5, .h6 {
+            font-size: 1.1rem !important;
+        }
+
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem !important;
+            font-size: 0.8rem !important;
+        }
+    }
+
+    /* Mejoras visuales */
+    .card {
+        border-radius: 15px !important;
+        overflow: hidden;
+    }
+
+    .form-control, .input-group-text {
+        border-radius: 10px !important;
+    }
+
+    .btn {
+        border-radius: 10px !important;
+        transition: all 0.3s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2) !important;
+        }
+
+    .modal-content {
+        border-radius: 20px !important;
+    }
+
+    .table th, .table td {
+        vertical-align: middle !important;
+    }
+
+    .badge {
+        font-size: 0.9em !important;
+        border-radius: 10px !important;
+    }
+
+    /* Estilos específicos para el campo de propina */
+    #propinaInput:focus, #modalPropinaInput:focus {
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25) !important;
+    }
+
+    .btn-outline-warning {
+        color: #ffc107;
+        border-color: #ffc107;
+    }
+
+        .btn-outline-warning:hover {
+            color: #212529;
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+
+    /* Gradientes */
+    .bg-gradient-light {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    }
+
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%) !important;
+    }
+
+    /* Sombras */
+    .shadow-sm {
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+    }
+
+    .shadow {
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15) !important;
+    }
+
+    .shadow-lg {
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2) !important;
+    }
+
+    /* Animaciones para cambios de valores */
+    @@keyframes highlightChange {
+        0% {
+            background-color: #fff3cd;
+        }
+
+        100% {
+            background-color: transparent;
+        }
+    }
+
+    .highlight-change {
+        animation: highlightChange 1s ease;
+    }
+
+    /* Estilos para evitar bloqueo con inputs number */
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+</style>

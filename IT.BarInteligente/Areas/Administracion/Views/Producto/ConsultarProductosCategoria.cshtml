@@ -70,7 +70,7 @@
                                     <input type="hidden" id="precio_@producto.Id" name="precio_@producto.Id" value="@producto.ProductoPrecio.First().PrecioUnitario" />
                                     <input type="hidden" id="stock_@producto.Id" name="stock_@producto.Id" value="@producto.Stock" />
 
-                                    <div class="list-group-item list-group-item-action nombre producto-item p-3 mb-2 rounded border">
+                                    <div class="poductofiltroBuscar list-group-item list-group-item-action nombre producto-item p-3 mb-2 rounded border">
                                                                             <div class="d-flex justify-content-between align-items-center">
                                             <!-- INFORMACIÓN DEL PRODUCTO -->
                                             <div class="d-flex align-items-center">
@@ -92,9 +92,10 @@
                                             </div>
 
                                             <!-- BOTÓN DE ACCIÓN -->
-                                            <div class="producto_@producto.Id"
+                                            <div class="producto-card producto_@producto.Id"
                                                  data-id="@producto.Id"
                                                  data-nombre="@producto.Nombre"
+                                                 data-codigo="@producto.Codigo"
                                                  data-categoria="@producto.SubCategoria.Nombre"
                                                  data-preciounitario="@producto.ProductoPrecio.FirstOrDefault().PrecioUnitario"
                                                  data-precioiva="@producto.ProductoPrecio.FirstOrDefault().PrecioIva"
@@ -254,7 +255,7 @@
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="productQRModalLabel">
-                    <i class="fas fa-qrcode mr-2"></i> Asociar Productito - <span id="currentProductNameHeader"></span>
+                    <i class="fas fa-qrcode mr-2"></i> Asociar Producto - <span id="currentProductNameHeader"></span>
                 </h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -538,7 +539,7 @@
                 <div class="form-group d-flex flex-column align-items-left"> 
                     <label for="Observacion" class="required">Observación</label> 
                     <textarea id="Observacion" name="Observacion" rows="4" cols="10"></textarea> 
-                    <input type="text" id="ProductoId" name="ProductoId" /> 
+                    <input type="hidden" id="ProductoId" name="ProductoId" /> 
                 </div>
             </div>
             <div class="modal-footer">

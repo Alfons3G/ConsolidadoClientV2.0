@@ -82,6 +82,7 @@
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Apellido)</th>
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Persona.Telefono)</th>
                         <th>@Html.DisplayNameFor(model => model.ReservacionPersona[0].Rol)</th>
+                        <th>Parqueadero</th>
                         <th>Eliminar</th>
                     </tr>
                 </thead>
@@ -95,11 +96,39 @@
                             <td>@Html.DisplayFor(modelItem => item.Persona.Apellido)</td>
                             <td>@Html.DisplayFor(modelItem => item.Persona.Telefono)</td>
                             <td>
-                                @if(item.Rol == 1){
+                                @if (item.Rol == 1)
+                                {
                                     <button type="button" class="btn btn-success btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Representante" style="cursor: default;"><i class="fal fa-eye"></i></button>
-                                }else{
+                                }
+                                else
+                                {
                                     <button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Invitado" style="cursor: default;"><i class="fal fa-eye"></i></button>
-                                }                            
+                                }
+                            </td>
+                            <td>
+                                @if (item.Parqueadero == true)
+                                {
+                                    <a class="btn btn-success btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                       data-id="@item.Id"
+                                       data-current-state="true"
+                                       href="javascript:void(0)"
+                                       onclick="RegistroParqueadero(this, '@item.Id')"
+                                       role="button">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                                       data-id="@item.Id"
+                                       data-current-state="false"
+                                       href="javascript:void(0)"
+                                       onclick="RegistroParqueadero(this, '@item.Id')"
+                                       role="button">
+                                        <i class="fal fa-times"></i>
+                                    </a>
+                                }
+      
                             </td>
                             <td style="width: 100px;">
                                 <a class="btn btn-danger btn-block btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
@@ -118,9 +147,13 @@
 
 <form id="frGenerico">@Html.AntiForgeryToken()
     <input type="hidden" id="ReservacionId" name="ReservacionId" value="@Model.Id" />
-    <input type="hidden" id="Id" name="Id" value="" />
+    <input type="hidden" id="Id" name="Id" />
 </form>
-
+<form id="frParqueadero">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="ReservacionPersonaId" name="Id" />
+    <input type="hidden" id="Parqueadero" name="Parqueadero" />
+</form>
 <script>
     InicializarTabla("../../Operacion/Reservacion/EliminarReservacionPersona", "put", "frGenerico", "dtGenerico");
 </script>
@@ -134,11 +167,8 @@
         <td></td>
         <td></td>
         <td></td>
-        <td style="width: 100px;">
-            <button class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed btn-cancelar">
-                <i class="fal fa-times"></i>
-            </button>
-        </td>
+        <td></td>
+        <td></td>
     </tr>
 </script>
 
@@ -295,9 +325,20 @@
             fila.find('td').eq(5).html('<span>' + data.rol + '</span>');
 
             fila.find('td').eq(6).html(`
-                <button class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed btn-eliminar">
+                <a class="btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                    data-id=` + data.id + `
+                    data-current-state="false"
+                    href="javascript:void(0)"
+                    onclick="RegistroParqueadero(this, ` + data.id + `)"
+                    role="button">
                     <i class="fal fa-times"></i>
-                </button>
+                </a>
+            `);
+
+            fila.find('td').eq(7).html(`
+                <a class="btn btn-danger btn-block btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                    <i class="fal fa-times"></i>
+                </a>
             `);
         }
 
