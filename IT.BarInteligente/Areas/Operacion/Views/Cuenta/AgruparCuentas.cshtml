@@ -1,7 +1,5 @@
 ﻿@model IEnumerable<IT.Model.Entidades.DtoCuentasAgrupar>
 
-@model AgruparCuentasViewModel
-
 @{
     ViewData["Title"] = "Agrupar Cuentas de Personas";
 }
@@ -25,7 +23,7 @@
                     <h5 class="mb-0">
                         <i class="fas fa-users me-2"></i>Personas Disponibles
                         <span class="badge bg-light text-dark ms-2 fs-6" id="contadorDisponibles">
-                            @Model.PersonasDisponibles.Count
+                            @Model.Count()
                         </span>
                     </h5>
                     <div class="d-flex align-items-center">
@@ -50,17 +48,12 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var persona in Model.PersonasDisponibles)
+                                @foreach (var persona in Model)
                                 {
-                                    var estaSeleccionada = Model.PersonasSeleccionadas.Any(p => p.Id == persona.Id);
-                                    <tr data-id="@persona.Id" class="persona-disponible @(estaSeleccionada ? "persona-agregada" : "")">
+                                    var estaSeleccionada = Model.Any(p => p.ReservacionPersonaId == persona.ReservacionPersonaId);
+                                    <tr data-id="@persona.ReservacionPersonaId" class="persona-disponible @(estaSeleccionada ? "persona-agregada" : "")">
                                         <td class="ps-3">
-                                            <div class="d-flex align-items-center">
-                                                <img src="@persona.ImagenUrl" alt="@persona.Nombre" 
-                                                     class="rounded-circle img-avatar" 
-                                                     style="width: 36px; height: 36px;"
-                                                     onerror="this.src='https://via.placeholder.com/36/cccccc/666666?text=?'">
-                                            </div>
+
                                         </td>
                                         <td>
                                             <div class="fw-semibold">@persona.Nombre</div>
@@ -69,32 +62,32 @@
                                             </div>
                                             <div class="mt-1">
                                                 <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
-                                                    <i class="fas fa-credit-card me-1"></i>@persona.NumeroCuenta
+                                                    <i class="fas fa-credit-card me-1"></i>@persona.ReservacionPersonaId
                                                 </span>
                                             </div>
                                         </td>
                                         <td class="text-end pe-3">
-                                            <span class="fw-bold @(persona.Saldo >= 0 ? "text-success" : "text-danger")">
-                                                @persona.Saldo.ToString("C")
+                                            <span class="fw-bold @(persona.PrecioTotal >= 0 ? "text-success" : "text-danger")">
+                                                @persona.PrecioTotal.ToString()
                                             </span>
                                         </td>
                                         <td class="text-center">
                                             <button type="button" class="btn btn-sm btn-outline-primary btn-agrupar-cuenta"
-                                                    data-id="@persona.Id"
+                                                    data-id="@persona.ReservacionPersonaId"
                                                     data-nombre="@persona.Nombre"
-                                                    data-cuenta="@persona.NumeroCuenta"
-                                                    data-saldo="@persona.Saldo"
-                                                    data-imagen="@persona.ImagenUrl"
+                                                    data-cuenta="@persona.ReservacionPersonaId"
+                                                    data-saldo="@persona.PrecioTotal"
+                                                    data-imagen=""
                                                     data-email="@persona.Email"
                                                     @(estaSeleccionada ? "disabled" : "")
                                                     title="@(estaSeleccionada ? "Ya está en el panel" : "Agregar al panel")">
                                                 @if (estaSeleccionada)
                                                 {
-                                                    <i class="fas fa-check me-1"></i>Agregado
+                                                    <i class="fas fa-check me-1"></i><span>Agregado</span>
                                                 }
                                                 else
                                                 {
-                                                    <i class="fas fa-plus me-1"></i>Agregar
+                                                    <i class="fas fa-plus me-1"></i><span>Agregar</span>
                                                 }
                                             </button>
                                         </td>
@@ -107,7 +100,7 @@
                 <div class="card-footer py-2">
                     <small class="text-muted">
                         <i class="fas fa-info-circle me-1"></i>
-                        <span id="infoFiltro">Mostrando @Model.PersonasDisponibles.Count personas</span>
+                        <span id="infoFiltro">Mostrando @Model.Count() personas</span>
                     </small>
                 </div>
             </div>
@@ -120,7 +113,7 @@
                     <h5 class="mb-0">
                         <i class="fas fa-cash-register me-2"></i>Cuentas Agrupadas
                         <span class="badge bg-light text-dark ms-2 fs-6" id="contadorSeleccionadasHeader">
-                            @Model.PersonasSeleccionadas.Count
+                            @Model.Count()
                         </span>
                     </h5>
                     <div class="d-flex gap-2">
@@ -131,7 +124,7 @@
                                 <option value="">Modo de pago</option>
                             </select>
                             <button type="submit" class="btn btn-primary btn-sm" id="btnProcesar" 
-                                    @(Model.PersonasSeleccionadas.Any() ? "" : "disabled")>
+                                    @(Model.Any() ? "" : "disabled")>
                                 <i class="fas fa-check-circle me-1"></i>Procesar
                             </button>
                             <button type="button" id="btnLimpiarTodo" class="btn btn-outline-danger btn-sm">
@@ -193,7 +186,7 @@
                     
                     <!-- Lista de Personas Seleccionadas -->
                     <div id="panelSeleccionadas" class="flex-grow-1" style="min-height: 300px;">
-                        @if (Model.PersonasSeleccionadas.Any())
+                        @if (Model.Any())
                         {
                             <partial name="_PersonasSeleccionadasPartial" model="Model.PersonasSeleccionadas" />
                         }
@@ -213,10 +206,10 @@
                 <div class="card-footer py-2 d-flex justify-content-between align-items-center">
                     <div class="small">
                         <i class="fas fa-check-circle me-1"></i>
-                        <span id="contadorSeleccionadas">@Model.PersonasSeleccionadas.Count</span> cuentas
+                        <span id="contadorSeleccionadas">@Model.Count()</span> cuentas
                     </div>
                     <div id="totalSaldo" class="fw-bold">
-                        Total: <span class="text-success">@Model.PersonasSeleccionadas.Sum(p => p.Saldo).ToString("C")</span>
+                        Total: <span class="text-success">@Model.Sum(p => p.PrecioTotal).ToString()</span>
                     </div>
                 </div>
             </div>
@@ -358,7 +351,7 @@
         }
         
         /* Responsive Design */
-        @media (max-width: 992px) {
+        @@media (max-width: 992px) {
             .container-fluid {
                 padding-left: 10px;
                 padding-right: 10px;
@@ -396,7 +389,7 @@
             }
         }
         
-        @media (max-width: 768px) {
+        @@media (max-width: 768px) {
             .row.g-3 {
                 margin-left: -8px;
                 margin-right: -8px;
@@ -437,7 +430,7 @@
             }
         }
         
-        @media (max-width: 576px) {
+        @@media (max-width: 576px) {
             .card-header .d-flex.gap-2 {
                 flex-wrap: wrap;
                 justify-content: flex-start;
@@ -469,7 +462,7 @@
         }
         
         /* Animaciones */
-        @keyframes fadeIn {
+        @@keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
@@ -495,15 +488,15 @@
             // Inicializar con las cuentas pre-cargadas del modelo
             function inicializarCuentasSeleccionadas() {
                 // Obtener IDs de las cuentas pre-seleccionadas del modelo
-                const idsSeleccionadas = @Html.Raw(Json.Serialize(Model.PersonasSeleccionadas.Select(p => p.Id)));
+                const idsSeleccionadas = @Html.Raw(Json.Serialize(Model.Select(p => p.ReservacionPersonaId)));
                 
                 if (idsSeleccionadas.length > 0) {
-                    personasSeleccionadas = @Html.Raw(Json.Serialize(Model.PersonasSeleccionadas.Select(p => new {
-                        id = p.Id,
+                    personasSeleccionadas = @Html.Raw(Json.Serialize(Model.Select(p => new {
+                        id = p.ReservacionPersonaId,
                         nombre = p.Nombre,
-                        cuenta = p.NumeroCuenta,
-                        saldo = p.Saldo,
-                        imagen = p.ImagenUrl,
+                        cuenta = p.ReservacionPersonaId,
+                        saldo = p.PrecioTotal,
+                        imagen = "",
                         email = p.Email
                     })));
                     
@@ -531,7 +524,7 @@
             
             // Actualizar contadores
             function actualizarContadores() {
-                const totalDisponibles = @Model.PersonasDisponibles.Count;
+                const totalDisponibles = @Model.Count();
                 const seleccionadas = personasSeleccionadas.length;
                 const disponibles = totalDisponibles - seleccionadas;
                 
@@ -556,7 +549,7 @@
                     if (isVisible) visibles++;
                 });
                 
-                $('#infoFiltro').text(`Mostrando ${visibles} de ${@Model.PersonasDisponibles.Count} personas`);
+                $('#infoFiltro').text(`Mostrando ${visibles} de ${@Model.Count()} personas`);
             });
             
             // Agrupar cuenta individual
