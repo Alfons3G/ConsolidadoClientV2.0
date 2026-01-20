@@ -234,7 +234,6 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                         </a>
                     </div>
                     <div class="search">
-                        <!-----REVISAR----><form class="app-forms hidden-xs-down" role="search" action="page_search.html" autocomplete="off">
                             <b>Perfil:  </b> <span>
                                 @(Model?.ListaPerfilesOpcionMenu.Any() == true ? Model.ListaPerfilesOpcionMenu.FirstOrDefault().NombrePerfil : "SIN PERFIL ASIGNADO")
                             </span>
@@ -243,20 +242,31 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                             <a href="#" onclick="return false;" class="btn-danger btn-search-close js-waves-off d-none" data-action="toggle" data-class="mobile-search-on">
                                 <i class="fal fa-times"></i>
                             </a>
-                        </form>
                     </div>
+
                     <div class="ml-auto d-flex">
                         <!-- app notification -->
-                        <div>                      
-                            <label for="Perfil" class="required"><strong>Cambiar Perfil: </strong></label>
-                                <select id="Perfil" name="Perfil" required>
-                                    <option value="14">SERVICIO CENTRAL - MESERO</option>
-                                    <option value="1006">SERVICIO TERRAZA - MESERO</option>
-                            </select>
-                        
-                        </div>
-                        <!-- app user menu -->
-
+                        <form id="frPerfil">@Html.AntiForgeryToken()
+                            <input type="hidden" id="UsuarioId" name="Id" value="@Model.Id" />
+                        @if (Model.Perfil.Tipo == "ME")
+                        {
+<div class="form-group d-flex align-items-center" style="vertical-align: middle;">
+    <label for="PerfilId" class="me-2 text-primary" style="font-weight: bold; font-size: 14px; margin-right: 6px; vertical-align: middle;">
+        Perfil:  
+    </label>
+    <select id="PerfilId" name="PerfilId"
+            class="form-select form-select-sm border-primary shadow-sm rounded-pill stylish-select"
+            onchange="ActualizarPerfilMesero('../../Administracion/Persona/ActualizarPerfilMesero?Id=' + this.value, 'put', 'frPerfil');">
+                                        <option value="14" selected="@(Model.Perfil.Id == 14)">
+            🚀 SERVICIO CENTRAL - MESERO
+        </option>
+                                        <option value="1006" selected="@(Model.Perfil.Id == 1006)">
+            🌿 SERVICIO TERRAZA - MESERO
+        </option>
+    </select>
+</div>
+                        }
+                        </form>
                     </div>
                 </header>
                 <!-- END Page Header -->

@@ -24,7 +24,6 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (string.IsNullOrEmpty(Identificacion))
                 {
-                    //return BadRequest("La identificación es requerida");
                     return Json(new { error = "Error: La identificación es requerida." });
                 }
 
@@ -34,6 +33,28 @@ namespace IT.Web.Areas.Administracion.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, $"Error al consultar: {ex.Message}");
+            }
+        }
+
+        [HttpPut]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ActualizarPerfilMesero([FromForm] DtoUsuario dtoUsuario)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoUsuario.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoUsuario>(dtoUsuario, Entidad + "/ActualizarPerfilMesero/" + dtoUsuario.Id);
+
+                    return Ok("Ok");
+                }
+                else
+                    return BadRequest(ModelState);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
 

@@ -20,3 +20,34 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+/* Estilo general del select */
+.stylish-select {
+    background: linear-gradient(90deg, #0d6efd, #6610f2);
+    color: #fff; /* texto blanco cuando está cerrado */
+    font-weight: bold;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 25px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+    /* Hover del select */
+    .stylish-select:hover {
+        transform: scale(1.05);
+        cursor: pointer;
+    }
+
+    /* Opciones desplegadas */
+    .stylish-select option {
+        background-color: #ffffff; /* fondo blanco */
+        color: #000000; /* texto negro */
+        font-weight: normal;
+    }
+
+        /* Opción seleccionada dentro del desplegable */
+        .stylish-select option:checked {
+            background-color: #0d6efd; /* azul */
+            color: #fff; /* texto blanco */
+        }

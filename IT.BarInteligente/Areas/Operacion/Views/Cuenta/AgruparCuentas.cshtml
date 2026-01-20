@@ -1,641 +1,742 @@
 ﻿@model IEnumerable<IT.Model.Entidades.DtoCuentasAgrupar>
 
+@model AgruparCuentasViewModel
+
 @{
-    ViewData["Title"] = "Selección de Productos";
-    var categoria = ViewBag.Categoria as string ?? "Todas";
-    var totalProductos = Model.Count();
+    ViewData["Title"] = "Agrupar Cuentas de Personas";
 }
 
-<div class="container-fluid vh-100 p-0">
-    <div class="row g-0 h-100">
-        <!-- MÓDULO IZQUIERDO: LISTA DE PRODUCTOS -->
-        <div class="col-md-6 h-100 d-flex flex-column border-end">
-            <!-- HEADER DEL MÓDULO IZQUIERDO -->
-            <div class="p-3 border-bottom bg-light">
-                <h4 class="mb-0">
-                    <i class="fas fa-boxes text-primary"></i>
-                        <span>Todas las Cuentas</span>
-                    <span class="badge bg-secondary ms-2">@totalProductos</span>
-                </h4>
-
-                <!-- FILTRO DE BÚSQUEDA -->
-                <div class="mt-3">
-                    <div class="input-group input-group-lg">
-                        <span class="input-group-text bg-white">
-                            <i class="fas fa-search text-muted"></i>
+<div class="container-fluid mt-4">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+    
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    
+    <div class="row g-3">
+        <!-- Panel Izquierdo: Personas Disponibles -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Personas Disponibles
+                        <span class="badge bg-light text-dark ms-2 fs-6" id="contadorDisponibles">
+                            @Model.PersonasDisponibles.Count
                         </span>
-                        <input type="text" id="filtroNombre"
-                               class="form-control border-start-0"
-                               placeholder="Buscar..."
-                               value="@ViewBag.FiltroNombre" onkeyup="javascript:buscarProductos();">
-                        <button class="btn btn-outline-secondary" type="button" id="btnLimpiarBusqueda">
-                            <i class="fas fa-times"></i>
-                        </button>
-                        <button class="btn btn-primary" type="button" id="btnBuscar">
-                            <i class="fas fa-search"></i> Buscar
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ESTADO DEL FILTRO -->
-                <div id="estadoFiltro" class="mt-2 small text-muted">
-                    <!-- Se actualizará dinámicamente -->
-                </div>
-            </div>
-
-            <!-- CONTENEDOR DE PRODUCTOS CON SCROLL VERTICAL Y HORIZONTAL -->
-            <!-- CONTENEDOR DE PRODUCTOS CON SCROLL VERTICAL Y HORIZONTAL -->
-            <div class="flex-grow-1 position-relative">
-                <div id="contenedorProductos"
-                     class="h-100 w-100 position-absolute overflow-auto p-3"
-                     style="scrollbar-width: thin;">
-                    <input type="hidden" id="ReservaPersonaId" name="ReservaPersonaId" />
-                    <!-- VERSIÓN COMPACTA -->
-                    <div id="listaProductos">
-                        @if (Model.Any())
-                        {
-                            <div class="list-group">
-                                @foreach (var cuenta in Model)
-                                {
-                                    <div class="list-group-item list-group-item-action nombre producto-item p-3 mb-2 rounded border">
-                                                                            <div class="d-flex justify-content-between align-items-center">
-                                            <!-- INFORMACIÓN DEL PRODUCTO -->
-                                            <div class="d-flex align-items-center">
-                                                <!-- DETALLES -->
-                                                <div>
-                                                    <h6 class="mb-1 fw-bold">@cuenta.Nombre @cuenta.Apellido</h6>
-                                                    <div class="small text-muted">
-                                                        <span class="badge bg-light text-dark me-2">
-                                                            <i class="fas fa-tag"></i> @cuenta.ReservacionPersonaId
-                                                        </span>
-                                                        <span class="me-2">
-                                                            <i class="fas fa-boxes"></i> Productos: @cuenta.Cantidad
-                                                        </span>
-                                                        <span class="text-success fw-bold">
-                                                            <i class="fas fa-dollar-sign"></i> @cuenta.PrecioTotal
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- BOTÓN DE ACCIÓN -->
-                                            <div class="producto_@cuenta.ReservacionPersonaId"
-                                                 data-id="@cuenta.ReservacionPersonaId"
-                                                 data-nombre="@cuenta.Nombre @cuenta.Apellido"
-                                                 data-categoria="@cuenta.Nombre"
-                                                 data-preciounitario="@cuenta.PrecioTotal"
-                                                 data-precioiva="@cuenta.PrecioTotal"
-                                                 data-preciototal="@cuenta.PrecioTotal"
-                                                 data-stock="@cuenta.Cantidad">
-
-                                                    <button class="btn btn-primary btn-sm btn-agregar"
-                                                        onclick="agregarcuenta(@cuenta.ReservacionPersonaId, this)"
-                                                        data-id="@cuenta.ReservacionPersonaId">
-                                                        <i class="fas fa-plus"></i> Agrupar Cuenta
-                                                    </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <!-- Mismo estado vacío -->
-                        }
-                    </div>
-
-                    <!-- LOADING SPINNER (oculto por defecto) -->
-                    <div id="loadingProductos" class="d-none">
-                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
-                            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
-                                <span class="visually-hidden">Cargando...</span>
-                            </div>
-                            <h5 class="text-primary">Cargando Cuentas...</h5>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="input-group input-group-sm" style="width: 200px;">
+                            <span class="input-group-text bg-white border-end-0">
+                                <i class="fas fa-search text-primary"></i>
+                            </span>
+                            <input type="text" id="filtroPersonas" class="form-control border-start-0" 
+                                   placeholder="Buscar..." />
                         </div>
                     </div>
                 </div>
-            </div>
-
-
-
-            <!-- FOOTER DEL MÓDULO IZQUIERDO -->
-            <div class="p-3 border-top bg-light">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">
-                            <i class="fas fa-info-circle"></i>
-                            <span id="contadorProductos">Mostrando @totalProductos Cuentas</span>
-                        </small>
-                    </div>
-                    <div>
-                        <button class="btn btn-sm btn-outline-secondary">
-                            <i class="fas fa-sync-alt"></i> Actualizar
-                        </button>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+                        <table class="table table-hover mb-0" id="tablaPersonas">
+                            <thead class="table-light sticky-top" style="top: 0; z-index: 1;">
+                                <tr>
+                                    <th style="width: 60px;" class="ps-3">Imagen</th>
+                                    <th>Información</th>
+                                    <th class="text-end pe-3" style="width: 120px;">Saldo</th>
+                                    <th class="text-center" style="width: 90px;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var persona in Model.PersonasDisponibles)
+                                {
+                                    var estaSeleccionada = Model.PersonasSeleccionadas.Any(p => p.Id == persona.Id);
+                                    <tr data-id="@persona.Id" class="persona-disponible @(estaSeleccionada ? "persona-agregada" : "")">
+                                        <td class="ps-3">
+                                            <div class="d-flex align-items-center">
+                                                <img src="@persona.ImagenUrl" alt="@persona.Nombre" 
+                                                     class="rounded-circle img-avatar" 
+                                                     style="width: 36px; height: 36px;"
+                                                     onerror="this.src='https://via.placeholder.com/36/cccccc/666666?text=?'">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">@persona.Nombre</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 180px;">
+                                                <i class="fas fa-envelope me-1"></i>@persona.Email
+                                            </div>
+                                            <div class="mt-1">
+                                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                                                    <i class="fas fa-credit-card me-1"></i>@persona.NumeroCuenta
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <span class="fw-bold @(persona.Saldo >= 0 ? "text-success" : "text-danger")">
+                                                @persona.Saldo.ToString("C")
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-agrupar-cuenta"
+                                                    data-id="@persona.Id"
+                                                    data-nombre="@persona.Nombre"
+                                                    data-cuenta="@persona.NumeroCuenta"
+                                                    data-saldo="@persona.Saldo"
+                                                    data-imagen="@persona.ImagenUrl"
+                                                    data-email="@persona.Email"
+                                                    @(estaSeleccionada ? "disabled" : "")
+                                                    title="@(estaSeleccionada ? "Ya está en el panel" : "Agregar al panel")">
+                                                @if (estaSeleccionada)
+                                                {
+                                                    <i class="fas fa-check me-1"></i>Agregado
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-plus me-1"></i>Agregar
+                                                }
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- MÓDULO DERECHO: PRODUCTOS SELECCIONADOS -->
-        <div class="col-md-6 h-100 d-flex flex-column">
-            <!-- HEADER DEL MÓDULO DERECHO -->
-            <div class="p-3 border-bottom bg-light">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">
-                        <i class="fas fa-success text-success"></i>
-                        Cuentas Seleccionadas
-                        <!-- span id="contadorSeleccionados" class="badge bg-success ms-2">0</span-->
-                    </h4>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-danger" id="btnVaciarCarrito" disabled>
-                            <i class="fas fa-trash"></i> Vaciar
-                        </button>&nbsp;&nbsp;
-                        <button class="btn btn-sm btn-success" id="btnAgruparCuenta" onclick="$('#cuentaModal').modal('show');">
-                            <i class="fas fa-check image-container"></i>
-                            Agrupar Cuentas
-                        </button>
-                    </div>
-                </div>
-
-                <!-- RESUMEN RÁPIDO -->
-                <div class="mt-2" id="resumenSeleccion">
+                <div class="card-footer py-2">
                     <small class="text-muted">
-                        <i class="fas fa-info-circle"></i> Seleccione cuentas de la lista izquierda
+                        <i class="fas fa-info-circle me-1"></i>
+                        <span id="infoFiltro">Mostrando @Model.PersonasDisponibles.Count personas</span>
                     </small>
                 </div>
             </div>
-
-            <!-- CONTENEDOR DE PRODUCTOS SELECCIONADOS CON SCROLL -->
-            <div class="flex-grow-1 position-relative">
-                <div id="contenedorSeleccionados"
-                     class="h-100 w-100 position-absolute overflow-auto p-3"
-                     style="scrollbar-width: thin;">
-
-                    <!-- LISTA DE PRODUCTOS SELECCIONADOS - SOLO 2 CAMPOS -->
-                    <div id="listaSeleccionados">
-                        <!-- ESTADO VACÍO POR DEFECTO -->
-                        <div id="estadoVacio" class="text-center text-muted py-5">
-                            <i class="fas fa-shopping-cart fa-3x mb-3 opacity-25"></i>
-                            <p class="mb-0">Agregue Cuentas desde la lista izquierda</p>
-                        </div>
-
-                        <!-- LISTA DE PRODUCTOS (se llenará dinámicamente) -->
-                        <div id="contenidoSeleccionados" class="d-none">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-light sticky-top" style="top: 0; z-index: 1;">
-                                        <tr>
-                                            <th width="70%">Cuentas Cliente</th>
-                                            <th width="30%" class="text-center">Detalle</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="cuerpoSeleccionadosCuenta">
-                                        <!-- Se llenará dinámicamente -->
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <!-- RESUMEN SIMPLIFICADO -->
-                            <div class="mt-4 p-3 border rounded bg-light">
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <div class="mb-7">
-                                            <label for="observaciones" class="form-label small">
-                                                <i class="fas fa-sticky-note"></i> Seleccione la forma de Pago:
-                                            </label>
-                                            <select class="input-group input-group-lg" id="TipoIdentificacion" name="TipoIdentificacion" required>
-                                                <option value="PU">Pago único - Una sola cuenta</option>
-                                                <option value="PC">Pago Compartido - Todos pagan igual</option>
-                                                <option value="PD">Pago Distributivo - Cada quien paga una parte</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <!--div class="col-md-4">
-                                        <div class="text-end h-100 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div class="mb-2">
-                                                    <span class="text-muted">Total:</span>
-                                                    <span id="totalProductosSeleccionados" class="fw-bold ms-2">0</span>
-                                                    <span class="text-muted">productos</span>
-                                                </div>
-                                                <div>
-                                                    <span class="text-muted">Total a Pagar:</span>
-                                                    <span id="totalPagar" class="fs-5 text-success fw-bold ms-2">$0.00</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- FOOTER DEL MÓDULO DERECHO -->
-            <div class="p-3 border-top bg-light">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <small class="text-muted">
-                            <i class="fas fa-clock"></i>
-                            <span id="horaActual">@DateTime.Now.ToString("HH:mm:ss")</span>
-                        </small>
-                    </div>
-                    <div>
-                        <small class="text-muted" id="resumenPie">
-                            Total: <span id="totalPie">$0.00</span>
-                        </small>
-                    </div>
-                </div>
-            </div>
         </div>
-
-    </div>
-</div>
-
-
-<!-- Modal para escanear QR de producto - Versión corregida -->
-<div class="modal fade" id="cuentaModal" tabindex="-1" role="dialog" aria-labelledby="productQRModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 800px;">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="productQRModalLabel">
-                    <i class="fas fa-qrcode mr-2"></i><span>Agrupar Cuentas Clientes</span>
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body p-0">
-                <!-- Navegación con Tabs -->
-                <ul class="nav nav-tabs nav-fill" id="qrModalTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link active" id="search-tab" data-toggle="tab" href="#search-tab-content" role="tab" aria-controls="search" aria-selected="true">
-                            <i class="fas fa-object-group mr-2"></i> Nueva Orden Agrupada
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Contenido de los Tabs -->
-                <div class="tab-content" id="qrModalTabsContent">
-                    <!-- Tab 2: Buscar Pedido -->
-                    <div class="tab-pane fade show active" id="search-tab-content" role="tabpanel" aria-labelledby="search-tab">
-                        <div class="p-4">
-                            <div class="row">
-                                <!-- Columna izquierda: Formulario de búsqueda -->
-                                <div class="col-md-12 pr-md-3 border-right">
-                                    <div class="search-form-card p-3" style="background: #f8f9fa; border-radius: 8px;">
-                                        <!-- Texto centrado -->
-                                        <div class="row mt-4">
-                                            <div class="col-12 text-center">
-                                                <p class="mb-2">Esta es nueva orden agrupada</p> <h3 class="text-danger font-weight-bold"> 2012 </h3> <p class="text-muted">Úsela para realizar el pago de su reserva.</p>
-                                            </div> 
-                                        </div>
-
-                                        <!-- Botón Cancelar al final -->
-                                        <div class="row mt-4">
-                                            <div class="col-12 text-right">
-                                                <button type="button" class="btn btn-success mr-2" data-dismiss="modal">
-                                                    <i class="fas fa-times mr-2"></i> Salir
-                                                </button>
+        
+        <!-- Panel Derecho: Personas Seleccionadas -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cash-register me-2"></i>Cuentas Agrupadas
+                        <span class="badge bg-light text-dark ms-2 fs-6" id="contadorSeleccionadasHeader">
+                            @Model.PersonasSeleccionadas.Count
+                        </span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <!-- Botones Reducidos y Alineados a la Derecha -->
+                        <form asp-action="ProcesarAgrupacion" method="post" id="formAgrupacion" class="d-flex gap-2">
+                            <select asp-for="ModoPago" asp-items="Model.ModosPago" 
+                                    class="form-select form-select-sm" style="width: 160px;">
+                                <option value="">Modo de pago</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm" id="btnProcesar" 
+                                    @(Model.PersonasSeleccionadas.Any() ? "" : "disabled")>
+                                <i class="fas fa-check-circle me-1"></i>Procesar
+                            </button>
+                            <button type="button" id="btnLimpiarTodo" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0 d-flex flex-column">
+                    <!-- Información de Modos de Pago (Colapsable) -->
+                    <div class="accordion accordion-flush border-bottom" id="accordionModosPago">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed py-2" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#collapseModos" 
+                                        aria-expanded="false" aria-controls="collapseModos">
+                                    <small>
+                                        <i class="fas fa-info-circle me-2"></i>Información sobre modos de pago
+                                    </small>
+                                </button>
+                            </h2>
+                            <div id="collapseModos" class="accordion-collapse collapse" 
+                                 data-bs-parent="#accordionModosPago">
+                                <div class="accordion-body p-3">
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-2">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <i class="fas fa-money-bill-wave text-primary me-2"></i>
+                                                    <small class="fw-semibold">Pago Conjunto</small>
+                                                </div>
+                                                <small class="text-muted">Una sola transacción para todas las cuentas</small>
                                             </div>
                                         </div>
-
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-2">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <i class="fas fa-divide text-warning me-2"></i>
+                                                    <small class="fw-semibold">Pago Dividido</small>
+                                                </div>
+                                                <small class="text-muted">División equitativa del monto total</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="border rounded p-2">
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <i class="fas fa-chart-pie text-success me-2"></i>
+                                                    <small class="fw-semibold">Pago Distributivo</small>
+                                                </div>
+                                                <small class="text-muted">Porcentajes personalizados por cuenta</small>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-
+                    
+                    <!-- Lista de Personas Seleccionadas -->
+                    <div id="panelSeleccionadas" class="flex-grow-1" style="min-height: 300px;">
+                        @if (Model.PersonasSeleccionadas.Any())
+                        {
+                            <partial name="_PersonasSeleccionadasPartial" model="Model.PersonasSeleccionadas" />
+                        }
+                        else
+                        {
+                            <div class="h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                                <div class="text-center mb-3">
+                                    <i class="fas fa-inbox text-muted fs-1 opacity-50 mb-3"></i>
+                                    <h6 class="text-muted mb-2">No hay cuentas seleccionadas</h6>
+                                    <p class="text-muted small mb-0">Usa los botones "Agregar" para incluir cuentas</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                
+                <div class="card-footer py-2 d-flex justify-content-between align-items-center">
+                    <div class="small">
+                        <i class="fas fa-check-circle me-1"></i>
+                        <span id="contadorSeleccionadas">@Model.PersonasSeleccionadas.Count</span> cuentas
+                    </div>
+                    <div id="totalSaldo" class="fw-bold">
+                        Total: <span class="text-success">@Model.PersonasSeleccionadas.Sum(p => p.Saldo).ToString("C")</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-
-<!-- Estilos adicionales para los tabs -->
-<style>
-    /* Estilos para los tabs */
-    #qrModalTabs .nav-link {
-        padding: 12px 20px;
-        color: #6c757d;
-        font-weight: 500;
-        border: none;
-        border-bottom: 3px solid transparent;
-        transition: all 0.3s ease;
-    }
-
-        #qrModalTabs .nav-link:hover {
-            color: #3498db;
-            background-color: #f8f9fa;
-        }
-
-        #qrModalTabs .nav-link.active {
-            color: #3498db;
-            background-color: white;
-            border-bottom: 3px solid #3498db;
-            font-weight: 600;
-        }
-
-    #qrModalTabs .nav-item {
-        margin: 0;
-    }
-
-    /* Estilo mejorado para el video del escáner */
-    #productQRVideo {
-        width: 100%;
-        height: 250px;
-        object-fit: cover;
-        background: linear-gradient(45deg, #f5f5f5, #e9ecef) !important;
-        border: 2px dashed #3498db !important;
-        border-radius: 8px !important;
-    }
-
-    /* Marco de escaneo transparente */
-    .scanner-container > div:last-child > div {
-        border: 3px solid rgba(52, 152, 219, 0.8) !important;
-        background: transparent !important;
-        box-shadow: none !important;
-    }
-
-    /* Botones del escáner */
-    .scanner-controls .btn {
-        padding: 10px 5px;
-        font-size: 0.9rem;
-    }
-
-    /* Estilos para las tarjetas de pedido */
-    .order-card {
-        background: white;
-        border-radius: 8px;
-        padding: 12px 15px;
-        margin-bottom: 10px;
-        border: 1px solid #e9ecef;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-        .order-card:hover {
-            border-color: #3498db;
-            background: #f8fafc;
-            transform: translateX(3px);
-        }
-
-        .order-card.selected {
-            border-color: #2ecc71;
-            background: #f0f9f4;
-            border-left: 4px solid #2ecc71;
-        }
-
-    .order-id {
-        font-weight: 600;
-        color: #2c3e50;
-        font-size: 1rem;
-    }
-
-    .order-date {
-        font-size: 0.85rem;
-        color: #6c757d;
-    }
-
-    .order-status {
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-weight: 500;
-    }
-
-    .status-pendiente {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .status-proceso {
-        background: #cce5ff;
-        color: #004085;
-    }
-
-    .status-completado {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .status-cancelado {
-        background: #f8d7da;
-        color: #721c24;
-    }
-
-    .order-details {
-        font-size: 0.85rem;
-        color: #6c757d;
-        margin-top: 5px;
-    }
-
-    /* Scroll personalizado para lista de pedidos */
-    .orders-list::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .orders-list::-webkit-scrollbar-track {
-        background: #f1f1f1;
-        border-radius: 10px;
-    }
-
-    .orders-list::-webkit-scrollbar-thumb {
-        background: #c1c1c1;
-        border-radius: 10px;
-    }
-
-        .orders-list::-webkit-scrollbar-thumb:hover {
-            background: #a8a8a8;
-        }
-
-    /* Animaciones */
-    .fade-in {
-        animation: fadeIn 0.3s ease;
-    }
-
-    @@keyframes fadeIn {
-        from
-
-    {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    }
-
-    /* Responsive */
-    @@media (max-width: 768px) {
-        .border-right
-
-    {
-        border-right: none !important;
-        border-bottom: 1px solid #dee2e6;
-        margin-bottom: 20px;
-        padding-bottom: 20px;
-    }
-
-    #productQRVideo {
-        height: 200px;
-    }
-
-    .scanner-controls .btn {
-        padding: 8px 5px;
-        font-size: 0.8rem;
-    }
-
-    }
-</style>
-
-
 
 @section Styles {
     <style>
-        /* ESTILOS PARA SCROLL PERSONALIZADO */
-        .overflow-auto {
-            scrollbar-width: thin;
-            scrollbar-color: #6c757d #f8f9fa;
+        /* Estilos personalizados optimizados */
+        :root {
+            --btn-sm-height: 28px;
+            --avatar-size: 36px;
         }
-
-            .overflow-auto::-webkit-scrollbar {
-                width: 10px;
-                height: 10px;
-            }
-
-            .overflow-auto::-webkit-scrollbar-track {
-                background: #f8f9fa;
-                border-radius: 5px;
-            }
-
-            .overflow-auto::-webkit-scrollbar-thumb {
-                background: #6c757d;
-                border-radius: 5px;
-            }
-
-                .overflow-auto::-webkit-scrollbar-thumb:hover {
-                    background: #495057;
-                }
-
-            .overflow-auto::-webkit-scrollbar-corner {
-                background: #f8f9fa;
-            }
-
-
-        /* ALTURA FIJA PARA CONTENEDORES */
-        .vh-100 {
-            height: 100vh !important;
+        
+        .card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
-
-        /* ESTILOS PARA TABLA */
+        
+        .card-header {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
         .table th {
-            position: sticky;
-            top: 0;
-            background: white;
-            z-index: 10;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #495057;
+            background-color: #f8f9fa;
+            padding: 0.75rem 0.5rem;
         }
-
-        /* ANIMACIONES */
-        @@keyframes fadeIn {
-            from
-
-        {
-            opacity: 0;
-            transform: translateY(10px);
+        
+        .table td {
+            padding: 0.75rem 0.5rem;
+            vertical-align: middle;
+            border-top: 1px solid #f0f0f0;
         }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
+        
+        .table tbody tr:hover {
+            background-color: rgba(13, 110, 253, 0.04);
         }
-
+        
+        /* Botones 50% más pequeños y alineados a la derecha */
+        .btn-sm {
+            height: var(--btn-sm-height);
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            line-height: 1;
+            border-radius: 4px;
+            min-width: 70px;
         }
-
-        .fade-in {
+        
+        .form-select-sm {
+            height: var(--btn-sm-height);
+            padding: 0.25rem 1.75rem 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+        
+        /* Botones en el header del panel derecho - alineados a la derecha */
+        .card-header .d-flex.gap-2 {
+            margin-left: auto;
+        }
+        
+        /* Imágenes de avatar */
+        .img-avatar {
+            width: var(--avatar-size);
+            height: var(--avatar-size);
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        /* Estado de persona agregada */
+        .persona-agregada {
+            opacity: 0.6;
+            background-color: rgba(25, 135, 84, 0.03);
+        }
+        
+        .persona-agregada .btn-agrupar-cuenta {
+            background-color: #198754;
+            color: white;
+            border-color: #198754;
+            opacity: 0.8;
+        }
+        
+        /* Panel de seleccionadas */
+        #panelSeleccionadas {
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        
+        /* Accordion personalizado */
+        .accordion-button {
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background-color: rgba(25, 135, 84, 0.05);
+            color: #198754;
+        }
+        
+        /* Badges personalizados */
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.25em 0.6em;
+        }
+        
+        /* Scrollbar personalizado */
+        .table-responsive::-webkit-scrollbar,
+        #panelSeleccionadas::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track,
+        #panelSeleccionadas::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb,
+        #panelSeleccionadas::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover,
+        #panelSeleccionadas::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .container-fluid {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 10px;
+            }
+            
+            .card-header .d-flex.gap-2 {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .table td, .table th {
+                padding: 0.5rem 0.25rem;
+            }
+            
+            .img-avatar {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .btn-sm {
+                min-width: 60px;
+                font-size: 0.7rem;
+                padding: 0.2rem 0.4rem;
+            }
+            
+            .form-select-sm {
+                width: 140px !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .row.g-3 {
+                margin-left: -8px;
+                margin-right: -8px;
+            }
+            
+            .col-lg-6 {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            
+            .card-header h5 {
+                font-size: 1rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            .table th:nth-child(2),
+            .table td:nth-child(2) {
+                max-width: 150px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            
+            .btn-sm {
+                min-width: 55px;
+                padding: 0.15rem 0.3rem;
+            }
+            
+            .form-select-sm {
+                width: 120px !important;
+            }
+            
+            #totalSaldo {
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .card-header .d-flex.gap-2 {
+                flex-wrap: wrap;
+                justify-content: flex-start;
+            }
+            
+            .form-select-sm {
+                width: 100% !important;
+                margin-bottom: 5px;
+            }
+            
+            .table th:nth-child(1),
+            .table td:nth-child(1) {
+                width: 50px;
+            }
+            
+            .table th:nth-child(4),
+            .table td:nth-child(4) {
+                width: 70px;
+            }
+            
+            .btn-sm {
+                min-width: 50px;
+                font-size: 0.65rem;
+            }
+            
+            .badge {
+                font-size: 0.65rem;
+            }
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .persona-seleccionada {
             animation: fadeIn 0.3s ease;
         }
-
-        /* BOTONES */
-        .btn-agregar {
-            transition: all 0.3s ease;
-        }
-
-            .btn-agregar:hover {
-                transform: scale(1.05);
-            }
-
-        /* RESPONSIVE */
-        @@media (max-width: 768px) {
-            .container-fluid
-
-        {
-            padding: 0 !important;
-        }
-
-        .col-md-6 {
-            height: 50vh !important;
-        }
-
-        }
-
-        .producto-item {
-            transition: all 0.2s ease;
-            border-left: 4px solid transparent;
-        }
-
-            .producto-item:hover {
-                background-color: #f8f9fa;
-                border-left-color: #0d6efd;
-                transform: translateX(5px);
-            }
-
-            .producto-item.selected {
-                background-color: #e8f5e9;
-                border-left-color: #4caf50;
-            }
-
-        .list-group-item {
-            border-radius: 8px !important;
-            margin-bottom: 8px !important;
+        
+        /* Tooltip personalizado */
+        .btn-agrupar-cuenta[disabled] {
+            cursor: not-allowed;
         }
     </style>
 }
 
-<script>
-    // Inicializar hora actual
-    actualizarHora();
-    setInterval(actualizarHora, 1000);
-
-    // Vincular eventos
-    vincularEventos();
-
-    // Actualizar contadores iniciales
-    //actualizarContadores();
-
-    // Cargar productos desde localStorage (si existen)
-    cargarDesdeLocalStorage();
-
-        // Inicializar estilos CSS para animación
+@section Scripts {
+    <script>
         $(document).ready(function() {
-            $('<style>')
-                .prop('type', 'text/css')
-                .html(`
-                    @@keyframes slideIn {
-                        from { transform: translateX(100%); opacity: 0; }
-                        to { transform: translateX(0); opacity: 1; }
+            // Variables globales
+            let personasSeleccionadas = [];
+            let totalSaldo = 0;
+            
+            // Inicializar con las cuentas pre-cargadas del modelo
+            function inicializarCuentasSeleccionadas() {
+                // Obtener IDs de las cuentas pre-seleccionadas del modelo
+                const idsSeleccionadas = @Html.Raw(Json.Serialize(Model.PersonasSeleccionadas.Select(p => p.Id)));
+                
+                if (idsSeleccionadas.length > 0) {
+                    personasSeleccionadas = @Html.Raw(Json.Serialize(Model.PersonasSeleccionadas.Select(p => new {
+                        id = p.Id,
+                        nombre = p.Nombre,
+                        cuenta = p.NumeroCuenta,
+                        saldo = p.Saldo,
+                        imagen = p.ImagenUrl,
+                        email = p.Email
+                    })));
+                    
+                    // Actualizar botones en el panel izquierdo
+                    idsSeleccionadas.forEach(id => {
+                        const $btn = $(`.btn-agrupar-cuenta[data-id="${id}"]`);
+                        const $fila = $(`.persona-disponible[data-id="${id}"]`);
+                        
+                        $btn
+                            .removeClass('btn-outline-primary')
+                            .addClass('btn-success')
+                            .prop('disabled', true)
+                            .html('<i class="fas fa-check me-1"></i>Agregado');
+                            
+                        $fila.addClass('persona-agregada');
+                    });
+                    
+                    actualizarContadores();
+                    actualizarEstadoBotonProcesar();
+                }
+            }
+            
+            // Inicializar al cargar la página
+            inicializarCuentasSeleccionadas();
+            
+            // Actualizar contadores
+            function actualizarContadores() {
+                const totalDisponibles = @Model.PersonasDisponibles.Count;
+                const seleccionadas = personasSeleccionadas.length;
+                const disponibles = totalDisponibles - seleccionadas;
+                
+                $('#contadorDisponibles').text(disponibles);
+                $('#contadorSeleccionadasHeader').text(seleccionadas);
+                $('#contadorSeleccionadas').text(seleccionadas);
+                
+                // Actualizar total de saldo
+                totalSaldo = personasSeleccionadas.reduce((sum, persona) => sum + persona.saldo, 0);
+                $('#totalSaldo').html(`Total: <span class="${totalSaldo >= 0 ? 'text-success' : 'text-danger'}">${totalSaldo.toLocaleString('es-ES', {style: 'currency', currency: 'USD'})}</span>`);
+            }
+            
+            // Filtro de personas
+            $('#filtroPersonas').on('keyup', function() {
+                const valor = $(this).val().toLowerCase();
+                let visibles = 0;
+                
+                $('#tablaPersonas tbody tr').each(function() {
+                    const textoFila = $(this).text().toLowerCase();
+                    const isVisible = textoFila.indexOf(valor) > -1;
+                    $(this).toggle(isVisible);
+                    if (isVisible) visibles++;
+                });
+                
+                $('#infoFiltro').text(`Mostrando ${visibles} de ${@Model.PersonasDisponibles.Count} personas`);
+            });
+            
+            // Agrupar cuenta individual
+            $(document).on('click', '.btn-agrupar-cuenta:not(:disabled)', function() {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                const cuenta = $(this).data('cuenta');
+                const saldo = parseFloat($(this).data('saldo'));
+                const imagen = $(this).data('imagen');
+                const email = $(this).data('email');
+                
+                // Verificar si ya está en la lista
+                if (personasSeleccionadas.some(p => p.id === id)) {
+                    return;
+                }
+                
+                // Agregar a la lista
+                personasSeleccionadas.push({
+                    id: id,
+                    nombre: nombre,
+                    cuenta: cuenta,
+                    saldo: saldo,
+                    imagen: imagen,
+                    email: email
+                });
+                
+                // Actualizar UI del botón
+                $(this)
+                    .removeClass('btn-outline-primary')
+                    .addClass('btn-success')
+                    .prop('disabled', true)
+                    .html('<i class="fas fa-check me-1"></i>Agregado');
+                
+                // Marcar la fila como agregada
+                $(this).closest('tr').addClass('persona-agregada');
+                
+                // Actualizar panel derecho
+                actualizarPanelDerecho();
+                
+                // Mostrar notificación breve
+                mostrarNotificacion(`"${nombre}" agregado`, 'success');
+            });
+            
+            // Eliminar persona del panel derecho
+            $(document).on('click', '.btn-eliminar', function() {
+                const id = parseInt($(this).data('id'));
+                const nombre = $(this).data('nombre');
+                
+                // Eliminar de la lista
+                personasSeleccionadas = personasSeleccionadas.filter(p => p.id !== id);
+                
+                // Reactivar botón en el panel izquierdo
+                $(`.btn-agrupar-cuenta[data-id="${id}"]`)
+                    .removeClass('btn-success')
+                    .addClass('btn-outline-primary')
+                    .prop('disabled', false)
+                    .html('<i class="fas fa-plus me-1"></i>Agregar');
+                
+                // Quitar clase de persona agregada
+                $(`.persona-disponible[data-id="${id}"]`).removeClass('persona-agregada');
+                
+                // Actualizar panel derecho
+                actualizarPanelDerecho();
+                
+                // Mostrar notificación
+                mostrarNotificacion(`"${nombre}" eliminado`, 'info');
+            });
+            
+            // Limpiar toda la selección
+            $('#btnLimpiarTodo').on('click', function() {
+                if (personasSeleccionadas.length === 0) {
+                    mostrarNotificacion('No hay cuentas para limpiar', 'info');
+                    return;
+                }
+                
+                if (confirm(`¿Eliminar ${personasSeleccionadas.length} cuenta(s) seleccionada(s)?`)) {
+                    // Reactivar todos los botones en el panel izquierdo
+                    $('.btn-agrupar-cuenta')
+                        .removeClass('btn-success')
+                        .addClass('btn-outline-primary')
+                        .prop('disabled', false)
+                        .html('<i class="fas fa-plus me-1"></i>Agregar');
+                    
+                    // Quitar clase de persona agregada
+                    $('.persona-disponible').removeClass('persona-agregada');
+                    
+                    // Limpiar lista
+                    personasSeleccionadas = [];
+                    
+                    // Actualizar panel derecho
+                    actualizarPanelDerecho();
+                    
+                    mostrarNotificacion('Todas las cuentas eliminadas', 'success');
+                }
+            });
+            
+            // Actualizar panel derecho
+            function actualizarPanelDerecho() {
+                actualizarContadores();
+                actualizarEstadoBotonProcesar();
+                
+                if (personasSeleccionadas.length === 0) {
+                    // Mostrar panel vacío
+                    $('#panelSeleccionadas').html(`
+                        <div class="h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-inbox text-muted fs-1 opacity-50 mb-3"></i>
+                                <h6 class="text-muted mb-2">No hay cuentas seleccionadas</h6>
+                                <p class="text-muted small mb-0">Usa los botones "Agregar" para incluir cuentas</p>
+                            </div>
+                        </div>
+                    `);
+                    return;
+                }
+                
+                // Obtener datos actualizados del servidor
+                const ids = personasSeleccionadas.map(p => p.id);
+                
+                $.ajax({
+                    url: '@Url.Action("AgregarCuentas", "Cuentas")',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(ids),
+                    success: function(data) {
+                        $('#panelSeleccionadas').html(data);
+                    },
+                    error: function() {
+                        mostrarNotificacion('Error al actualizar el panel', 'danger');
                     }
-                `)
-                .appendTo('head');
+                });
+            }
+            
+            // Actualizar estado del botón de procesar
+            function actualizarEstadoBotonProcesar() {
+                const tieneSeleccionadas = personasSeleccionadas.length > 0;
+                const modoSeleccionado = $('#ModoPago').val() !== '';
+                
+                $('#btnProcesar').prop('disabled', !(tieneSeleccionadas && modoSeleccionado));
+            }
+            
+            // Validar selección de modo de pago
+            $('#ModoPago').on('change', function() {
+                actualizarEstadoBotonProcesar();
+            });
+            
+            // Función para mostrar notificaciones breves
+            function mostrarNotificacion(mensaje, tipo) {
+                // Eliminar notificaciones anteriores
+                $('.notificacion-flotante').remove();
+                
+                // Crear nueva notificación
+                const notificacion = $(`
+                    <div class="notificacion-flotante position-fixed" 
+                         style="top: 70px; right: 20px; z-index: 1060;">
+                        <div class="alert alert-${tipo} alert-dismissible fade show shadow-sm" 
+                             role="alert" style="max-width: 300px; font-size: 0.85rem;">
+                            <div class="d-flex align-items-center">
+                                <i class="fas ${tipo === 'success' ? 'fa-check-circle' : tipo === 'danger' ? 'fa-exclamation-circle' : tipo === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'} me-2"></i>
+                                <span class="flex-grow-1">${mensaje}</span>
+                                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                
+                $('body').append(notificacion);
+                
+                // Auto-eliminar después de 3 segundos
+                setTimeout(() => {
+                    notificacion.find('.alert').alert('close');
+                }, 3000);
+            }
+            
+            // Inicializar tooltips de Bootstrap
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+            });
         });
-</script>
-
-
+    </script>
+}

@@ -337,11 +337,11 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
 
                 DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarIngresoPersona/" + Id);
-                return Ok(dtoReservacion);
+                return Ok("Ok");
             }
             catch (Exception ex)
             {
-                return View();
+                return BadRequest(new { error = "Hubo un error al registrar el ingreso al evento. Inténtelo nuevamente. {ex}", ex });
             }
         }
 

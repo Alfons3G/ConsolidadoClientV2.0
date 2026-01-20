@@ -592,8 +592,7 @@ function CambioEstadoRegistro(urlAccion, verboHttp, id, estado, formulario) {
     $('#Id').val(id);
     $('#EstadoCatalogoDetalle').val(estado);
 
-    var response = EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
-
+    return EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
 }
 
 function RegistrarParqueadero(urlAccion, verboHttp, id, estado, formulario) {
@@ -639,6 +638,12 @@ function toggleEstado(button, id) {
     // Actualizar inmediatamente el atributo
     button.setAttribute('data-current-state', newState);
 
+    const response = CambioEstadoRegistro('../../Operacion/Reservacion/RegistrarIngresoPersona/' + id,
+        'PUT', id, newState, 'frGenerico');
+
+    if (response == undefined || response != "Ok")
+        return;
+
     // Cambiar la apariencia del botón inmediatamente (feedback visual)
     if (newState === 'R') {
         // Cambiar a estado "Registrado"
@@ -660,10 +665,6 @@ function toggleEstado(button, id) {
         const qrCol = document.getElementById('qr-col-' + id);
         qrCol.innerHTML = '<img src="Recursos/img/qr/qron.webp" class="profile-image rounded-circle" alt="Qr On" style="width:20px; height:20px;">';
     }
-
-    // Llamar a la función original para actualizar en el servidor
-    CambioEstadoRegistro('../../Operacion/Reservacion/RegistrarIngresoPersona/' + id,
-        'PUT', id, newState, 'frGenerico');
 }
 
 function EliminarRegistro(urlAccion, verboHttp, formulario, id) { 
@@ -679,6 +680,12 @@ function toggleEstadoSalida(button, id) {
     // Actualizar inmediatamente el atributo
     button.setAttribute('data-current-state', newState);
 
+    const response = CambioEstadoRegistro('../../Operacion/Reservacion/RegistrarSalidaPersona/' + id,
+        'PUT', id, newState, 'frGenerico');
+
+    if (response == undefined || response != "Ok")
+        return;
+
     // Cambiar la apariencia del botón inmediatamente (feedback visual)
     if (newState === 'P') {
         // Cambiar a estado "Registrado"
@@ -692,9 +699,9 @@ function toggleEstadoSalida(button, id) {
         button.setAttribute('data-current-state', 'S');
     }
 
-    // Llamar a la función original para actualizar en el servidor
-    CambioEstadoRegistro('../../Operacion/Reservacion/RegistrarSalidaPersona/' + id,
-        'PUT', id, newState, 'frGenerico');
+    //// Llamar a la función original para actualizar en el servidor
+    //CambioEstadoRegistro('../../Operacion/Reservacion/RegistrarSalidaPersona/' + id,
+    //    'PUT', id, newState, 'frGenerico');
 }
 
 function RegistroParqueadero(button, id) {
@@ -1694,129 +1701,6 @@ function verDetallePedido(pedidoId) {
 
 // PARA AGRUPAR CUENTAS
 
-function agregarcuenta(productoId, elemento) {
-    // Encontrar la tarjeta del producto
-    var $div = $(".producto_" + productoId);
-    const productoData = {
-        id: productoId,
-        nombre: $div.data("nombre"),
-        categoria: $div.data("categoria"),
-        preciounitario: $div.data("preciounitario"),
-        precioiva: $div.data("precioiva"),
-        preciototal: $div.data("preciototal"),
-        stock: $div.data("stock")
-    };
-
-    // Validar stock
-    if (productoData.stock <= 0) {
-        mostrarNotificacion('Producto sin stock disponible', 'warning');
-        return;
-    }
-
-    // Verificar si ya está seleccionado
-    if (productosSeleccionados.some(p => p.id === productoId)) {
-        // Incrementar cantidad si ya existe
-        const producto = productosSeleccionados.find(p => p.id === productoId);
-        if (producto.cantidad < producto.stock) {
-            producto.cantidad++;
-            mostrarNotificacion(`Cantidad aumentada: ${producto.nombre}`, 'info');
-        } else {
-            mostrarNotificacion(`Stock máximo alcanzado para: ${producto.nombre}`, 'warning');
-        }
-    } else {
-        // Agregar nuevo producto
-        productosSeleccionados.push({
-            id: productoId,
-            nombre: productoData.nombre,
-            categoria: productoData.categoria,
-            preciounitario: productoData.preciounitario,
-            precioiva: productoData.precioiva,
-            preciototal: productoData.preciototal,
-            stock: productoData.stock,
-            cantidad: 1
-        });
-
-        mostrarNotificacion(`Producto agregado: ${productoData.nombre}`, 'success');
-    }
-
-    // Actualizar interfaz
-    actualizarCarritoCuenta();
-
-    // Guardar en localStorage
-    guardarEnLocalStorage();
-}
-
-function actualizarCarritoCuenta() {
-    const estadoVacio = $('#estadoVacio');
-    const contenidoSeleccionados = $('#contenidoSeleccionados');
-    const btnVaciar = $('#btnVaciarCarrito');
-    const btnFinalizar = $('#btnFinalizar');
-
-    // Mostrar/ocultar estados
-    if (productosSeleccionados.length === 0) {
-        estadoVacio.show();
-        contenidoSeleccionados.addClass('d-none');
-        btnVaciar.prop('disabled', true);
-        btnFinalizar.prop('disabled', true);
-        return;
-    }
-
-    estadoVacio.hide();
-    contenidoSeleccionados.removeClass('d-none');
-    btnVaciar.prop('disabled', false);
-    btnFinalizar.prop('disabled', false);
-
-    // Limpiar y rellenar tabla
-    const tbody = $('#cuerpoSeleccionadosCuenta');
-    tbody.empty();
-
-    let totalProductos = 0;
-    let totalPagar = 0;
-
-    productosSeleccionados.forEach((producto, index) => {
-        const subtotal = producto.preciototal * producto.cantidad;
-        totalProductos += producto.cantidad;
-        totalPagar += subtotal;
-
-        // Fila con solo 2 columnas: Producto y Cantidad
-        const filaCuenta = `
-<tr class="fade-in" data-producto-id="${producto.id}">
-    <!-- COLUMNA PRODUCTO -->
-    <td>
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <strong class="d-block">${producto.nombre}</strong>
-            </div>
-        </div>
-    </td>
-
-    <!-- COLUMNA CANTIDAD -->
-    <td>
-        <div class="d-flex justify-content-evenly align-items-center">
-            <span>Orden Id: ${producto.id}</span>
-            <span>Productos: ${producto.cantidad}</span>
-            <span>Valor Total: ${producto.preciototal}</span>
-
-            <div class="d-flex align-items-center">
-                <button class="btn btn-sm btn-outline-danger me-2"
-                        onclick="removerProducto(${producto.id})"
-                        title="Eliminar producto">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </div>
-        </div>
-    </td>
-</tr>
-
-<style>
-td { vertical-align: middle; /* centra verticalmente */ } td .d-flex { width: 100%; justify-content: space-between; /* distribuye uniformemente */ align-items: center; } td span { display: inline-block; min-width: 120px; /* ancho fijo para alineación */ text-align: center; /* centra texto dentro del span */ }
-</style>
-
-        `;
-
-        tbody.append(filaCuenta);
-    });
-}
 
 function cerrarModalYBackdrop(divModal) {
     // Ocultar el modal
@@ -1867,4 +1751,14 @@ function FinalizarPedido(urlVista, verboHttp, formulario, itemId, status) {
     EjecutarAccionFormulario(urlVista, verboHttp, formulario);
 }
 
+function ActualizarPerfilMesero(urlVista, verboHttp, formulario) {
+    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
 
+    if (response != undefined && response == "Ok") {
+        alert("Se ha cambiado el perfil del usuario. Será redirecionado a la página de Login.");
+
+        window.location.href = "/Administracion/Usuario/Login";
+
+    }
+
+}
