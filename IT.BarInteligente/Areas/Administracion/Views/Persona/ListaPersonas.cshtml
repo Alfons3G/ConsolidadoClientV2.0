@@ -7,7 +7,7 @@
                 ADMINISTRACI&Oacute;N DE PERSONAS<span class="fw-300"><i></i></span>
             </h2>
             <div class="panel-toolbar">
-                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Persona/Persona', 'get')" role="button">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed" href="javascript:EjecutarAccion('../../Administracion/Persona/PersonaInicio', 'get')" role="button">
                     Nueva Persona
                 </a>
             </div>
@@ -58,11 +58,11 @@
                                 @Html.DisplayFor(modelItem => item.Email)
                             </td>
 
-                            <td style="width: 46px;">
-                                <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Administracion/Persona/Persona?PersonaId=@item.Id', 'get')" role="button">
+                            <td>
+                                <a class="btn btn-info btn-icon rounded-circle waves-effect waves-themed" href="javascript:EjecutarAccion('../../Administracion/Persona/PersonaInicio?PersonaId=@item.Id', 'get')" role="button">
                                     <i class="fal fa-edit"></i>
                                 </a>
-                                <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                <a class="btn btn-danger btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
                                     <i class="fal fa-times"></i>
                                 </a>
                             </td>
@@ -82,10 +82,12 @@
 
 
 
-<form id="frGenerico">@Html.AntiForgeryToken()</form>
+<form id="frGenerico">@Html.AntiForgeryToken()
+<input type="hidden"  id="Id" name="Id" />
+</form>
 
 
 
 <script>
-    InicializarTabla("../../Administracion/Persona/EliminarPersona/", "post", "frGenerico", "dtGenerico");
+    InicializarTablaConsultaServidor("../../Administracion/Persona/EliminarPersona/", "post", "frGenerico", "dtGenerico");
 </script>

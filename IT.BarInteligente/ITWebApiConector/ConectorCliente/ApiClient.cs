@@ -29,9 +29,9 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
         {
             //AddHeaders();
             var response = await _httpClient.GetAsync(requestUrl, HttpCompletionOption.ResponseHeadersRead);
-            if (!response.IsSuccessStatusCode)
-                throw new HttpRequestException($"Status {(int)response.StatusCode}: {response}");
             var data = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException($"Status {(int)response.StatusCode}: {data}");            
             return JsonConvert.DeserializeObject<T>(data);
         }
 

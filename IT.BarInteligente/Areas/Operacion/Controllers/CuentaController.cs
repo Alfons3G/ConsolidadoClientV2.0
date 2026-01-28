@@ -240,11 +240,16 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoPedidoFactura.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPedidoFactura>(dtoPedidoFactura, Entidad + "/EjecutarPagoCuentaIndividualCaja");
+                    //await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPedidoFactura>(dtoPedidoFactura, Entidad + "/EjecutarPagoCuentaIndividualCaja");
 
-                    List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
+                    //List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
+                    var pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<FacturaCompletaModel>("Cuentas/ConsultarDatoFactura/" + 18);
+                    //List<FacturaCompletaModel> pedidoDetalle = new List<FacturaCompletaModel>();
 
-                    return View("PagarCuentaIndividualCaja", pedidoDetalle);
+
+                    return View("ImpresionDatosFactura", pedidoDetalle);
+
+                    //return View("PagarCuentaIndividualCaja", pedidoDetalle);
                 }
                 else
                     return View();

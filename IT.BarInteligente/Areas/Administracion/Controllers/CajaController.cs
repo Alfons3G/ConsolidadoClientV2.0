@@ -23,7 +23,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
 
-            MECaja lstCajas = await ApiClientFactory.Instance.RetornarListaEntidades<MECaja>(new MECaja() { }, Entidad);
+            MECaja lstCajas = await ApiClientFactory.Instance.RetornarListaEntidadesPost<MECaja>(new MECaja() { }, Entidad);
             return View(lstCajas);
         }
 
@@ -31,7 +31,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         public async Task<IActionResult> Create(MECaja objCaja)
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            MEAgencia lstCaja = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { }, "Agencias");
+            MEAgencia lstCaja = await ApiClientFactory.Instance.RetornarListaEntidadesPost<MEAgencia>(new MEAgencia() { }, "Agencias");
             //objCaja.ListaAgencias = lstCaja;
 
             try

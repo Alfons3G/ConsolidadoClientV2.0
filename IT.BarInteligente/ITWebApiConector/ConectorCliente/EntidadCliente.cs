@@ -21,10 +21,10 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             return await GetAsync<T>(requestUrl);
         }
 
-        public async Task<T> RetornarListaEntidades<T>(T mdlEntidad, string strEntidad) where T : new()
+        public async Task<T> RetornarListaEntidadesPost<T>(T mdlEntidad, string strEntidad) where T : new()
         {
             //var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad + "/listarentidades"));
-            var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad + "/listarentidades"));
+            var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad ));
             var respuesta = await PostAsync<T>(requestUrl, mdlEntidad);
             return respuesta;
         }

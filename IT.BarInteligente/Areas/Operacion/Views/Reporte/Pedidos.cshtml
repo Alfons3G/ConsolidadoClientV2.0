@@ -1,0 +1,152 @@
+﻿@model IT.Model.Entidades.DtoPedidoDetalleBarraCocina
+
+@{
+    ViewData["Title"] = "Reporte de Consumos";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    <!-- Filtro de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Filtros de Búsqueda</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Consumos" class="row g-3">
+                <div class="col-md-6">
+                    <label for="identificacion" class="form-label">Identificación del Cliente</label>
+                    <input type="text" class="form-control" id="identificacion" 
+                           name="identificacion" 
+                           value="@Context.Request.Query["identificacion"]"
+                           placeholder="Ingrese identificación">
+                </div>
+                <div class="col-md-3">
+                    <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fechaInicio" 
+                           name="fechaInicio" 
+                           value="@Context.Request.Query["fechaInicio"]">
+                </div>
+                <div class="col-md-3">
+                    <label for="fechaFin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fechaFin" 
+                           name="fechaFin" 
+                           value="@Context.Request.Query["fechaFin"]">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a asp-action="Consumos" class="btn btn-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Total Ventas</h5>
+                    <h3>@Model.Pedido.PrecioUnitario</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Total IVA</h5>
+                    <h3>@Model.Pedido.PrecioIva</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Total Productos</h5>
+                    <h3>@Model.Pedido.Cantidad</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de exportación -->
+    <div class="mb-3">
+        <a href="@Url.Action("ExportarExcel", new { 
+                identificacion = Context.Request.Query["identificacion"],
+                fechaInicio = Context.Request.Query["fechaInicio"],
+                fechaFin = Context.Request.Query["fechaFin"]
+            })" 
+           class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+        </a>
+    </div>
+
+    <!-- Tabla de resultados -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Precio Iva</th>
+                            <th>Precio Total</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @*for reach (var item in Model.Pedido)
+                        { *@
+                            <tr>
+                                <td>@Model.Pedido.FechaCreacion</td>
+                                <td>@Model.Pedido.Id</td>
+                                <td>@Model.Pedido.EstadoBarra</td>
+                                <td>@Model.Pedido.Cantidad</td>
+                                <td>@Model.Pedido.PrecioUnitario</td>
+                                <td>@Model.Pedido.PrecioIva</td>
+                                <td>@Model.Pedido.PrecioTotal</td>
+
+                            </tr>
+                        @* } *@
+                    </tbody>
+                    <tfoot class="table-secondary">
+                        <tr>
+                            <td colspan="5" class="text-end"><strong>Totales:</strong></td>
+                            <td><strong>@Model.Pedido.Cantidad</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td><strong>@Model.Pedido.PrecioIva</strong></td>
+                            <td><strong>@Model.Pedido.PrecioTotal</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Formato de fechas por defecto (últimos 30 días)
+            const fechaFin = new Date();
+            const fechaInicio = new Date();
+            fechaInicio.setDate(fechaInicio.getDate() - 30);
+
+            if (!$('#fechaInicio').val()) {
+                $('#fechaInicio').val(fechaInicio.toISOString().split('T')[0]);
+            }
+            if (!$('#fechaFin').val()) {
+                $('#fechaFin').val(fechaFin.toISOString().split('T')[0]);
+            }
+        });
+    </script>
+}

@@ -36,7 +36,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidades<DtoUsuario>(mEUsuario, Entidad);
+            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoUsuario>(mEUsuario, Entidad);
             return View(lstUsuarios);
         }
 

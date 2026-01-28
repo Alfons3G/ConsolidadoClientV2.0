@@ -1,50 +1,113 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using CposCliente.Model.Entidades;
-using CposCliente.Model.Transacciones;
-using CposCliente.Web.ConectorWebApi;
-using CposCliente.Web.Helpers;
-using Microsoft.AspNetCore.Http;
+﻿using ClosedXML.Excel;
+using IT.Model.Entidades;
+using IT.Web.Areas.Administracion.Controllers;
+using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
-namespace CposCliente.Web.Areas.Reportes.Controllers
+namespace IT.BarInteligente.Areas.Estadisticas.Controllers
 {
     [Area("Estadisticas")]
-    public class ReportesController : Controller
+    //[Authorize]
+    public class ReportesController : BaseController
     {
-        private readonly IOptions<MySettingsModel> appSettings;
-        private readonly string Entidad = "Reportes";
-
-        private MEUsuario mEUsuario = new MEUsuario();
-
         public ReportesController(IOptions<MySettingsModel> app)
         {
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
+           
+            Entidad = "Reportes";
         }
 
-        public async Task<IActionResult> Index()
+
+        // GET: AspNetCliente
+        public async Task<IActionResult> Reservas()
         {
-            mEUsuario = HttpContext.Session.GetObjectFromJson<MEUsuario>("Usuario");
-            ApplicationSettings.WebToken = mEUsuario.Token;
-            MEMensaje<METransaccion> lstTransacciones = await ApiClientFactory.Instance.RetornarListaEntidades<METransaccion>(new METransaccion() { UsuarioId = mEUsuario.Id }, Entidad);
-
-            return View(lstTransacciones.DataList);
+            //List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Entidad);
+            return View();
         }
 
-        public async Task<IActionResult> Aprobadas(IFormCollection frmCollection)
+        [HttpGet]
+        public async Task<IActionResult> ReporteReservacionPersona([FromQuery] string Fecha)
         {
-            MEReporte objReporte = new MEReporte();
-            objReporte = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objReporte) as MEReporte;
+            try
+            {
+                Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-            mEUsuario = HttpContext.Session.GetObjectFromJson<MEUsuario>("Usuario");
-            ApplicationSettings.WebToken = mEUsuario.Token;
-            MEMensaje<METransaccion> lstTransacciones = await ApiClientFactory.Instance.ListarDatosReporte<METransaccion, MEReporte>(objReporte, Entidad);
-
-            return View(lstTransacciones.DataList);
+                var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Entidad + "/ReporteReservacionPersona/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
+                return View(dtoReservacion);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportarReservacionesExcel(string Fecha)
+        {
+            Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+
+            var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Entidad + "/ReporteReservacionPersona/Fecha/" + Fecha);
+
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.Worksheets.Add("Reservaciones");
+
+                // Encabezados
+                worksheet.Cell(1, 1).Value = "Reserva";
+                worksheet.Cell(1, 2).Value = "Nombre";
+                worksheet.Cell(1, 3).Value = "Apellido";
+                worksheet.Cell(1, 4).Value = "Identificación";
+                worksheet.Cell(1, 5).Value = "Teléfono";
+                worksheet.Cell(1, 6).Value = "Rol";
+                worksheet.Cell(1, 7).Value = "Email";
+                worksheet.Cell(1, 8).Value = "Fecha";
+                worksheet.Cell(1, 9).Value = "Integrantes";
+                worksheet.Cell(1, 10).Value = "Cover";
+                worksheet.Cell(1, 11).Value = "Parqueadero";
+
+                // Estilo para encabezados
+                var headerRange = worksheet.Range(1, 1, 1, 11);
+                headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#2c3e50");
+                headerRange.Style.Font.FontColor = XLColor.White;
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                // Datos
+                int row = 2;
+                foreach (var item in dtoReservacion)
+                {
+                    worksheet.Cell(row, 1).Value = item.ReservacionId;
+                    worksheet.Cell(row, 2).Value = item.Nombre;
+                    worksheet.Cell(row, 3).Value = item.Apellido;
+                    worksheet.Cell(row, 4).Value = item.Identificacion;
+                    worksheet.Cell(row, 5).Value = item.Telefono;
+                    worksheet.Cell(row, 6).Value = item.Rol;
+                    worksheet.Cell(row, 7).Value = item.Email;
+                    worksheet.Cell(row, 8).Value = item.Fecha;
+                    worksheet.Cell(row, 9).Value = item.TotalIntegrantes;
+                    worksheet.Cell(row, 10).Value = item.Cover;
+                    worksheet.Cell(row, 11).Value = item.Parqueadero;
+                    row++;
+                }
+
+                // Autoajustar columnas
+                worksheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+
+                    var fileName = $"Reservaciones_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+                    return File(content,
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        fileName);
+                }
+            }
+        }
+
     }
 }

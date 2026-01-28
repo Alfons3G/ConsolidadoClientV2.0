@@ -51,3 +51,18 @@ body {
             background-color: #0d6efd; /* azul */
             color: #fff; /* texto blanco */
         }
+
+.claseerror {
+    border: 1px solid #dc3545; /* rojo intenso */
+    background-color: #f8d7da; /* fondo rojo claro */
+    color: #721c24; /* texto oscuro para contraste */
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+    /* Al enfocar el campo con error */
+
+    .claseerror:focus {
+        outline: none;
+        border-color: #b02a37; /* rojo más oscuro */
+        box-shadow: 0 0 6px rgba(220, 53, 69, 0.6);
+    }

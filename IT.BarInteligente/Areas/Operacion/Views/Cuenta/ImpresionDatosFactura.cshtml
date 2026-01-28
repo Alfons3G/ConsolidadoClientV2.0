@@ -1,0 +1,280 @@
+﻿@model IT.Model.Entidades.FacturaCompletaModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>FACTURA #@Model.Factura.NumeroFactura</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            width: 80mm;
+            margin: 0 auto;
+            padding: 5px;
+            font-size: 9pt;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .company-name {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .company-address {
+            font-size: 8pt;
+            margin-bottom: 5px;
+        }
+
+        .factura-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px;
+            background-color: #f5f5f5;
+        }
+
+        .client-info {
+            margin-bottom: 10px;
+            padding: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .client-label {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .detalle-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+            .detalle-table th {
+                background-color: #f5f5f5;
+                padding: 3px;
+                text-align: left;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .detalle-table td {
+                padding: 3px;
+                border-bottom: 1px solid #eee;
+            }
+
+        .totales {
+            border-top: 2px solid #000;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .total-label {
+            font-weight: bold;
+        }
+
+        .total-amount {
+            text-align: right;
+        }
+
+        .iva-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8pt;
+            color: #666;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px dashed #000;
+            font-size: 8pt;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+            .qr-code img {
+                width: 60px;
+                height: 60px;
+            }
+
+        .legal-info {
+            font-size: 7pt;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabecera -->
+    <div class="header">
+        <div class="company-name">NOMBRE DEL RESTAURANTE</div>
+        <div class="company-address">Dirección: Calle Principal 123, Ciudad</div>
+        <div class="company-address">Teléfono: 02-1234567 | RUC: 1234567890001</div>
+        <div class="company-address">OBLIGADO A LLEVAR CONTABILIDAD</div>
+    </div>
+
+    <!-- Información de Factura -->
+    <div class="factura-info">
+        <div>
+            <strong>FACTURA</strong><br>
+            <strong>N°:</strong> @Model.Factura.NumeroFactura
+        </div>
+        <div>
+            <strong>Fecha:</strong> @Model.Factura.FechaFactura<br>
+            <strong>Hora:</strong> @Model.Factura.HoraFactura.ToString(@"hh\:mm")
+        </div>
+    </div>
+
+    <!-- Información del Cliente -->
+    <div class="client-info">
+        <div class="client-label">CLIENTE:</div>
+        <div>@Model.Factura.ClienteNombre</div>
+        <div>
+            @(Model.Factura.TipoIdentificacion == "C" ? "Cédula" :
+                        Model.Factura.TipoIdentificacion == "R" ? "RUC" :
+                        Model.Factura.TipoIdentificacion == "P" ? "Pasaporte" : "Otro"):
+            @Model.Factura.Identificacion
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Factura.Direccion))
+        {
+            <div>Dirección: @Model.Factura.Direccion</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Factura.Telefono))
+        {
+            <div>Teléfono: @Model.Factura.Telefono</div>
+        }
+    </div>
+
+    <!-- Detalle de Productos -->
+    <table class="detalle-table">
+        <thead>
+            <tr>
+                <th width="10%">Cant</th>
+                <th width="50%">Descripción</th>
+                <th width="20%">P.Unit</th>
+                <th width="20%" class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.Detalles)
+            {
+                <tr>
+                    <td>@detalle.Cantidad</td>
+                    <td>@detalle.ProductoNombre</td>
+                    <td>$@detalle.PrecioUnitario.ToString("N2")</td>
+                    <td class="text-right">$@detalle.TotalLinea.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Totales -->
+    <div class="totales">
+        <div class="total-row">
+            <span class="total-label">SUBTOTAL 0%:</span>
+            <span class="total-amount">$0.00</span>
+        </div>
+        <div class="total-row">
+            <span class="total-label">SUBTOTAL 12%:</span>
+            <span class="total-amount">$@Model.Totales.Subtotal.ToString("N2")</span>
+        </div>
+        <div class="iva-row">
+            <span>IVA 12%:</span>
+            <span>$@Model.Totales.IVA.ToString("N2")</span>
+        </div>
+        <div class="total-row" style="font-size: 11pt; font-weight: bold;">
+            <span>TOTAL:</span>
+            <span>$@Model.Totales.Total.ToString("N2")</span>
+        </div>
+    </div>
+
+    <!-- Código QR (si existe) -->
+    @if (Model.Factura.CodigoQr != null)
+    {
+        <div class="qr-code">
+            <img src="data:image/png;base64,@Convert.ToBase64String(Model.Factura.CodigoQr)"
+                 alt="Código QR Facturación Electrónica" />
+            <div style="font-size: 7pt;">Código de Autorización</div>
+        </div>
+    }
+
+    <!-- Información Legal para Ecuador -->
+    <div class="legal-info">
+        <div>_______________________________________</div>
+        <div>FIRMA AUTORIZADA</div>
+        <div style="margin-top: 5px;">
+            <strong>CONFORME:</strong> He recibido a mi entera satisfacción los bienes y/o servicios detallados en esta factura
+        </div>
+        <div style="margin-top: 5px;">
+            <strong>IMPORTANTE:</strong> Esta factura es válida como documento tributario. Consérvela.
+        </div>
+        <div style="margin-top: 5px;">
+            <strong>Art. 62 LORTI:</strong> Los establecimientos deben entregar comprobante de venta.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div>Atendido por: @Model.Factura.MeseroNombre</div>
+        <div>Fecha Impresión: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</div>
+        <div>¡Gracias por su preferencia!</div>
+    </div>
+
+    <script>
+        // Auto-print para navegadores que lo soportan
+        window.onload = function () {
+            window.print();
+            // Opcional: cerrar ventana después de imprimir
+            // setTimeout(function() { window.close(); }, 1000);
+        };
+
+        // Para navegadores que no soportan auto-print
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+        });
+    </script>
+</body>
+</html>

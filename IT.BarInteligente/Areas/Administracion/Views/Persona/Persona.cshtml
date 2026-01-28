@@ -3,13 +3,13 @@
 @{
     Console.WriteLine("Llega");
 }
-<div class="container">
+<div class="container-full">
     <header>
-        <h1><i class="fas fa-user-tie"></i> Gestión de Clientes</h1>
-        <p>Complete el formulario para registrar o actualizar la información del cliente. Los campos marcados con <span style="color: #e74c3c;">*</span> son obligatorios.</p>
+        <h1><i class="fas fa-user-tie"></i> Gestión de Personas (USUARIO EPHIMERO)</h1>
+        <p>Complete el formulario para registrar o actualizar la información de la persona.</p>
     </header>
 
-    <form id="frGenerico">
+    <form id="frGenerico" autocomplete="off">
         <div class="form-container">
             <!-- Sección de información básica -->
             <div class="form-section">
@@ -22,7 +22,7 @@
 
                 <div class="form-group">
                     <label for="TipoIdentificacion" class="required">Tipo de Identificación</label>
-                    <select id="TipoIdentificacion" name="TipoIdentificacion" required>
+                    <select id="TipoIdentificacion" name="TipoIdentificacion" class="requerido">
                         <option value="C" @((Model.TipoIdentificacion == "C") ? "selected" : "")>Cédula</option>
                         <option value="R" @((Model.TipoIdentificacion == "R") ? "selected" : "")>Ruc</option>
                         <option value="P" @((Model.TipoIdentificacion == "P") ? "selected" : "")>Pasaporte</option>
@@ -31,17 +31,30 @@
 
                 <div class="form-group">
                     <label for="Identificacion" class="required">Identificación</label>
-                    <input type="text" id="Identificacion" name="Identificacion" required value="@Html.DisplayFor(model => model.Identificacion)">
+                    <input type="text" id="Identificacion" name="Identificacion" class="requerido numero cedulavalida rucvalido" value="@Html.DisplayFor(model => model.Identificacion)">
                 </div>
 
                 <div class="form-group">
                     <label for="Nombre" class="required">Nombres</label>
-                    <input type="text" id="Nombre" name="Nombre" required value="@Html.DisplayFor(model => model.Nombre)" >
+                    <input type="text" id="Nombre" name="Nombre" class="requerido" value="@Html.DisplayFor(model => model.Nombre)">
                 </div>
 
                 <div class="form-group">
                     <label for="Apellido" class="required">Apellidos</label>
-                    <input type="text" id="Apellido" name="Apellido" required value="@Html.DisplayFor(model => model.Apellido)">
+                    <input type="text" id="Apellido" name="Apellido" class="requerido" value="@Html.DisplayFor(model => model.Apellido)">
+                </div>
+
+                <div class="form-group">
+                    <label for="FechaNacimiento" class="required">Fecha de Nacimiento</label>
+                    <input type="text" id="FechaNacimiento" name="FechaNacimiento" class="requerido" value="@Html.DisplayFor(model => model.FechaNacimiento)">
+                </div>
+                <div class="form-group">
+                    <label for="Sexo" class="required">Sexo</label>
+                    <select id="Sexo" name="Sexo" class="requerido">
+                        <option value="M" @((Model.Sexo == "M") ? "selected" : "")>Mujer</option>
+                        <option value="H" @((Model.Sexo == "H") ? "selected" : "")>Hombre</option>
+                        <option value="O" @((Model.Sexo == "O") ? "selected" : "")>Otro</option>
+                    </select>
                 </div>
             </div>
 
@@ -50,18 +63,38 @@
                 <h2 class="section-title"><i class="fas fa-address-book"></i> Contacto y Características</h2>
 
                 <div class="form-group">
+                    <label for="Tipo" class="required">Tipo</label>
+                    <select id="Tipo" name="Tipo" class="requerido">
+                        <option value="E" @((Model.Tipo == "E") ? "selected" : "")>Embajador</option>
+                        <option value="S" @((Model.Tipo == "S") ? "selected" : "")>Socio</option>
+                        <option value="O" @((Model.Tipo == "O") ? "selected" : "")>Otro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Extranjero" class="required">Ciudadanía</label>
+                    <div class="checkbox-item">
+                    <input type="checkbox"
+                           id="Extranjero"
+                               name="Extranjero"
+                           value="true"
+                           @((Model.Extranjero) ? "checked" : "")>
+                    <label for="Extranjero" class="checkbox-label"><i class="fas fa-user-circle"></i> Extranjero</label>
+                </div>
+                </div>
+
+                <div class="form-group">
                     <label for="Telefono" class="required">Teléfono</label>
-                    <input type="tel" id="Telefono" name="Telefono" required value="@Html.DisplayFor(model => model.Telefono)">
+                    <input type="tel" id="Telefono" name="Telefono" class="requerido" value="@Html.DisplayFor(model => model.Telefono)">
                 </div>
 
                 <div class="form-group">
                     <label for="Email" class="required requiro">Correo Electrónico</label>
-                    <input type="Email" id="Email" name="Email" required value="@Html.DisplayFor(model => model.Email)">
+                    <input type="Email" id="Email" name="Email" class="requerido" value="@Html.DisplayFor(model => model.Email)">
                 </div>
 
                 <div class="form-group">
                     <label for="Direccion" class="required">Dirección</label>
-                    <input type="text" id="Direccion" name="Direccion" required value="@Html.DisplayFor(model => model.Direccion)">
+                    <input type="text" id="Direccion" name="Direccion" class="requerido" value="@Html.DisplayFor(model => model.Direccion)">
                 </div>
 
                 <div class="form-group">
@@ -93,18 +126,47 @@
                         </div>
                     </div>
 
-
                     <div class="form-group">
                         <label for="Observaciones" class="required">Observaciones</label>
                         <input type="text" id="Observaciones" name="Observaciones" value="@Html.DisplayFor(model => model.Observaciones)">
                     </div>
+                </div>
+
+                <div class="form-group">
+                <label>Preferencias del Cliente</label>
+                <p class="form-hint">Puede seleccionar una o más Preferencias según el perfil del cliente</p>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox"
+                               id="Bebida"
+                               name="Preferencia"
+                               value="1"
+                               @((Model.Bebida) ? "checked" : "")>
+                        <label for="Vip" class="checkbox-label"><i class="fas fa-crown vip"></i> Bebidas</label>
+                    </div>
+
+                    <div class="checkbox-item">
+                            <input type="checkbox" id="Comida" name="Preferencia" value="2" @((Model.Comida) ? "checked" : "")>
+                        <label for="Comida" class="checkbox-label"><i class="fas fa-exclamation-triangle problematico"></i> Comidas</label>
+                    </div>
+
+                    <div class="checkbox-item">
+                            <input type="checkbox" id="Concierto" name="Preferencia" value="3" @((Model.Concierto) ? "checked" : "")>
+                        <label for="Concierto" class="checkbox-label"><i class="fas fa-ban no-consumidor"></i> Conciertos</label>
+                    </div>
 
                 </div>
+@* 
+                <div class="form-group">
+                    <label for="Observaciones" class="required">Observaciones</label>
+                    <input type="text" id="Observaciones" name="Observaciones" value="@Html.DisplayFor(model => model.Observaciones)">
+                </div> *@
+            </div>
+
             </div>
         </div>
 
         <div class="buttons">
-
             <button type="button" id="cleanBtn" class="btn-clean" onclick="EjecutarAccion('../../Administracion/Persona/ListaPersonas', 'get'); return false;">
                 <i class="fas fa-broom"></i> Cancelar
             </button>
@@ -121,7 +183,6 @@
                     <i class="fas fa-save"></i> Actualizar Persona
                 </button>
             }
-
         </div>
     </form>
 
@@ -147,11 +208,11 @@
         font-size: 0.95rem;
     }
 
-    .container {
-        max-width: 1080px;
+    .container-full {
+        width: 100%;
+        max-width: 100%;
         margin: 0 auto;
-        transform: scale(0.9);
-        transform-origin: top center;
+        padding: 0 20px;
     }
 
     header {
@@ -178,16 +239,13 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 25px;
-        margin-bottom: 25px;
+        margin-bottom: 30px;
     }
 
     @@media (max-width: 900px) {
-        .form-container
-
-    {
-        grid-template-columns: 1fr;
-    }
-
+        .form-container {
+            grid-template-columns: 1fr;
+        }
     }
 
     .form-section {
@@ -257,12 +315,9 @@
     }
 
     @@media (max-width: 600px) {
-        .checkbox-group
-
-    {
-        grid-template-columns: 1fr;
-    }
-
+        .checkbox-group {
+            grid-template-columns: 1fr;
+        }
     }
 
     .checkbox-item {
@@ -314,6 +369,184 @@
         color: #2c3e50;
     }
 
+    /* Sección de semáforo de riesgo */
+    .risk-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .traffic-light-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    @@media (max-width: 768px) {
+        .traffic-light-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .traffic-light {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        background: linear-gradient(145deg, #f0f0f0, #ffffff);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: inset 5px 5px 10px #d9d9d9, inset -5px -5px 10px #ffffff;
+    }
+
+    .light {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.3;
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+        .light.active {
+            opacity: 1;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .light.blue {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .light.yellow {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .light.red {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+    .light-icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+
+    .light-label {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .light-description {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        text-align: center;
+    }
+
+    .risk-info {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .risk-score {
+        background: linear-gradient(135deg, #3498db, #2c3e50);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .score-label {
+        display: block;
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 5px;
+    }
+
+    .score-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        display: inline-block;
+        margin: 0 5px;
+    }
+
+    .score-max {
+        font-size: 1.2rem;
+        opacity: 0.8;
+    }
+
+    .risk-factors h4 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .risk-factors ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .risk-factors li {
+        padding: 10px 15px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+        .risk-factors li.active-factor {
+            background-color: #ffeaea;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .risk-factors li.positive-factor {
+            background-color: #eaf7ea;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .risk-factors li i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .risk-factors li.active-factor i {
+            color: #e74c3c;
+        }
+
+        .risk-factors li.positive-factor i {
+            color: #2ecc71;
+        }
+
+    .risk-recommendation {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #3498db;
+    }
+
+        .risk-recommendation h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .risk-recommendation p {
+            color: #555;
+            line-height: 1.5;
+        }
+
     .buttons {
         display: flex;
         justify-content: center;
@@ -348,17 +581,6 @@
             background-color: #27ae60;
             transform: translateY(-3px);
             box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
-        }
-
-    .btn-reset {
-        background-color: #e74c3c;
-        color: white;
-    }
-
-        .btn-reset:hover {
-            background-color: #c0392b;
-            transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
         }
 
     .btn-clean {
@@ -413,132 +635,102 @@
         }
 </style>
 
-
 <script languaje="javascript">
-
     InicializarFormulario("frGenerico");
-</script>
+    InicializarDatePicker("FechaNacimiento");
 
+    // Función para calcular el nivel de riesgo basado en las características
+    function calcularRiesgo() {
+        let puntuacion = 0;
+        let factores = [];
 
-<script>
+        // Verificar checkboxes
+        if (document.getElementById('Problematico').checked) {
+            puntuacion += 40;
+            factores.push('problematico');
+        }
+
+        if (document.getElementById('Bloqueado').checked) {
+            puntuacion += 35;
+            factores.push('bloqueado');
+        }
+
+        if (document.getElementById('Frecuente').checked) {
+            puntuacion -= 15; // Reduce el riesgo
+            factores.push('frecuente');
+        }
+
+        if (document.getElementById('Vip').checked) {
+            puntuacion -= 10; // Reduce el riesgo
+            factores.push('vip');
+        }
+
+        // Asegurar que la puntuación esté entre 0 y 100
+        puntuacion = Math.max(0, Math.min(100, puntuacion));
+
+        // Determinar nivel de riesgo
+        let nivelRiesgo;
+        let recomendacion;
+
+        if (puntuacion <= 25) {
+            nivelRiesgo = 1; // Azul - Bajo
+            recomendacion = "Cliente confiable. Puede proceder con transacciones normales.";
+        } else if (puntuacion <= 60) {
+            nivelRiesgo = 2; // Amarillo - Medio
+            recomendacion = "Cliente requiere seguimiento. Verificar transacciones mayores.";
+        } else {
+            nivelRiesgo = 3; // Rojo - Alto
+            recomendacion = "Alto riesgo. Requiere autorización especial para transacciones.";
+        }
+
+        // Actualizar la interfaz
+        actualizarSemaforo(nivelRiesgo, puntuacion, recomendacion, factores);
+
+        return puntuacion;
+    }
+
+    function actualizarSemaforo(nivelRiesgo, puntuacion, recomendacion, factores) {
+        // Remover clase active de todas las luces
+        document.querySelectorAll('.light').forEach(light => {
+            light.classList.remove('active');
+        });
+
+        // Activar la luz correspondiente
+        document.querySelector(`.light[data-level="${nivelRiesgo}"]`).classList.add('active');
+
+        // Actualizar puntuación
+        document.getElementById('riskScore').textContent = puntuacion;
+
+        // Actualizar recomendación
+        document.getElementById('riskRecommendation').textContent = recomendacion;
+
+        // Actualizar factores de riesgo
+        document.querySelectorAll('.risk-factors li').forEach(li => {
+            li.classList.remove('active-factor', 'positive-factor');
+
+            if (li.textContent.includes('problemático') && factores.includes('problematico')) {
+                li.classList.add('active-factor');
+            }
+            if (li.textContent.includes('bloqueado') && factores.includes('bloqueado')) {
+                li.classList.add('active-factor');
+            }
+            if (li.textContent.includes('frecuente') && factores.includes('frecuente')) {
+                li.classList.add('positive-factor');
+            }
+            if (li.textContent.includes('VIP') && factores.includes('vip')) {
+                li.classList.add('positive-factor');
+            }
+        });
+    }
+
+    // Escuchar cambios en los checkboxes
     document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('clienteForm');
-        const cleanBtn = document.getElementById('cleanBtn');
-        const notification = document.getElementById('notification');
-
-        // Función para limpiar completamente el formulario
-        cleanBtn.addEventListener('click', function() {
-            if (confirm('¿Está seguro de que desea limpiar todos los campos del formulario?')) {
-                form.reset();
-
-                // También desmarcamos los checkboxes manualmente
-                const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-                checkboxes.forEach(checkbox => {
-                    checkbox.checked = false;
-                });
-
-                showNotification('Formulario limpiado correctamente');
-            }
+        const checkboxes = document.querySelectorAll('input[name="Caracteristica"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', calcularRiesgo);
         });
 
-        // Manejo del envío del formulario
-        form.addEventListener('submit', function(event) {
-            event.preventDefault();
-
-            // Validación básica
-            if (!validateForm()) {
-                showNotification('Por favor complete todos los campos obligatorios', true);
-                return;
-            }
-
-            // Obtener datos del formulario
-            const formData = new FormData(form);
-            const clienteData = {};
-
-            // Convertir FormData a objeto
-            for (let [key, value] of formData.entries()) {
-                if (key === 'caracteristicas') {
-                    if (!clienteData[key]) clienteData[key] = [];
-                    clienteData[key].push(value);
-                } else {
-                    clienteData[key] = value;
-                }
-            }
-
-            // Aquí normalmente enviarías los datos a un servidor
-            console.log('Datos del cliente:', clienteData);
-
-            // Mostrar datos en consola para demostración
-            console.log('=== DATOS DEL CLIENTE REGISTRADO ===');
-            console.log('ID:', clienteData.clienteId);
-            console.log('Tipo ID:', clienteData.tipoIdentificacion);
-            console.log('Identificación:', clienteData.identificacion);
-            console.log('Nombres:', clienteData.nombres);
-            console.log('Apellidos:', clienteData.apellidos);
-            console.log('Teléfono:', clienteData.telefono);
-            console.log('Email:', clienteData.email);
-            console.log('Dirección:', clienteData.direccion);
-            console.log('Características:', clienteData.caracteristicas || []);
-
-            // Mostrar notificación de éxito
-            showNotification('Cliente guardado exitosamente en el sistema');
-
-            // Podríamos resetear el formulario después de guardar
-            // form.reset();
-        });
-
-        // Función de validación básica
-        function validateForm() {
-            const requiredFields = form.querySelectorAll('[required]');
-            let isValid = true;
-
-            requiredFields.forEach(field => {
-                if (!field.value.trim()) {
-                    field.style.borderColor = '#e74c3c';
-                    isValid = false;
-
-                    // Remover el estilo de error cuando el usuario empiece a escribir
-                    field.addEventListener('input', function() {
-                        this.style.borderColor = '#ddd';
-                    });
-                } else {
-                    field.style.borderColor = '#ddd';
-                }
-            });
-
-            return isValid;
-        }
-
-        // Función para mostrar notificaciones
-        function showNotification(message, isError = false) {
-            notification.textContent = message;
-
-            if (isError) {
-                notification.classList.add('error');
-            } else {
-                notification.classList.remove('error');
-            }
-
-            notification.classList.add('show');
-
-            setTimeout(() => {
-                notification.classList.remove('show');
-            }, 4000);
-        }
-
-        // Establecer algunos valores por defecto para demostración
-        document.getElementById('clienteId').value = 'CLI-' + Math.floor(Math.random() * 1000);
-        document.getElementById('tipoIdentificacion').value = 'cedula';
-        document.getElementById('identificacion').value = '123456789';
-        document.getElementById('nombres').value = 'María';
-        document.getElementById('apellidos').value = 'González López';
-        document.getElementById('telefono').value = '3101234567';
-        document.getElementById('email').value = 'cliente@ejemplo.com';
-        document.getElementById('direccion').value = 'Calle 100 #15-30, Bogotá';
-
-        // Para propósitos de demostración, marcar algunos checkboxes
-        document.getElementById('vip').checked = true;
+        // Calcular riesgo inicial
+        calcularRiesgo();
     });
 </script>
-
-

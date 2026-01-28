@@ -410,12 +410,12 @@
                                         <form id="searchOrderForm">
                                             <!-- Búsqueda por Cédula -->
                                             <div class="form-group mb-3">
-                                                <label for="cedulaSearch" class="font-weight-bold small">
+                                                <label for="cedulaSearch" class="font-weight-bold">
                                                     <i class="fas fa-id-card mr-1"></i> Identificación del Cliente
                                                 </label>
                                                 <div class="input-group">
                                                     <input type="text"
-                                                           class="form-control"
+                                                           class="form-control requerido LimpiarControl"
                                                            id="Identificacion"                                                           
                                                            maxlength="13"
                                                            pattern="[0-9]{10}"
@@ -435,12 +435,12 @@
 
                                             <!-- Búsqueda por ID de Pedido -->
                                             <div class="form-group mb-4">
-                                                <label for="orderIdSearch" class="font-weight-bold small">
+                                                <label for="orderIdSearch" class="font-weight-bold">
                                                     <i class="fas fa-receipt mr-1"></i> No. de Orden
                                                 </label>
                                                 <div class="input-group">
                                                     <input type="text"
-                                                           class="form-control"
+                                                           class="form-control requerido LimpiarControl"
                                                            id="ReservacionPersonaId"                                                           
                                                            pattern="PED-[0-9]{6}" onblur="javascript:ConsultarReservacioIdentificacion('../../Operacion/Reservacion/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
                                                     <div class="input-group-append">
@@ -455,8 +455,8 @@
                                             <div class="form-group mt-4">
                                                 <button type="button"
                                                         class="btn btn-warning btn-block mt-2"
-                                                        onclick="limpiarBusqueda()">
-                                                    <i class="fas fa-times mr-2"></i> Cancelar
+                                                        onclick="LimpiarFormulario('searchOrderForm'); LimpiarFormulario('resultOrderForm');">
+                                                    <i class="fas fa-times mr-2"></i> Limpiar
                                                 </button>
                                             </div>
                                         </form>
@@ -466,6 +466,7 @@
                                 <!-- Columna derecha: Resultados de búsqueda -->
                                 <div class="col-md-7 pl-md-3">
                                     <!-- Resultados de búsqueda -->
+                                    <form id="resultOrderForm">
                                     <div id="searchResults" class="search-results-container">
                                         <!-- Resultados encontrados -->
                                         <div id="searchResultsContent">
@@ -474,21 +475,21 @@
                                                 <h6 class="mb-2 text-primary">
                                                     <i class="fas fa-user mr-2"></i> Información del Cliente
                                                 </h6>
-                                                <div class="row small">
+                                                <div class="row">
                                                     <div class="col-6">
                                                         <div class="d-flex justify-content-between mb-1">
                                                             <strong>No. Orden:</strong>
-                                                            <input type="text" readonly id="ReservacionPersonaIdOrden" class="text-Left border-0 bg-transparent" />
+                                                            <input type="text" id="ReservacionPersonaIdOrden" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
                                                         </div>
                                                         <div class="d-flex justify-content-between mb-1">
                                                             <strong>Nombre:</strong>
-                                                            <input type="text" readonly id="Nombres" class="text-Left border-0 bg-transparent" />
+                                                            <input type="text" id="Nombres" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
                                                         </div>
                                                     </div>
                                                     <div class="col-6">
                                                         <div class="d-flex justify-content-between mb-1">
                                                             <strong>Identificación:</strong>
-                                                            <input type="text" readonly id="IdentificacionCliente" class="text-Left border-0 bg-transparent" />
+                                                            <input type="text" id="IdentificacionCliente" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -505,11 +506,11 @@
                                             </button>
                                         </div>
                                     </div>
-
+                                    </form>
                                     <!-- Acciones -->
                                     <div id="searchActions" class="search-actions mt-4">
                                         <div class="d-flex justify-content-end">
-                                            <button type="button" class="btn btn-primary" onclick="javascript:guardarPedidoDetalle();" id="createOrderBtn">
+                                            <button type="button" class="btn btn-primary" onclick="javascript:guardarPedidoDetalle('resultOrderForm');" id="createOrderBtn">
                                                 <i class="fas fa-save mr-2"></i> Registrar Pedido
                                             </button>
                                         </div>

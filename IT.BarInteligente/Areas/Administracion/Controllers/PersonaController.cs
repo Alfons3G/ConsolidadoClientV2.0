@@ -1,7 +1,9 @@
-﻿using IT.Model.Entidades;
+﻿using Azure.Core;
+using IT.Model.Entidades;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using System.Text.Json;
 
 namespace IT.Web.Areas.Administracion.Controllers
 {
@@ -59,32 +61,33 @@ namespace IT.Web.Areas.Administracion.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GuardarReservaPersonaGrid(int reservaId, string Identificacion)
+        public async Task<IActionResult> GuardarReservaPersonaGrid(int reservaId, string Identificacion, string Canal)
         {
 
-                if (string.IsNullOrEmpty(Identificacion))
-                {
-                    return BadRequest("La identificación es requerida");
-                }
+            if (string.IsNullOrEmpty(Identificacion))
+            {
+                return BadRequest("La identificación es requerida");
+            }
 
-                DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
+            DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
 
-                if (dtoPersona == null)
-                {
-                    throw new Exception("La Identificación ingresada no existe");
-                }
-
-                DtoReservacionPersona dtoReservacion = new DtoReservacionPersona();
-                dtoReservacion.ReservacionId = reservaId;
-                dtoReservacion.PersonaId = dtoPersona.Id;
-                dtoReservacion.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
-                dtoReservacion.Rol = 2;
-
-                var dtoReservacionPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacionPersona>(dtoReservacion, "Reservaciones/GuardarReservaPersonaGrid");
-
-                dtoPersona.Id = dtoReservacionPersona.Id;
-
+            if (dtoPersona == null)
+            {
                 return Ok(dtoPersona);
+            }
+
+            DtoReservacionPersona dtoReservacion = new DtoReservacionPersona();
+            dtoReservacion.ReservacionId = reservaId;
+            dtoReservacion.PersonaId = dtoPersona.Id;
+            dtoReservacion.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
+            dtoReservacion.Rol = 2;
+            dtoReservacion.Canal = Canal;
+
+            var dtoReservacionPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacionPersona>(dtoReservacion, "Reservaciones/GuardarReservaPersonaGrid");
+
+            dtoPersona.Id = dtoReservacionPersona.Id;
+
+            return Ok(dtoPersona);
 
         }
 
@@ -93,7 +96,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             try
             {
-                List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+                List<DtoPersona> lstPersonas = new List<DtoPersona>(); // await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
                 return View(lstPersonas);
             }
             catch
@@ -102,8 +105,37 @@ namespace IT.Web.Areas.Administracion.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ConsultarPersonas([FromForm] DtoTablaPaginacion dtoTablaPaginacion)
+        {
+            try
+            {
+                DtoTablaPaginacion objTablaPaginacion = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoTablaPaginacion>(dtoTablaPaginacion, Entidad + "/ConsultarPersonas");
+
+                if (objTablaPaginacion == null)
+                {
+                    return Ok(new { draw = dtoTablaPaginacion.draw, recordsTotal = 0, recordsFiltered = 0, data = new List<DtoPersona>() });
+                }
+
+                var clientes = JsonSerializer.Deserialize<List<DtoPersona>>(objTablaPaginacion.data);
+
+                return Ok(new
+                {
+                    draw = objTablaPaginacion.draw,
+                    recordsTotal = objTablaPaginacion.recordsTotal,
+                    recordsFiltered = objTablaPaginacion.recordsFiltered,
+                    data = clientes
+                });
+
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
         [HttpGet]
-        public async Task<IActionResult> Persona(int PersonaId)
+        public async Task<IActionResult> PersonaInicio(int PersonaId)
         {
             try
             {
@@ -139,6 +171,55 @@ namespace IT.Web.Areas.Administracion.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarPersona(DtoPersona dtoPersona)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    DtoPersona objPersona = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Entidad + "/EliminarPersona/" + dtoPersona.Id);
+
+                    return Ok("Ok");
+                }
+                else
+                    return BadRequest(ModelState);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuardarPersonaGrid(DtoPersona dtoPersona)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    if (dtoPersona.UsuarioId == 0 || (DtoUsuario)ViewBag.UsuarioLogin != null)
+                    {
+                        dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    }
+                    DtoPersona objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Entidad + "/GuardarPersonaGrid");
+
+                    return Ok(objPersona.Id);
+                }
+                else
+                    return View();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
         [HttpPut]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ActualizarPersona([FromForm] DtoPersona dtoPersona)
@@ -154,7 +235,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                     return View("ListaPersonas", lstPersonas);
                 }
                 else
-                    return BadRequest(ModelState);
+                    return BadRequest(new { error = "Modelo no válido. Intente nuevamente." });
             }
             catch (Exception ex)
             {

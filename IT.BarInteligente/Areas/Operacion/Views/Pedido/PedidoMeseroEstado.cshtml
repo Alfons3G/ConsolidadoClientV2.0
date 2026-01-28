@@ -73,7 +73,7 @@
         }
 
         function renderPedidos() {
-            EjecutarAccionCargaDiv('../../Operacion/Pedido/ListaPedidoTerminado', 'get', 'listaPedidos')
+            EjecutarAccionCargaPedidosMesero('../../Operacion/Pedido/ListaPedidoTerminado', 'get', 'listaPedidos')
         }
 
         // Cronómetro
@@ -101,7 +101,7 @@
                 tiempoRestante = intervaloRecarga;
                 renderPedidos(); // recarga la vista
                 let idPedidoPrimero = $("#dtGenerico tbody tr:first td:first").text();
-                if(idPedidoPrimero != ""){
+                if(!isNaN(idPedidoPrimero)){
                     anunciarPedidoListo(idPedidoPrimero);
                 }
             }

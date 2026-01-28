@@ -21,7 +21,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            MEAgencia lstAgencias = await ApiClientFactory.Instance.RetornarListaEntidades<MEAgencia>(new MEAgencia() { }, Entidad);
+            MEAgencia lstAgencias = await ApiClientFactory.Instance.RetornarListaEntidadesPost<MEAgencia>(new MEAgencia() { }, Entidad);
             return View(lstAgencias);
         }
 

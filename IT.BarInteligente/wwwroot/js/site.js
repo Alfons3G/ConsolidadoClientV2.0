@@ -1,9 +1,103 @@
-﻿function InicializarDatePicker(dpcontrol) {
+﻿window.AppState = window.AppState || {};
+AppState.filaEnEdicion = false;
+
+$(document).ajaxStart(function () {
+    $("#loading").show();
+});
+
+$(document).ajaxStop(function () {
+    $("#loading").hide();
+});
+
+function InicializarDatePicker(dpcontrol) {
     $('#' + dpcontrol).datepicker({
         format: 'yyyy-mm-dd',
         autoclose: true
     });
 }
+
+function InicializarTablaConsultaServidor(urlAccion, verboHttp, formulario, tabla) {
+
+    var table = $("#" + tabla).DataTable(
+        {
+            responsive: true,
+
+            className: 'btn-outline-secondary btn-sm',
+            pagingType: "simple_numbers",
+            select: true,
+            ordering: false,
+            processing: true,
+            serverSide: true,
+
+            ajax: {
+                url: '../../Administracion/Persona/ConsultarPersonas',
+                type: 'POST',
+                //data: function (d) { // 👇 Aquí agregas tu valor por defecto 
+                //    d.search.value = "*carga*01*";
+                //}
+            },
+
+            columns: [
+                { data: "id", title: "ID" },
+                { data: "identificacion", title: "Identificación" },
+                {
+                    data: null,
+                    title: "Nombre",
+                    render: function (data, type, row) {
+                        return row.nombre + " " + row.apellido;
+                    }
+                },
+                { data: "telefono", title: "Teléfono" },
+                { data: "email", title: "Email" },
+                {
+                    data: null,
+                    title: "Acciones",
+                    orderable: false,
+                    searchable: false,
+                    render: function (data, type, row) {
+                        return `
+                    <a class="btn btn-info btn-xs btn-icon rounded-circle waves-effect waves-themed" 
+                       href="javascript:parent.EjecutarAccion('../../Administracion/Persona/PersonaInicio?PersonaId=${row.id}', 'get')" 
+                       role="button">
+                        <i class="fal fa-edit"></i>
+                    </a>
+                    <a class="btn btn-danger btn-xs btn-icon rounded-circle waves-effect waves-themed" 
+                       data-toggle="confirmation">
+                        <i class="fal fa-times"></i>
+                    </a>
+                `;
+                    }
+                }
+            ],
+
+
+            "language": {
+                url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json",
+                search: ""
+
+            }
+        });
+
+    table.on('init.dt', function () {
+        var input = $('#' + tabla + '_filter input');
+        input.off(); // quitar todos los eventos que DataTables agregó
+        input.on('keyup', function (e) {
+            var value = this.value;
+            if (value.length >= 3 || e.keyCode === 9) { // 9 = Tab
+                table.search(value).draw();
+            }
+        });
+    });
+
+    table.on('draw.dt', function () {
+        InicializarDataToggleConfirmation(urlAccion, verboHttp, formulario);
+    });
+
+
+    InicializarDataToggleConfirmation(urlAccion, verboHttp, formulario);
+}
+
+
     function InicializarTabla(urlAccion, verboHttp, formulario, tabla) {
 
         $("#" + tabla).dataTable(
@@ -15,9 +109,14 @@
                 select: true,
                 ordering: false,
                 "language": {
-                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                    search: "",
+                    url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
             });
+
+        if (InicializarTabla === "") {
+            return;
+        }
 
         $('[data-toggle=confirmation]').confirmation({
             rootSelector: '[data-toggle=confirmation]',
@@ -35,12 +134,45 @@
                 }
             ],
             onConfirm: function (value) {
-                var varTabla = $("#" + tabla).DataTable();
-                varTabla.row($(this).parents('tr')).remove().draw(false);
-                EliminarRegistro(urlAccion, verboHttp, formulario, $(this).parents('tr').find('td:eq(0)').text().trim());
+                var varTabla = $("#" + tabla).DataTable();                
+                retorno = EliminarRegistro(urlAccion, verboHttp, formulario, $(this).parents('tr').find('td:eq(0)').text().trim());
+                if (retorno == "Ok")
+                    varTabla.row($(this).parents('tr')).remove().draw(false);
             },
         });
-    }
+}
+
+function InicializarDataToggleConfirmation(urlAccion, verboHttp, formulario) {
+    $('[data-toggle=confirmation]').confirmation({
+        rootSelector: '[data-toggle=confirmation]',
+        title: '¿Eliminar este registro?',
+        buttons: [
+            {
+                "class": 'btn btn-danger',
+                label: 'Si',
+                value: 'Si'
+            },
+            {
+                "class": 'btn btn-primary',
+                label: 'No',
+                cancel: true
+            }
+        ],
+        onConfirm: function (value) {
+            var tabla = $(this).closest('table');
+            var tablaId = tabla.attr('id');
+            if (tablaId == "dtReservaPersona")
+                AppState.filaEnEdicion = false;
+
+            var varTabla = tabla.DataTable();           
+
+            retorno = EliminarRegistro(urlAccion, verboHttp, formulario, $(this).parents('tr').find('td:eq(0)').text().trim());
+            if (retorno == "Ok")
+                varTabla.row($(this).closest('tr')).remove().draw(false);
+        }
+
+    });
+}
 
     function InicializarTablaReportes(tabla) {
 
@@ -118,7 +250,8 @@
                 ],
 
                 "language": {
-                    "url": "//cdn.datatables.net/plug-ins/2.3.5/i18n/es-ES.json"
+                    search: "",
+                    "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
             });
 
@@ -203,7 +336,8 @@ function InicializarTablaConsolidacion(tabla) {
             ],
 
             "language": {
-                "url": "//cdn.datatables.net/plug-ins/2.3.5/i18n/es-ES.json"
+                search: "",
+                "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
             }
         });
 
@@ -215,6 +349,15 @@ function InicializarTablaConsolidacion(tabla) {
         $("#" + formulario).submit(function (event) {
             event.preventDefault();
         });
+
+        $(document).ready(function () {
+            $("#" + formulario).on("keydown", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault(); // evita que se envíe el formulario
+                    return false;
+                }
+            });
+        });
     }
 
 
@@ -225,7 +368,7 @@ function InicializarTablaConsolidacion(tabla) {
             url: urlVista, // Url
             contentType: 'application/x-www-form-urlencoded; charset=utf-8', // 👈 importante
             type: verboHttp,  // Verbo HTTP
-            async: false
+            //async: false
         })
             // Se ejecuta si InicializarTablaReportestodo fue bien.
             .done(function (result) {
@@ -249,7 +392,7 @@ function EjecutarAccionCargaDiv(urlVista, verboHttp, divContenido) {
         url: urlVista, // Url
         contentType: 'application/x-www-form-urlencoded; charset=utf-8', // 👈 importante
         type: verboHttp,  // Verbo HTTP
-        async: false
+        //async: false
     })
         // Se ejecuta si InicializarTablaReportestodo fue bien.
         .done(function (result) {
@@ -266,6 +409,32 @@ function EjecutarAccionCargaDiv(urlVista, verboHttp, divContenido) {
 
         });
 };
+
+function EjecutarAccionCargaPedidosMesero(urlVista, verboHttp, divContenido) {
+
+    $.ajax({
+        url: urlVista, // Url
+        contentType: 'application/x-www-form-urlencoded; charset=utf-8', // 👈 importante
+        type: verboHttp,  // Verbo HTTP
+        global: false,
+        //async: false
+    })
+        // Se ejecuta si InicializarTablaReportestodo fue bien.
+        .done(function (result) {
+            if (result.length > 0) {
+                $('#' + divContenido).html(result);
+            }
+        })
+        // Se ejecuta si se produjo un error.
+        .fail(function (xhr, status, error) {
+            alert(xhr.responseJSON.error);
+        })
+        // Hacer algo siempre, haya sido exitosa o no.
+        .always(function () {
+
+        });
+};
+
 
 function EjecutarConsolidado(urlVista, verboHttp) {
 
@@ -301,7 +470,7 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             data: $('#' + formulario).serialize(),
             contentType: 'application/x-www-form-urlencoded; charset=utf-8', // 👈 importante
             type: verboHttp, // Verbo HTTP
-            async: false
+            //async: false
         })
             // Se ejecuta si todo fue bien.
             .done(function (result) {
@@ -312,7 +481,7 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             })
             // Se ejecuta si se produjo un error.
             .fail(function (xhr, status, error) {
-                alert(error);
+                alert(xhr.responseJSON.error);
             })
             // Hacer algo siempre, haya sido exitosa o no.
             .always(function () {
@@ -389,82 +558,107 @@ function LimpiarFormulario(formulario) {
     });
 }
 
-    function ValidarFormulario(formulario) {
+function ValidarFormulario(formulario) {
+    var totalErrores = 0;
+    var $form = $("#" + formulario);
 
-        var totalErrores = 0
+    $form.find(".requerido").each(function () {
+        let valor = $(this).val();
 
-        $(".requerido").each(function () {
-            if ($(this).val() == "") {
+        if (valor === null || valor.trim() === "") {
+            $(this).addClass("claseerror");
+            totalErrores++;
+        } else {
+            $(this).removeClass("claseerror");
+        }
+    });
+
+    $form.find(".iguales").each(function () {
+        if ($form.find('#Clave').val() !== $form.find('#ConfirmarClave').val()) {
+            $form.find('#Clave').addClass("claseerror");
+            $form.find('#ConfirmarClave').addClass("claseerror");
+            totalErrores++;
+        } else if (totalErrores === 0) {
+            $form.find('#Clave').removeClass("claseerror");
+            $form.find('#ConfirmarClave').removeClass("claseerror");
+        }
+    });
+
+    $form.find(".emailvalido").each(function () {
+        var regex = /[\w-\.]{2,}@([\w-]{2,}\.)*([\w-]{2,}\.)[\w-]{2,4}/;
+        if (regex.test($(this).val().trim())) {
+            $(this).removeClass("claseerror");
+        } else {
+            $(this).addClass("claseerror");
+            totalErrores++;
+        }
+    });
+
+    $form.find(".numero").each(function () {
+        if ($.isNumeric($(this).val().trim())) {
+            $(this).removeClass("claseerror");
+        } else {
+            $(this).addClass("claseerror");
+            totalErrores++;
+        }
+    });
+
+    $form.find(".cedulavalida").each(function () {
+        let tipoDoc = $("#TipoIdentificacion").val();
+
+        if (tipoDoc === "C") {
+            let valor = $(this).val().trim();
+            let $mensajeError = $(this).next(".mensaje-error"); // busca un span junto al input
+
+            // Si no existe el span, lo creamos
+            if ($mensajeError.length === 0) {
+                $mensajeError = $("<span class='mensaje-error'></span>");
+                $(this).after($mensajeError);
+            }
+
+            // Validar longitud y cédula
+            if (valor.length !== 10) {
                 $(this).addClass("claseerror");
+                $mensajeError.text("Cédula debe tener exactamente 10 caracteres");
+                totalErrores++;
+            } else if (!verificarCedula(valor)) {
+                $(this).addClass("claseerror");
+                $mensajeError.text("La Cédula es inválida.");
                 totalErrores++;
             } else {
                 $(this).removeClass("claseerror");
-
-
+                $mensajeError.text(""); // limpiar mensaje
             }
-        });
+        }
+    });
 
+    $form.find(".rucvalido").each(function () {
+        let tipoDoc = $("#TipoIdentificacion").val();
 
+        if (tipoDoc === "R") {
+            let valor = $(this).val().trim();
+            let $mensajeError = $(this).next(".mensaje-error");
 
-        $(".iguales").each(function () {
-            if ($('#Clave').val() != $('#ConfirmarClave').val()) {
-                //alert("Error Correo Electronico Diferente");            
-                $('#Clave').addClass("claseerror");
-                $('#ConfirmarClave').addClass("claseerror");
-                totalErrores++;
-            } else if (totalErrores == 0) {
-                $('#Clave').removeClass("claseerror");
-                $('#ConfirmarClave').removeClass("claseerror");
+            // Si no existe el span, lo creamos
+            if ($mensajeError.length === 0) {
+                $mensajeError = $("<span class='mensaje-error'></span>");
+                $(this).after($mensajeError);
             }
-        });
 
-
-
-
-
-        $(".emailvalido").each(function () {
-
-            var regex = /[\w-\.]{2,}@([\w-]{2,}\.)*([\w-]{2,}\.)[\w-]{2,4}/;
-
-            if (regex.test($(this).val().trim())) {
-                $(this).removeClass("claseerror");
-            } else {
+            // Validar longitud y cédula
+            if (valor.length !== 13) {
                 $(this).addClass("claseerror");
-                totalErrores++;
-            }
-
-        });
-
-
-        $(".numero").each(function () {
-
-            if ($.isNumeric($(this).val().trim())) {
-                $(this).removeClass("claseerror");
-            } else {
-                $(this).addClass("claseerror");
-                totalErrores++;
-            }
-
-        });
-
-
-
-
-
-        $(".cedulavalida").each(function () {
-            if (!verificarCedula($(this).val())) {
-                $(this).addClass("claseerror");
+                $mensajeError.text("RUC debe tener exactamente 13 caracteres");
                 totalErrores++;
             } else {
                 $(this).removeClass("claseerror");
+                $mensajeError.text(""); // limpiar mensaje
             }
-        });
+        }
+    });
 
-        if (totalErrores > 0)
-            return false;
-        else
-            return true;
-    }
+    return totalErrores === 0;
+}
 
 
 
@@ -497,7 +691,7 @@ function ConsultarReservacioIdentificacion(urlVista, verboHttp, formulario) {
     if ($('#Identificacion').val() == '')
         return;
 
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
     if (response != undefined) {
         $('#ReservacionPersonaId').val(response.reservacionPersona[response.reservacionPersona.length - 1].id);
         $('#ReservacionPersonaIdOrden').val(response.reservacionPersona[response.reservacionPersona.length - 1].id);
@@ -520,23 +714,24 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
     if ($('#Identificacion').val() == '')
         return;
 
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
     if (response != undefined) {
         $('#RepresentanteId').val(response.id);
-        $('#Apellidos').val(response.apellido);
-        $('#Nombres').val(response.nombre);
+        $('#Apellido').val(response.apellido);
+        $('#Nombre').val(response.nombre);
         $('#Telefono').val(response.telefono);
         $('#Email').val(response.email);
+        $('#TipoIdentificacion').val(response.tipoIdentificacion);
         if ($('#Direccion') != undefined)
             $('#Direccion').val(response.direccion);
         if ($('#PersonaId') != undefined)
             $('#PersonaId').val(response.id);
     } else {
-        $('#RepresentanteId').val('');
-        $('#Apellidos').val('');
-        $('#Nombres').val('');
+        $('#RepresentanteId').val('0');
+        $('#Apellido').val('');
+        $('#Nombre').val('');
         $('#Telefono').val('');
-        $('#email').val('');
+        $('#Email').val('');
         if ($('#Direccion') != undefined)
             $('#Direccion').val('');
         if ($('#PersonaId') != undefined)
@@ -549,11 +744,16 @@ function ConsultarDatosPorCedulaGrid(urlVista, verboHttp, formulario, control) {
     if (control.value == "")
         return;
 
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
     if (response != undefined) {
         actualizarFilaConRespuesta($(control).closest("tr"), response);
-        filaEnEdicion = false;
-    } 
+        InicializarDataToggleConfirmation();
+        AppState.filaEnEdicion = false;
+    } else {
+        $('#Identificacion').val(control.value);
+        $('#modalPersona').modal('show');
+
+    }
 } 
 
 function actualizarFilaConRespuesta(fila, data) {
@@ -566,8 +766,17 @@ function actualizarFilaConRespuesta(fila, data) {
     fila.find('td').eq(3).html('<span>' + data.apellido + '</span>');
     fila.find('td').eq(4).html('<span>' + data.telefono + '</span>');
     fila.find('td').eq(5).html('<span><button type="button" class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" onclick="return false;" title="Invitado" style="cursor: default;"><i class="fal fa-eye"></i></button></span>');
-
     fila.find('td').eq(6).html(`
+                <a class="btn btn-success btn-icon rounded-circle waves-effect waves-themed toggle-btn"
+                    data-id=` + data.id + `
+                    data-current-state="true"
+                    href="javascript:void(0)"
+                    onclick="RegistroCover(this, ` + data.id + `)"
+                    role="button">
+                    <i class="fal fa-edit"></i>
+                </a>
+            `);
+    fila.find('td').eq(7).html(`
                 <a class="btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn"
                     data-id=` + data.id + `
                     data-current-state="false"
@@ -578,13 +787,13 @@ function actualizarFilaConRespuesta(fila, data) {
                 </a>
             `);
 
-    fila.find('td').eq(7).html(`
+    fila.find('td').eq(8).html(`
                 <a class="btn btn-danger btn-block btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
                     <i class="fal fa-times"></i>
                 </a>
             `);
 
-    filaEnEdicion = false;
+    AppState.filaEnEdicion = false;
 }
 
 function CambioEstadoRegistro(urlAccion, verboHttp, id, estado, formulario) {
@@ -592,7 +801,7 @@ function CambioEstadoRegistro(urlAccion, verboHttp, id, estado, formulario) {
     $('#Id').val(id);
     $('#EstadoCatalogoDetalle').val(estado);
 
-    return EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
+    return EjecutarAccionRetornoEstados(urlAccion, verboHttp, formulario);
 }
 
 function RegistrarParqueadero(urlAccion, verboHttp, id, estado, formulario) {
@@ -600,11 +809,21 @@ function RegistrarParqueadero(urlAccion, verboHttp, id, estado, formulario) {
     $('#ReservacionPersonaId').val(id);
     $('#Parqueadero').val(estado);
 
-    return EjecutarAccionRetorno(urlAccion, verboHttp, formulario);
+    return EjecutarAccionRetornoEstados(urlAccion, verboHttp, formulario);
 }
 
+function RegistrarCover(urlAccion, verboHttp, id, estado, formulario) {
 
-function EjecutarAccionRetorno(urlVista, verboHttp, formulario) {
+    $('#CoverReservacionPersonaId').val(id);
+    $('#Cover').val(estado);
+
+    return EjecutarAccionRetornoEstados(urlAccion, verboHttp, formulario);
+}
+
+function EjecutarAccionRetorno(urlVista, verboHttp, formulario, asincronico) {
+
+    if (asincronico == undefined)
+        asincronico = true;
 
     var dtoRespuesta;
 
@@ -612,7 +831,7 @@ function EjecutarAccionRetorno(urlVista, verboHttp, formulario) {
         url: urlVista, // Url
         type: verboHttp,  // Verbo HTTP
         data: $('#' + formulario).serialize(),
-        async: false,
+        async: asincronico,
     })
         // Se ejecuta si InicializarTablaReportestodo fue bien.
         .done(function (result) {
@@ -629,6 +848,32 @@ function EjecutarAccionRetorno(urlVista, verboHttp, formulario) {
         });
     return dtoRespuesta;
 };
+
+function EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario) {
+
+    var dtoRespuesta;
+
+    $.ajax({
+        url: urlVista, // Url
+        type: verboHttp,  // Verbo HTTP
+        data: $('#' + formulario).serialize(),
+        async: false,
+    })
+        .done(function (result) {
+            dtoRespuesta = result;
+
+        })
+        // Se ejecuta si se produjo un error.
+        .fail(function (xhr, status, error) {
+            alert(xhr.responseJSON.error);
+        })
+        // Hacer algo siempre, haya sido exitosa o no.
+        .always(function () {
+
+        });
+    return dtoRespuesta;
+};
+
 
 function toggleEstado(button, id) {
     // Determinar el nuevo estado
@@ -669,7 +914,12 @@ function toggleEstado(button, id) {
 
 function EliminarRegistro(urlAccion, verboHttp, formulario, id) { 
     $("#Id").val(id);
-    EjecutarAccionFormulario(urlAccion, verboHttp, formulario);
+
+    if (!ValidarFormulario(formulario)) {
+        return false;
+    }
+
+    return EjecutarAccionRetorno(urlAccion, verboHttp, formulario, false);
 }
 
 function toggleEstadoSalida(button, id) {
@@ -734,6 +984,36 @@ function RegistroParqueadero(button, id) {
 
 }
 
+function RegistroCover(button, id) {
+    // Determinar el nuevo estado
+    const currentState = button.getAttribute('data-current-state');
+    const newState = currentState === 'true' ? 'false' : 'true';
+
+    var respuesta = RegistrarCover('../../Operacion/Reservacion/RegistrarCover/' + id,
+        'PUT', id, newState, 'frCover');
+
+    if (respuesta != "Ok") {
+        return;
+    }
+
+    // Actualizar inmediatamente el atributo
+    button.setAttribute('data-current-state', newState);
+
+    // Cambiar la apariencia del botón inmediatamente (feedback visual)
+    if (newState === 'false') {
+        // Cambiar a estado "Registrado"
+        button.className = 'btn btn-dark btn-icon rounded-circle waves-effect waves-themed toggle-btn';
+        button.innerHTML = '<i class="fal fa-times"></i>';
+        button.setAttribute('data-current-state', 'false');
+    } else {
+        // Cambiar a estado "Admitido"
+        button.className = 'btn btn-success btn-icon rounded-circle waves-effect waves-themed toggle-btn';
+        button.innerHTML = '<i class="fal fa-edit"></i>';
+        button.setAttribute('data-current-state', 'true');
+    }
+
+}
+
 /// inicia filtrado de productos
 
 let productosSeleccionados = [];
@@ -765,6 +1045,80 @@ function vincularEventos() {
 // ============================================
 // FUNCIONES DE PRODUCTOS (MÓDULO IZQUIERDO)
 // ============================================
+
+function filtrarProductosLocalmente(filtro) {
+    const items = $('.producto-card');
+    let visibles = 0;
+
+    // Guardar referencia al contenedor original si no existe
+    if (typeof filtrarProductosLocalmente.contenedorOriginal === 'undefined') {
+        filtrarProductosLocalmente.contenedorOriginal = $('#listaProductos').html();
+    }
+
+    items.each(function () {
+        const nombre = $(this).data('nombre').toLowerCase();
+        const codigo = $(this).data('codigo').toLowerCase();
+        const busqueda = filtro.toLowerCase();
+
+        if (filtro === '' || nombre.includes(busqueda) || codigo.includes(busqueda)) {
+            $(this).closest('.poductofiltroBuscar').show();
+            visibles++;
+        } else {
+            $(this).closest('.poductofiltroBuscar').hide();
+        }
+    });
+
+    actualizarContadorProductos(visibles);
+
+    // Mostrar mensaje de "no resultados" sin reemplazar el contenido
+    if (visibles === 0 && filtro !== '') {
+        // Primero, ocultar todos los productos
+        $('.poductofiltroBuscar').hide();
+
+        // Crear o mostrar el mensaje de no resultados
+        let $mensaje = $('#mensajeNoResultados');
+
+        if ($mensaje.length === 0) {
+            // Crear el mensaje si no existe
+            $mensaje = $(`
+                <div id="mensajeNoResultados" class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No se encontraron productos</h5>
+                    <p class="text-muted">No hay resultados para "${filtro}"</p>
+                    <button class="btn btn-outline-primary btn-sm" onclick="limpiarBusqueda()">
+                        <i class="fas fa-redo"></i> Limpiar búsqueda
+                    </button>
+                </div>
+            `);
+            $('#listaProductos').append($mensaje);
+        } else {
+            // Actualizar el mensaje existente
+            $mensaje.find('p.text-muted').text(`No hay resultados para "${filtro}"`);
+            $mensaje.show();
+        }
+    } else {
+        // Ocultar mensaje de no resultados si existe
+        $('#mensajeNoResultados').hide();
+    }
+}
+
+function limpiarBusqueda() {
+    $('#filtroNombre').val('');
+
+    // Restaurar todos los productos y ocultar mensaje
+    $('.poductofiltroBuscar').show();
+    $('#mensajeNoResultados').hide();
+
+    // Actualizar estado del filtro
+    $('#estadoFiltro').html(`
+        <i class="fas fa-eye"></i> 
+        Mostrando todos los productos
+    `);
+
+    actualizarContadorProductos();
+}
+
+// Modificar también la función buscarProductos para mejor manejo
 function buscarProductos() {
     const filtro = $('#filtroNombre').val().trim();
 
@@ -775,19 +1129,18 @@ function buscarProductos() {
     // Actualizar estado del filtro
     if (filtro) {
         $('#estadoFiltro').html(`
-                    <i class="fas fa-filter"></i> 
-                    Filtrando por: <strong>"${filtro}"</strong>
-                `);
+            <i class="fas fa-filter"></i> 
+            Filtrando por: <strong>"${filtro}"</strong>
+        `);
     } else {
         $('#estadoFiltro').html(`
-                    <i class="fas fa-eye"></i> 
-                    Mostrando todos los productos
-                `);
+            <i class="fas fa-eye"></i> 
+            Mostrando todos los productos
+        `);
     }
 
-    // Simular búsqueda (en producción harías AJAX)
+    // Filtrar productos
     setTimeout(() => {
-        // Filtrar productos localmente
         filtrarProductosLocalmente(filtro);
 
         // Ocultar loading
@@ -796,50 +1149,16 @@ function buscarProductos() {
     }, 100);
 }
 
-function filtrarProductosLocalmente(filtro) {
-    const items = $('.producto-card');
-    let visibles = 0;
-
-    items.each(function () {
-        const nombre = $(this).data('nombre').toLowerCase();
-        const codigo = $(this).data('codigo').toLowerCase();
-        const busqueda = filtro.toLowerCase();
-
-        if (filtro === '' || nombre.startsWith(busqueda) || codigo.startsWith(busqueda)) {
-            $(this).closest('.poductofiltroBuscar').show();
-            visibles++;
-        } else {
-            $(this).closest('.poductofiltroBuscar').hide();
-        }
-    });
-
-    actualizarContadorProductos(visibles);
-
-    if (visibles === 0 && filtro !== '') {
-        $('#listaProductos').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No se encontraron productos</h5>
-                <p class="text-muted">No hay resultados para "${filtro}"</p>
-                <button class="btn btn-outline-primary btn-sm" onclick="limpiarBusqueda()">
-                    <i class="fas fa-redo"></i> Limpiar búsqueda
-                </button>
-            </div>
-        `);
-    }
-}
-
-
-function limpiarBusqueda() {
-    $('#filtroNombre').val('');
-    buscarProductos();
-}
-
+// Agregar también esta función para restablecer cuando se recarga
 function recargarProductos() {
-    // Simular recarga
-    $('#listaProductos').fadeOut(300, function () {
-        $(this).fadeIn(300);
-    });
+    // Limpiar búsqueda primero
+    limpiarBusqueda();
+
+    // Limpiar el caché del contenedor original
+    delete filtrarProductosLocalmente.contenedorOriginal;
+
+    // Recargar la página o hacer AJAX para obtener productos actualizados
+    location.reload(); // O hacer una petición AJAX
 
     // Mostrar notificación
     mostrarNotificacion('Productos actualizados', 'success');
@@ -1156,7 +1475,20 @@ function finalizarSeleccion() {
 
 }
 
-function guardarPedidoDetalle() {
+function guardarPedidoDetalle(formulario) {
+
+
+    if (!ValidarFormulario(formulario)) {
+        return false;
+    }
+
+    if ($("#ReservacionPersonaIdOrden").val() == "") {
+        let fila = $("#dtGenerico tbody tr:first td:first").closest("tr");
+        fila.addClass("claseerror");
+        return;
+    } else {
+        $(this).removeClass("claseerror");
+    }
 
     // Preparar datos para enviar
     const datosEnvio = productosSeleccionados.map(p => ({
@@ -1486,7 +1818,7 @@ function EntregarPedido(urlVista, verboHttp, formulario, itemId, status, clicked
     $('#Id').val(itemId);
     $('#Entregado').val(status);
 
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
 
     if (response == "Ok") {
         $(clickedElement).closest("tr").remove();
@@ -1494,12 +1826,24 @@ function EntregarPedido(urlVista, verboHttp, formulario, itemId, status, clicked
 
 }
 
+function GuardarPersonaGrid(urlVista, verboHttp, formulario) {
+
+    if (!ValidarFormulario(formulario)) {
+        return false;
+    }
+
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
+    cerrarModalYBackdrop("modalPersona");
+    AppState.filaEnEdicion = false;
+    EjecutarAccion('../../Operacion/Reservacion/DetalleAdmision/' + $('#IdReservacion').val(), 'get');
+}
+
 // Actualizar estado de un item
 function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, clickedElement) {
     $('#Id').val(itemId);
     $('#Estado').val(status);
 
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
 
     // Encontrar la fila del item
     const row = clickedElement.closest('tr');
@@ -1761,4 +2105,474 @@ function ActualizarPerfilMesero(urlVista, verboHttp, formulario) {
 
     }
 
+}
+
+
+
+
+
+/************************************************************************* */
+/*************  AGREGAR CUENTAS ***************/
+
+// Variables globales
+let personasSeleccionadas = [];
+let totalSaldo = 0;
+
+// Inicializar contadores
+actualizarContadoresCuenta();
+actualizarEstadoBotonProcesarCuenta();
+
+// Actualizar contadores
+function actualizarContadoresCuenta() {
+    const totalDisponibles = 5;
+    const seleccionadas = personasSeleccionadas.length;
+    const disponibles = totalDisponibles - seleccionadas;
+
+    $('#contadorDisponibles').text(disponibles);
+    $('#contadorSeleccionadasHeader').text(seleccionadas);
+    $('#contadorSeleccionadas').text(seleccionadas);
+
+    // Actualizar total de saldo
+    totalSaldo = personasSeleccionadas.reduce((sum, persona) => sum + persona.saldo, 0);
+    const saldoClass = totalSaldo >= 0 ? 'text-success' : 'text-danger';
+    $('#totalSaldo').html(`Total: <span class="${saldoClass}">${totalSaldo.toLocaleString('es-ES', { style: 'currency', currency: 'USD' })}</span>`);
+}
+
+// Filtro de personas
+$('#filtroPersonas').on('keyup', function () {
+    const valor = $(this).val().toLowerCase();
+    let visibles = 0;
+
+    $('#tablaPersonas tbody tr').each(function () {
+        const textoFila = $(this).text().toLowerCase();
+        const isVisible = textoFila.indexOf(valor) > -1;
+        $(this).toggle(isVisible);
+        if (isVisible) visibles++;
+    });
+
+    $('#infoFiltro').text(`Mostrando ${visibles} de 10 personas`);
+});
+
+// Agrupar cuenta individual
+$(document).on('click', '.btn-agrupar-cuenta', function () {
+    const $btn = $(this);
+
+    // Si ya está deshabilitado (ya agregado), no hacer nada
+    if ($btn.prop('disabled')) {
+        return;
+    }
+
+    const id = parseInt($btn.data('id'));
+    const nombre = $btn.data('nombre');
+    const cuenta = $btn.data('cuenta');
+    const saldo = parseFloat($btn.data('saldo'));
+    const email = $btn.data('email');
+
+    // Verificar si ya está en la lista
+    if (personasSeleccionadas.some(p => p.id === id)) {
+        mostrarNotificacionCuenta(`"${nombre}" ya está en el panel`, 'warning');
+        return;
+    }
+
+    // Agregar a la lista
+    personasSeleccionadas.push({
+        id: id,
+        nombre: nombre,
+        cuenta: cuenta,
+        saldo: saldo,
+        email: email
+    });
+
+    // Actualizar UI del botón
+    $btn
+        .removeClass('btn-outline-primary')
+        .addClass('btn-success')
+        .prop('disabled', true)
+        .html('<i class="fas fa-check me-1"></i>Agregado');
+
+    // Marcar la fila como agregada
+    $btn.closest('tr').addClass('persona-agregada');
+
+    // Actualizar panel derecho
+    actualizarPanelDerecho();
+
+    // Mostrar notificación
+    mostrarNotificacionCuenta(`"${nombre}" agregado`, 'success');
+});
+
+// Eliminar persona del panel derecho (event delegation)
+$(document).on('click', '.btn-eliminar', function () {
+    const $btn = $(this);
+    const id = parseInt($btn.data('id'));
+    const nombre = $btn.data('nombre');
+
+    // Eliminar de la lista
+    personasSeleccionadas = personasSeleccionadas.filter(p => p.id !== id);
+
+    // Reactivar botón en el panel izquierdo
+    const $btnIzquierdo = $(`.btn-agrupar-cuenta[data-id="${id}"]`);
+    if ($btnIzquierdo.length) {
+        $btnIzquierdo
+            .removeClass('btn-success')
+            .addClass('btn-outline-primary')
+            .prop('disabled', false)
+            .html('<i class="fas fa-plus me-1"></i>Agregar');
+    }
+
+    // Quitar clase de persona agregada
+    $(`.persona-disponible[data-id="${id}"]`).removeClass('persona-agregada');
+
+    // Actualizar panel derecho
+    actualizarPanelDerecho();
+
+    // Mostrar notificación
+    mostrarNotificacionCuenta(`"${nombre}" eliminado`, 'info');
+});
+
+// Limpiar toda la selección
+$('#btnLimpiarTodo').on('click', function () {
+    if (personasSeleccionadas.length === 0) {
+        mostrarNotificacionCuenta('No hay cuentas para limpiar', 'info');
+        return;
+    }
+
+    if (confirm(`¿Eliminar ${personasSeleccionadas.length} cuenta(s) seleccionada(s)?`)) {
+        // Reactivar todos los botones en el panel izquierdo
+        $('.btn-agrupar-cuenta')
+            .removeClass('btn-success')
+            .addClass('btn-outline-primary')
+            .prop('disabled', false)
+            .html('<i class="fas fa-plus me-1"></i>Agregar');
+
+        // Quitar clase de persona agregada
+        $('.persona-disponible').removeClass('persona-agregada');
+
+        // Limpiar lista
+        personasSeleccionadas = [];
+
+        // Actualizar panel derecho
+        actualizarPanelDerecho();
+
+        mostrarNotificacionCuenta('Todas las cuentas eliminadas', 'success');
+    }
+});
+
+// Actualizar panel derecho
+function actualizarPanelDerecho() {
+    actualizarContadoresCuenta();
+    actualizarEstadoBotonProcesarCuenta();
+
+    const $panelSeleccionadas = $('#panelSeleccionadas');
+
+    if (personasSeleccionadas.length === 0) {
+        // Mostrar panel vacío
+        $panelSeleccionadas.html(`
+                        <div class="h-100 d-flex flex-column justify-content-center align-items-center p-4">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-inbox text-muted fs-1 opacity-50 mb-3"></i>
+                                <h6 class="text-muted mb-2">No hay cuentas seleccionadas</h6>
+                                <p class="text-muted small mb-0">Usa los botones "Agregar" para incluir cuentas</p>
+                            </div>
+                        </div>
+                    `);
+        return;
+    }
+
+    // Generar tabla de personas seleccionadas
+    let tablaHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="tablaSeleccionadas">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Cuenta</th>
+                                    <th class="text-end pe-3" style="width: 120px;">Saldo</th>
+                                    <th class="text-end pe-3" style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+    personasSeleccionadas.forEach(persona => {
+        tablaHTML += `
+                        <tr class="persona-seleccionada align-middle">
+                            <td>
+                                <div class="fw-semibold small">${persona.nombre}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    <i class="fas fa-envelope me-1"></i>${persona.email}
+                                </div>
+                                <div class="mt-1">
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25"
+                                          style="font-size: 0.7rem;">
+                                        ${persona.cuenta}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="fw-bold ${persona.saldo >= 0 ? 'text-success' : 'text-danger'}" style="font-size: 0.9rem;">
+                                    ${persona.saldo.toLocaleString('es-ES', { style: 'currency', currency: 'USD' })}
+                                </div>
+                            </td>
+                            <td class="text-end pe-3">
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar"
+                                        style="height: 24px; width: 24px; padding: 0; font-size: 0.7rem;"
+                                        data-id="${persona.id}"
+                                        data-nombre="${persona.nombre}"
+                                        title="Eliminar">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+    });
+
+    const saldoTotal = personasSeleccionadas.reduce((sum, p) => sum + p.saldo, 0);
+    const saldoClass = saldoTotal >= 0 ? 'text-success' : 'text-danger';
+
+    tablaHTML += `
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold small">Resumen</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            ${personasSeleccionadas.length} cuenta(s) seleccionada(s)
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="fw-bold ${saldoClass}">
+                                            ${saldoTotal.toLocaleString('es-ES', { style: 'currency', currency: 'USD' })}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                            Saldo total
+                                        </div>
+                                    </td>
+                                    <td class="pe-3"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>`;
+
+    $panelSeleccionadas.html(tablaHTML);
+}
+
+// Actualizar estado del botón de procesar
+function actualizarEstadoBotonProcesarCuenta() {
+    const tieneSeleccionadas = personasSeleccionadas.length > 0;
+    const modoSeleccionado = $('#modoPago').val() !== '';
+    const $btnProcesar = $('#btnProcesar');
+
+    $btnProcesar.prop('disabled', !(tieneSeleccionadas && modoSeleccionado));
+
+    if (!modoSeleccionado && tieneSeleccionadas) {
+        $btnProcesar.attr('title', 'Selecciona un modo de pago para continuar');
+    } else {
+        $btnProcesar.removeAttr('title');
+    }
+}
+
+// Validar selección de modo de pago
+$('#modoPago').on('change', function () {
+    actualizarEstadoBotonProcesarCuenta();
+});
+
+// Función para mostrar notificaciones
+function mostrarNotificacionCuenta(mensaje, tipo) {
+    // Eliminar notificaciones anteriores
+    $('.notificacion-flotante').remove();
+
+    const colores = {
+        'success': '#198754',
+        'danger': '#dc3545',
+        'warning': '#ffc107',
+        'info': '#0dcaf0'
+    };
+
+    const iconos = {
+        'success': 'fa-check-circle',
+        'danger': 'fa-exclamation-circle',
+        'warning': 'fa-exclamation-triangle',
+        'info': 'fa-info-circle'
+    };
+
+    const notificacion = $(`
+                    <div class="notificacion-flotante position-fixed"
+                         style="top: 70px; right: 20px; z-index: 1060;">
+                        <div class="alert alert-${tipo} alert-dismissible fade show shadow-sm"
+                             role="alert" style="max-width: 300px; font-size: 0.85rem; border-left: 5px solid ${colores[tipo]};">
+                            <div class="d-flex align-items-center">
+                                <i class="fas ${iconos[tipo]} me-2"></i>
+                                <span class="flex-grow-1">${mensaje}</span>
+                                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+                            </div>
+                        </div>
+                    </div>
+                `);
+
+    $('body').append(notificacion);
+
+    // Auto-eliminar después de 3 segundos
+    setTimeout(() => {
+        notificacion.find('.alert').alert('close');
+        setTimeout(() => notificacion.remove(), 150);
+    }, 3000);
+}
+
+// Inicializar tooltips de Bootstrap si está disponible
+if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+    $('[title]').each(function () {
+        new bootstrap.Tooltip(this, {
+            trigger: 'hover'
+        });
+    });
+}
+
+
+//*********************************************************************** */
+//  AGREGAR INVITADOS *******************************/
+
+
+function InicializarTablaPersonas() {
+    console.log('Inicializando tabla de personas...');
+
+    // Agregar nueva fila
+    $('#btnAgregarFila').off('click').on('click', function () {
+        if (AppState.filaEnEdicion) {
+            alert('Ya hay una fila en edición. Guarda o cancela primero.');
+            return;
+        }
+
+        var template = $('#templateNuevaFila').html();
+        $('#tblPersonas').append(template);
+        InicializarDataToggleConfirmation();
+
+        AppState.filaEnEdicion = true;
+
+        // Enfocar el primer campo
+        setTimeout(function () {
+            $('#tblPersonas tr[data-nuevo="true"]').find('input').first().focus();
+        }, 100);
+    });
+
+    // Guardar nueva fila
+    $(document).off('click', '.btn-guardar-nuevo').on('click', '.btn-guardar-nuevo', function () {
+        var fila = $(this).closest('tr');
+        var datos = obtenerDatosFila(fila);
+
+        // Validar campos requeridos
+        if (!validarDatos(datos)) {
+            alert('Por favor complete todos los campos requeridos');
+            return;
+        }
+
+        // Deshabilitar botones durante el guardado
+        var $btn = $(this);
+        $btn.prop('disabled', true);
+        fila.find('.btn-cancelar').prop('disabled', true);
+
+        // Enviar datos por AJAX
+        $.ajax({
+            url: '@Url.Action("CrearReservacionPersona", "TuControlador")',
+            type: 'POST',
+            data: {
+                Identificacion: datos.identificacion,
+                Nombre: datos.nombre,
+                Apellido: datos.apellido,
+                Telefono: datos.telefono,
+                Rol: datos.rol,
+                ReservacionId: 1
+            },
+            headers: {
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    actualizarFilaConRespuesta(fila, response.data);
+                    convertirFilaAVisualizacion(fila);
+                    AppState.filaEnEdicion = false;
+                    alert('Persona agregada exitosamente');
+                } else {
+                    alert('Error: ' + response.message);
+                    $btn.prop('disabled', false);
+                    fila.find('.btn-cancelar').prop('disabled', false);
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error al guardar: ' + error);
+                $btn.prop('disabled', false);
+                fila.find('.btn-cancelar').prop('disabled', false);
+            }
+        });
+    });
+
+    // Cancelar nueva fila
+    $(document).off('click', '.btn-cancelar').on('click', '.btn-cancelar', function () {
+        $(this).closest('tr').remove();
+        AppState.filaEnEdicion = false;
+    });
+
+    // Eliminar fila existente
+    $(document).off('click', '.btn-eliminar').on('click', '.btn-eliminar', function () {
+        if (!confirm('¿Está seguro de eliminar esta persona?')) {
+            return;
+        }
+
+        var fila = $(this).closest('tr');
+        var id = fila.data('id');
+
+        $.ajax({
+            url: '@Url.Action("EliminarReservacionPersona", "TuControlador")/' + id,
+            type: 'DELETE',
+            headers: {
+                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    fila.remove();
+                    alert('Persona eliminada exitosamente');
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error al eliminar: ' + error);
+            }
+        });
+    });
+
+}
+
+// Funciones auxiliares
+function obtenerDatosFila(fila) {
+    return {
+        identificacion: fila.find('[data-field="identificacion"]').val(),
+        nombre: fila.find('[data-field="nombre"]').val(),
+        apellido: fila.find('[data-field="apellido"]').val(),
+        telefono: fila.find('[data-field="telefono"]').val(),
+        rol: fila.find('[data-field="rol"]').val()
+    };
+}
+
+function validarDatos(datos) {
+    if (!datos.identificacion || datos.identificacion.trim() === '') return false;
+    if (!datos.nombre || datos.nombre.trim() === '') return false;
+    if (!datos.apellido || datos.apellido.trim() === '') return false;
+    if (!datos.rol || datos.rol.trim() === '') return false;
+    return true;
+}
+
+function convertirFilaAVisualizacion(fila) {
+    fila.find('.campo-editable').each(function () {
+        var valor = $(this).val();
+        $(this).replaceWith('<span>' + valor + '</span>');
+    });
+}
+
+function GuardarReservaPublico(urlVista, verboHttp, formulario){ 
+    var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
+    alert("Los datos han sido guardados correctamente.");
+    LimpiarFormulario(formulario);
+}
+
+function GuardarAsistenciaPublico(urlVista, verboHttp, formulario) {
+    var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
+    alert("Los datos han sido guardados correctamente.");
+    LimpiarFormulario(formulario);
 }

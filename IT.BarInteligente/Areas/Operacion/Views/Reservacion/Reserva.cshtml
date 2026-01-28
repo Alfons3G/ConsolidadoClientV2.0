@@ -41,9 +41,6 @@
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="Id">Id</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">@@</span>
-                                </div>
                                 <input type="text"
                                        id="Id"
                                        name="Id"
@@ -58,7 +55,7 @@
                         <div class="form-group col-md-3 mb-2">
                             <label class="form-label" for="Fecha">Fecha Reserva</label>
                             <div class="input-group">
-                                <input type="text" id="Fecha" name="Fecha" class="form-control" value="@Html.DisplayFor(model => model.Fecha)">
+                                <input type="text" id="Fecha" name="Fecha" class="form-control requerido" value="@Html.DisplayFor(model => model.Fecha)">
                             </div>
                         </div>
                         <div class="form-group col-md-3 mb-2">
@@ -69,7 +66,7 @@
                                        name="Hora"
                                        type="time"
                                        step="1"
-                                required value="@Html.DisplayFor(model => model.Hora)">
+                                       class="requerido" value="@Html.DisplayFor(model => model.Hora)">
                             </div>
                             <span>(La Reserva será válida hasta una hora después)</span>
                         </div>
@@ -80,13 +77,10 @@
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="TipoIdentificacion">Tipo Identificación</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
-                                </div>
-                                <select name="TipoDocumento" id="TipoIdentificacion" class="form-control requerido">
-                                    <option value="C" @@(personaRol1.TipoIdentificacion= ="C" ? "selected" : "" )>Cédula</option>
-                                    <option value="P" @@(personaRol1.TipoIdentificacion= ="P" ? "selected" : "" )>Pasaporte</option>
-                                    <option value="R" @@(personaRol1.TipoIdentificacion= ="R" ? "selected" : "" )>RUC</option>
+                                <select name="TipoIdentificacion" id="TipoIdentificacion" class="form-control requerido">
+                                    <option value="C" @(Model?.ReservacionPersona?[0].Persona.TipoIdentificacion == "C" ? "selected" : "")>Cédula</option>
+                                    <option value="R" @(Model?.ReservacionPersona?[0].Persona.TipoIdentificacion == "R" ? "selected" : "")>RUC</option>
+                                    <option value="P" @(Model?.ReservacionPersona?[0].Persona.TipoIdentificacion == "P" ? "selected" : "")>Pasaporte</option>
                                 </select>
                             </div>
                         </div>
@@ -94,53 +88,38 @@
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="Identificacion">Identificación</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
-                                </div>
                                 <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido" minlength="2" maxlength="250" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Identificacion)" onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
-                                <input type="text" id="RepresentanteId" name="RepresentanteId" class="form-control requerido" minlength="2" maxlength="20" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Id)">
+                                <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control" minlength="2" maxlength="20" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Id)">
                             </div>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group col-md-6 mb-4">
+                            <label class="form-label" for="Nombres">Nombres</label>
+                            <div class="input-group">
+                                <input type="text" id="Nombre" name="Nombre" class="form-control requerido" aria-label="Nombres" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(personaRol1 => personaRol1.ReservacionPersona[0].Persona.Nombre)">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="Apellidos">Apellidos</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
-                                </div>
-                                <input type="text" id="Apellidos" name="Apellidos" class="form-control requerido" aria-label="Apellidos" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(personaRol1 => personaRol1.ReservacionPersona[0].Persona.Nombre)">
+                                <input type="text" id="Apellido" name="Apellido" class="form-control requerido" aria-label="Apellidos" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(personaRol1 => personaRol1.ReservacionPersona[0].Persona.Apellido)">
                             </div>
                         </div>
 
-                        <div class="form-group col-md-6 mb-4">
-                            <label class="form-label" for="Nombres">Nombres</label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
-                                </div>
-                                <input type="text" id="Nombres" name="Nombres" class="form-control requerido" aria-label="Nombres" aria-describedby="basic-addon1" minlength="2" maxlength="250" value="@Html.DisplayFor(personaRol1 => personaRol1.ReservacionPersona[0].Persona.Apellido)">
-                            </div>
-                        </div>
                     </div>
                                                           
                     <div class="form-row">
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="Telefono">Tel&eacute;fono</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fal fa-blackberry fs-xl"></i></span>
-                                </div>
                                 <input type="text" id="Telefono" name="Telefono" class="form-control requerido numeroTelefono" aria-label="TelefonoCelular" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Telefono)" />
                             </div>
                         </div>
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="email">Correo Electr&oacute;nico</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-envelope-letter fs-xl"></i></span>
-                                </div>
                                 <input type="email" id="Email" name="Email" class="form-control requerido emailvalido" aria-label="email" aria-describedby="basic-addon1" minlength="2" maxlength="50" value="@Html.DisplayFor(model => model.ReservacionPersona[0].Persona.Email)" />
 
                             </div>
@@ -151,18 +130,12 @@
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="TotalIntegrantes">Total Asistentes (Incluye Representante)</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fal fa-blackberry fs-xl"></i></span>
-                                </div>
                                 <input type="text" id="TotalIntegrantes" name="TotalIntegrantes" class="form-control requerido numeroTelefono" aria-label="TelefonoCelular" aria-describedby="basic-addon1" minlength="2" maxlength="10" value="@Html.DisplayFor(model => model.TotalIntegrantes)" />
                             </div>
                         </div>
                         <div class="form-group col-md-6 mb-4">
                             <label class="form-label" for="Observaciones">Seguimiento</label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="ni ni-user fs-xl"></i></span>
-                                </div>
                                 <textarea id="Observaciones" name="Observaciones" cols="4" class="form-control " aria-label="Observaciones" aria-describedby="basic-addon1" minlength="2" maxlength="250">@Html.DisplayFor(model => model.Observaciones)</textarea>
                             </div>
                         </div>

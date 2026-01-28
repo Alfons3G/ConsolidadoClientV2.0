@@ -30,19 +30,25 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         public async Task<IActionResult> CodigoQr()
         {
 
-            DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            DtoReservacionPersona dtoReservacionPersona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacionPersona>(mEUsuario.PersonaId, "Reservaciones/ConsultarCodigoQr");
+            int personaId = ((DtoUsuario)ViewBag.UsuarioLogin).PersonaId;
+            DtoReservacionPersona dtoReservacionPersona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacionPersona>(personaId, "Reservaciones/ConsultarCodigoQr");
 
-            // Ejemplo: obtener los bytes desde la base de datos
-            var qrBytes = dtoReservacionPersona.CodigoQr;
-
-            if (qrBytes != null)
+            if (dtoReservacionPersona != null)
             {
-                string base64String = Convert.ToBase64String(qrBytes);
-                ViewBag.QrImage = $"data:image/png;base64,{base64String}";
+                var qrBytes = dtoReservacionPersona.CodigoQr;
+
+                if (qrBytes != null)
+                {
+                    string base64String = Convert.ToBase64String(qrBytes);
+                    ViewBag.QrImage = $"data:image/png;base64,{base64String}";
+                }
+            }
+            else
+            {
+                dtoReservacionPersona = new DtoReservacionPersona();
             }
 
-            return View("CodigoQr", dtoReservacionPersona);
+                return View("CodigoQr", dtoReservacionPersona);
         }
 
         public IActionResult DashboardCliente()
@@ -75,9 +81,8 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         public async Task<IActionResult> DetallePedido()
         {
-            DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            List<DtoPersonaPedido> lstPersonaPedido = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersonaPedido>(22, Entidad + "/ConsultarPersonaPedido");
-            return View("DetallePedido", lstPersonaPedido);
+            DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleBarra/" + 3068);
+            return View("../Reporte/Pedidos", pedido);
         }
 
         [HttpPost]

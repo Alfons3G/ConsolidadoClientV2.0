@@ -2,7 +2,6 @@
 using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -54,18 +53,37 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View("Reserva", dtoReservacion);
         }
 
+        public async Task<IActionResult> RegistrarClientePublico()
+        {
+            DtoReservacion dtoReservacion = new(); // await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/ConsultarReservaId");
+            return View(dtoReservacion);
+        }
+
+        public async Task<IActionResult> RegistrarAsistenciaPublico([FromQuery] int Id)
+        {
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(Id, Entidad + "/ConsultarReservaId");
+            return View(dtoReservacion);
+        }
+
         [HttpGet]
         public async Task<IActionResult> ConsultarReservaPersonaIdentificacion([FromQuery] string Identificacion)
         {
-            DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
-            return Ok(dtoReservacion);
+            try
+            {
+                DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
+                return Ok(dtoReservacion);
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
         }
 
         public async Task<IActionResult> ConsultarReservaPersonaId(int Id)
         {
             DtoReservacion dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacion>(Entidad + "/ConsultarReservaPersonaId/" + Id);
             return View("Reserva", dtoReservacion);
-        }
+        } 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -75,24 +93,23 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id; 
-
+                    if (dtoReservacion.UsuarioId == 0 || (DtoUsuario)ViewBag.UsuarioLogin != null)
+                    {
+                        dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    }
                     DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(dtoReservacion, Entidad + "/GuardarReservacion");
-                    
-                    string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
 
-                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
-                    ViewBag.Fecha = Fecha;
+                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + dtoReservacion.Fecha);
+                    ViewBag.Fecha = dtoReservacion.Fecha;
 
-                    //List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad + "/ListaReserva");
                     return View("ListaReserva", reservacions);
                 }
                 else
                     return View();
             }
-            catch 
+            catch(Exception ex)
             {
-                throw;
+                return BadRequest(new { error = $"{ex.Message}" });
             }
         }
 
@@ -271,7 +288,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
                 var msjReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut(dtoReservacionPersona, "Reservaciones/EliminarReservacionPersona/" + dtoReservacionPersona.Id);
 
-                return Ok(dtoReservacionPersona);
+                return Ok("Ok");
             }
             catch (Exception)
             {
@@ -376,6 +393,23 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             catch
             {
                 return BadRequest(new { error = "Hubo un error al registrar el uso del Parqueadero. Inténtelo nuevamente."});
+            }
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> RegistrarCover(int Id, [FromForm] DtoReservacionPersona dtoReservacionPersona)
+        {
+            try
+            {
+                dtoReservacionPersona.Id = Id;
+                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarCover/" + Id);
+                return Ok("Ok");
+            }
+            catch
+            {
+                return BadRequest(new { error = "Hubo un error al registrar el uso del Parqueadero. Inténtelo nuevamente." });
             }
         }
 

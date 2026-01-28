@@ -1,0 +1,620 @@
+﻿@model IT.Model.Entidades.DtoPersona
+
+@{
+    Console.WriteLine("Llega");
+}
+<div class="container-full">
+    <header>
+        <h1><i class="fas fa-user-tie"></i> Gestión de Riesgos</h1>
+        <p>Nivel de Riesgo de la Persona</p>
+    </header>
+
+    <form id="frGenerico">
+        <!-- Sección de semáforo de riesgo -->
+        <div class="risk-section">
+            <h2 class="section-title"><i class="fas fa-traffic-light"></i> Nivel de Riesgo del Cliente</h2>
+            <div class="traffic-light-container">
+                <div class="traffic-light">
+                    <div class="light blue @((Model?.CalcularNivelRiesgo() == 1) ? "active" : "")" data-level="1">
+                        <div class="light-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="light-label">BAJO</div>
+                        <div class="light-description">Cliente confiable</div>
+                    </div>
+                    <div class="light yellow @((Model?.CalcularNivelRiesgo() == 2) ? "active" : "")" data-level="2">
+                        <div class="light-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="light-label">MEDIO</div>
+                        <div class="light-description">Requiere seguimiento</div>
+                    </div>
+                    <div class="light red @((Model?.CalcularNivelRiesgo() == 3) ? "active" : "")" data-level="3">
+                        <div class="light-icon">
+                            <i class="fas fa-skull-crossbones"></i>
+                        </div>
+                        <div class="light-label">ALTO</div>
+                        <div class="light-description">Alto riesgo</div>
+                    </div>
+                </div>
+
+                <div class="risk-info">
+                    <div class="risk-score">
+                        <span class="score-label">Puntuación de riesgo:</span>
+                        <span class="score-value" id="riskScore">@((Model?.CalcularPuntuacionRiesgo() ?? 0))</span>
+                        <span class="score-max">/ 100</span>
+                    </div>
+                    <div class="risk-factors">
+                        <h4>Factores de riesgo considerados:</h4>
+                        <ul>
+                            <li class="@((Model?.Problematico ?? false) ? "active-factor" : "")">
+                                <i class="fas fa-exclamation-triangle"></i> Cliente problemático
+                            </li>
+                            <li class="@((Model?.Bloqueado ?? false) ? "active-factor" : "")">
+                                <i class="fas fa-lock"></i> Cliente bloqueado
+                            </li>
+                            <li class="@((Model?.Frecuente ?? false) ? "positive-factor" : "")">
+                                <i class="fas fa-check-circle"></i> Cliente frecuente
+                            </li>
+                            <li class="@((Model?.Vip ?? false) ? "positive-factor" : "")">
+                                <i class="fas fa-crown"></i> Cliente VIP
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="risk-recommendation">
+                        <h4>Recomendación:</h4>
+                        <p id="riskRecommendation">
+                            @(Model?.ObtenerRecomendacionRiesgo() ?? "Complete la información del cliente para ver la recomendación")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+
+</div>
+<div class="notification" id="notification">Cliente guardado exitosamente</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.5;
+        padding: 18px;
+        font-size: 0.95rem;
+    }
+
+    .container-full {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 25px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 2.1rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+    .form-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    @@media (max-width: 900px) {
+        .form-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .form-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        transition: transform 0.3s ease;
+    }
+
+        .form-section:hover {
+            transform: translateY(-4px);
+        }
+
+    .section-title {
+        font-size: 1.35rem;
+        color: #3498db;
+        margin-bottom: 22px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+    }
+
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+    }
+
+    .required::after {
+        content: " *";
+        color: #e74c3c;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        font-size: 0.95rem;
+        transition: border 0.3s ease;
+    }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    @@media (max-width: 600px) {
+        .checkbox-group {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        background-color: #f9f9f9;
+        border-radius: 7px;
+        border: 1px solid #eee;
+        transition: all 0.3s ease;
+    }
+
+        .checkbox-item:hover {
+            background-color: #f0f7ff;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+            accent-color: #3498db;
+        }
+
+    .checkbox-label {
+        margin-bottom: 0;
+        font-weight: normal;
+        display: flex;
+        align-items: center;
+        font-size: 0.92rem;
+    }
+
+        .checkbox-label i {
+            margin-right: 7px;
+            font-size: 1.05rem;
+        }
+
+    .vip {
+        color: #e67e22;
+    }
+
+    .problematico {
+        color: #e74c3c;
+    }
+
+    .no-consumidor {
+        color: #95a5a6;
+    }
+
+    .bloqueado {
+        color: #2c3e50;
+    }
+
+    /* Sección de semáforo de riesgo */
+    .risk-section {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .traffic-light-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    @@media (max-width: 768px) {
+        .traffic-light-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .traffic-light {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        background: linear-gradient(145deg, #f0f0f0, #ffffff);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: inset 5px 5px 10px #d9d9d9, inset -5px -5px 10px #ffffff;
+    }
+
+    .light {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.3;
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+        .light.active {
+            opacity: 1;
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .light.blue {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .light.yellow {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .light.red {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+    .light-icon {
+        font-size: 2rem;
+        margin-bottom: 8px;
+    }
+
+    .light-label {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+
+    .light-description {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        text-align: center;
+    }
+
+    .risk-info {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .risk-score {
+        background: linear-gradient(135deg, #3498db, #2c3e50);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .score-label {
+        display: block;
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin-bottom: 5px;
+    }
+
+    .score-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        display: inline-block;
+        margin: 0 5px;
+    }
+
+    .score-max {
+        font-size: 1.2rem;
+        opacity: 0.8;
+    }
+
+    .risk-factors h4 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .risk-factors ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .risk-factors li {
+        padding: 10px 15px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+        .risk-factors li.active-factor {
+            background-color: #ffeaea;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .risk-factors li.positive-factor {
+            background-color: #eaf7ea;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .risk-factors li i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .risk-factors li.active-factor i {
+            color: #e74c3c;
+        }
+
+        .risk-factors li.positive-factor i {
+            color: #2ecc71;
+        }
+
+    .risk-recommendation {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #3498db;
+    }
+
+        .risk-recommendation h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .risk-recommendation p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-top: 35px;
+    }
+
+    button {
+        padding: 12px 24px;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        button i {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+    .btn-submit {
+        background-color: #2ecc71;
+        color: white;
+    }
+
+        .btn-submit:hover {
+            background-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+    .btn-clean {
+        background-color: #3498db;
+        color: white;
+    }
+
+        .btn-clean:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+    footer {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 18px;
+        border-top: 1px solid #e0e0e0;
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+
+    .form-hint {
+        font-size: 0.82rem;
+        color: #7f8c8d;
+        margin-top: 5px;
+        font-style: italic;
+    }
+
+    .notification {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        padding: 14px 22px;
+        border-radius: 7px;
+        background-color: #2ecc71;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+        transform: translateX(150%);
+        transition: transform 0.5s ease;
+        z-index: 1000;
+        font-size: 0.95rem;
+    }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background-color: #e74c3c;
+        }
+</style>
+
+<script languaje="javascript">
+    InicializarFormulario("frGenerico");
+
+    // Función para calcular el nivel de riesgo basado en las características
+    function calcularRiesgo() {
+        let puntuacion = 0;
+        let factores = [];
+
+        // Verificar checkboxes
+        if (document.getElementById('Problematico').checked) {
+            puntuacion += 40;
+            factores.push('problematico');
+        }
+
+        if (document.getElementById('Bloqueado').checked) {
+            puntuacion += 35;
+            factores.push('bloqueado');
+        }
+
+        if (document.getElementById('Frecuente').checked) {
+            puntuacion -= 15; // Reduce el riesgo
+            factores.push('frecuente');
+        }
+
+        if (document.getElementById('Vip').checked) {
+            puntuacion -= 10; // Reduce el riesgo
+            factores.push('vip');
+        }
+
+        // Asegurar que la puntuación esté entre 0 y 100
+        puntuacion = Math.max(0, Math.min(100, puntuacion));
+
+        // Determinar nivel de riesgo
+        let nivelRiesgo;
+        let recomendacion;
+
+        if (puntuacion <= 25) {
+            nivelRiesgo = 1; // Azul - Bajo
+            recomendacion = "Cliente confiable. Puede proceder con transacciones normales.";
+        } else if (puntuacion <= 60) {
+            nivelRiesgo = 2; // Amarillo - Medio
+            recomendacion = "Cliente requiere seguimiento. Verificar transacciones mayores.";
+        } else {
+            nivelRiesgo = 3; // Rojo - Alto
+            recomendacion = "Alto riesgo. Requiere autorización especial para transacciones.";
+        }
+
+        // Actualizar la interfaz
+        actualizarSemaforo(nivelRiesgo, puntuacion, recomendacion, factores);
+
+        return puntuacion;
+    }
+
+    function actualizarSemaforo(nivelRiesgo, puntuacion, recomendacion, factores) {
+        // Remover clase active de todas las luces
+        document.querySelectorAll('.light').forEach(light => {
+            light.classList.remove('active');
+        });
+
+        // Activar la luz correspondiente
+        document.querySelector(`.light[data-level="${nivelRiesgo}"]`).classList.add('active');
+
+        // Actualizar puntuación
+        document.getElementById('riskScore').textContent = puntuacion;
+
+        // Actualizar recomendación
+        document.getElementById('riskRecommendation').textContent = recomendacion;
+
+        // Actualizar factores de riesgo
+        document.querySelectorAll('.risk-factors li').forEach(li => {
+            li.classList.remove('active-factor', 'positive-factor');
+
+            if (li.textContent.includes('problemático') && factores.includes('problematico')) {
+                li.classList.add('active-factor');
+            }
+            if (li.textContent.includes('bloqueado') && factores.includes('bloqueado')) {
+                li.classList.add('active-factor');
+            }
+            if (li.textContent.includes('frecuente') && factores.includes('frecuente')) {
+                li.classList.add('positive-factor');
+            }
+            if (li.textContent.includes('VIP') && factores.includes('vip')) {
+                li.classList.add('positive-factor');
+            }
+        });
+    }
+
+    // Escuchar cambios en los checkboxes
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('input[name="Caracteristica"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', calcularRiesgo);
+        });
+
+        // Calcular riesgo inicial
+        calcularRiesgo();
+    });
+</script>

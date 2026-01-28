@@ -1,0 +1,781 @@
+﻿@model IT.Model.Entidades.DtoReservacion;
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registra Asistencia - Sistema de Reservas</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/site.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #f72585;
+            --light-bg: #f8f9fa;
+            --success-color: #4cc9f0;
+            --text-dark: #343a40;
+            --text-light: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            color: var(--text-dark);
+        }
+
+        .reservation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .reservation-header {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 40px;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 30px;
+        }
+
+            .reservation-header h1 {
+                font-weight: 700;
+                margin-bottom: 10px;
+                font-size: 2.2rem;
+            }
+
+            .reservation-header p {
+                opacity: 0.9;
+                font-size: 1.1rem;
+            }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 0 20px;
+        }
+
+            .step-indicator:before {
+                content: '';
+                position: absolute;
+                top: 15px;
+                left: 10%;
+                right: 10%;
+                height: 3px;
+                background-color: #e9ecef;
+                z-index: 1;
+            }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: #e9ecef;
+            color: var(--text-light);
+            border-radius: 50%;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .form-section {
+            padding: 0 40px 30px;
+            display: none;
+        }
+
+            .form-section.active {
+                display: block;
+                animation: fadeIn 0.5s ease;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.4rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-radius: 10px 0 0 10px;
+            border: 1px solid #ddd;
+        }
+
+        .info-note {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .btn-next, .btn-prev, .btn-submit {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-next {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+            .btn-next:hover {
+                background-color: var(--secondary-color);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .btn-prev {
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            border: 1px solid #ddd;
+        }
+
+            .btn-prev:hover {
+                background-color: #e9ecef;
+            }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+        }
+
+            .btn-submit:hover {
+                background-color: #e11571;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+
+        .reservation-summary {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .summary-value {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .field-icon {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            color: var(--text-light);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        @@media (max-width: 768px) {
+            .reservation-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .reservation-header, .form-section {
+                padding: 20px;
+            }
+
+            .step-label {
+                font-size: 0.75rem;
+            }
+
+            .form-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn-next, .btn-prev, .btn-submit {
+                width: 100%;
+            }
+        }
+
+        /* Agrega estos estilos a tu CSS existente */
+        .btn-print {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-print:hover {
+                background-color: #5a6268;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        /* Estilos para la versión de impresión */
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .printable-reservation,
+            .printable-reservation * {
+                visibility: visible;
+            }
+
+            .printable-reservation {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: white;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-header {
+                text-align: center;
+                border-bottom: 3px solid #4361ee;
+                padding-bottom: 20px;
+                margin-bottom: 30px;
+            }
+
+                .print-header h2 {
+                    color: #4361ee;
+                    margin-bottom: 10px;
+                }
+
+            .print-summary {
+                border: 2px solid #e9ecef;
+                border-radius: 10px;
+                padding: 20px;
+                margin: 20px 0;
+            }
+
+            .print-footer {
+                text-align: center;
+                margin-top: 50px;
+                color: #6c757d;
+                font-size: 0.9rem;
+                border-top: 1px solid #e9ecef;
+                padding-top: 20px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="reservation-container">
+            <!-- Encabezado -->
+            <div class="reservation-header">
+                <h1><i class="fas fa-calendar-alt me-2"></i>Ephimero Control - Confirmar Asistencia</h1>
+                <p>Complete el formulario para confirmar su cita. Todos los campos marcados con * son obligatorios.</p>
+            </div>
+
+            <!-- Indicador de pasos -->
+            <div class="step-indicator">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Información Personal</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Confirmación</div>
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <form id="frPublico" name="frPublico" class="needs-validation" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="UsuarioId" name="UsuarioId" value="20509" />
+                <input type="hidden" id="Canal" name="Canal" value="RM" />
+                <!-- Sección 1: Información Personal -->
+                <div class="form-section active" id="section-1">
+                    <h3 class="section-title"><i class="fas fa-user-circle me-2"></i>Información Personal</h3>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">No. Reserva</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="ReservacionId" name="ReservacionId" class="form-control requerido" readonly value="@Model.Id" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">Representante</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Respresentante" name="Respresentante" class="form-control requerido" readonly value="@Model.ReservacionPersona.FirstOrDefault()?.Persona.Nombre @Model.ReservacionPersona.FirstOrDefault()?.Persona.Apellido" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">Fecha de Reserva</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Fecha" name="Fecha" class="form-control requerido" readonly value="@Model.Fecha" />
+                            </div>
+                        </div>
+
+                        <!-- Hora de Llegada -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Hora">Hora de Llegada</label>
+                            <div class="input-wrapper">
+                                <input id="Hora" name="Hora" readonly type="text" class="form-control requerido" value="@Model.Hora">
+                            </div>
+                            <div class="info-note">La reserva será válida hasta una hora después de la hora seleccionada</div>
+                        </div>
+                        <!-- Tipo de Identificación -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="TipoIdentificacion">Tipo de Identificación</label>
+                            <div class="input-wrapper">
+                                <select name="TipoIdentificacion" id="TipoIdentificacion" class="form-select requerido">
+                                    <option value="C">Cédula</option>
+                                    <option value="R">RUC</option>
+                                    <option value="P">Pasaporte</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Número de Identificación -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Identificacion">Número de Identificación</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido LimpiarControl" onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
+                                <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control"  >
+                            </div>
+                            <div class="info-note">Presione Tab después de ingresar para autocompletar sus datos</div>
+                        </div>
+
+                        <!-- Nombres -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Nombre">Nombres</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Nombre" name="Nombre" class="form-control requerido LimpiarControl">
+                            </div>
+                        </div>
+                        <!-- Apellidos -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Apellido">Apellidos</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Apellido" name="Apellido" class="form-control requerido LimpiarControl">
+                            </div>
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Telefono">Teléfono</label>
+                            <div class="input-wrapper">
+                                <input type="tel" id="Telefono" name="Telefono" class="form-control requerido numeroTelefono LimpiarControl">
+                            </div>
+                        </div>
+
+                        <!-- Correo Electrónico -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Email">Correo Electrónico</label>
+                            <div class="input-wrapper">
+                                <input type="email" id="Email" name="Email" class="form-control requerido emailvalido" >
+                            </div>
+                        </div>
+
+                        <!-- Total de Asistentes -->
+                         <div class="col-md-6" style="display: none;">
+                            <label class="form-label required-field" for="TotalIntegrantes">Total de Asistentes</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="TotalIntegrantes" name="TotalIntegrantes" class="form-control requerido" min="1" max="20" value="1">
+                            </div>
+                            <div class="info-note">Incluye a la persona que realiza la reserva</div>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="col-md-12">
+                            <label class="form-label" for="Observaciones">Observaciones o Comentarios</label>
+                            <textarea id="Observaciones" name="Observaciones" class="form-control LimpiarControl" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-navigation">
+                        <div></div> <!-- Espacio vacío para alinear a la derecha -->
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Siguiente <i class="fas fa-arrow-right ms-2"></i></button>
+                    </div>
+                </div>
+
+                <!-- Sección 2: Confirmación -->
+                <!-- En la sección del paso 2, dentro del div con id="section-3" -->
+                <div class="form-section" id="section-2">
+                    <div class="text-center mb-5">
+                        <div class="mb-4">
+                            <i class="fas fa-calendar-check text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        <h4 class="mb-3">¡Está a punto de confirmar su reserva!</h4>
+                        <p class="text-muted">Revise cuidadosamente la información a continuación antes de confirmar.</p>
+                    </div>
+
+                    <!-- Resumen final -->
+                    <div class="reservation-summary mb-5">
+                        <h5 class="mb-4"><i class="fas fa-clipboard-check me-2"></i>Resumen Final de la Reserva</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <span class="summary-label">Nombre completo:</span>
+                                    <span class="summary-value" id="confirm-nombre">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Identificación:</span>
+                                    <span class="summary-value" id="confirm-identificacion">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Teléfono:</span>
+                                    <span class="summary-value" id="confirm-telefono">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Correo electrónico:</span>
+                                    <span class="summary-value" id="confirm-email">---</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <span class="summary-label">Fecha de reserva:</span>
+                                    <span class="summary-value" id="confirm-fecha">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Hora de llegada:</span>
+                                    <span class="summary-value" id="confirm-hora">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Total de asistentes:</span>
+                                    <span class="summary-value" id="confirm-asistentes">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Observaciones:</span>
+                                    <span class="summary-value" id="confirm-observaciones">---</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Términos y condiciones -->
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Términos y Condiciones</h6>
+                        <p class="mb-0">Al confirmar la reserva, acepta que la información proporcionada es verídica y se compromete a asistir en la fecha y hora seleccionada. La reserva será válida hasta una hora después de la hora programada.</p>
+                    </div>
+
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left me-2"></i> Anterior
+                        </button>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-submit" onclick="GuardarAsistenciaPublico('../../Administracion/Persona/GuardarPersonaGrid', 'post', 'frPublico'); return false;">
+                                <i class="fas fa-paper-plane me-2"></i> Confirmar Asistencia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4 text-muted">
+            <p>Ephimero Control © @DateTime.Now.Year | <i class="fas fa-headset me-1"></i> Soporte: integratotalec@gmail.com</p>
+        </div>
+    </div>
+
+    <script>
+                // Manejo de navegación entre pasos
+                let currentStep = 1;
+
+                function nextStep(step) {
+                    if (validateStep(currentStep)) {
+                        // Ocultar paso actual
+                        $(`#section-${currentStep}`).removeClass('active');
+                        $(`.step[data-step="${currentStep}"]`).removeClass('active');
+
+                        // Mostrar siguiente paso
+                        $(`#section-${step}`).addClass('active');
+                        $(`.step[data-step="${step}"]`).addClass('active');
+
+                        // Actualizar resumen si vamos al paso 2 o 3
+                        if (step === 2) {
+                            updateConfirmation();
+                        }
+
+                        currentStep = step;
+                    }
+                }
+
+                function prevStep(step) {
+                    // Ocultar paso actual
+                    $(`#section-${currentStep}`).removeClass('active');
+                    $(`.step[data-step="${currentStep}"]`).removeClass('active');
+
+                    // Mostrar paso anterior
+                    $(`#section-${step}`).addClass('active');
+                    $(`.step[data-step="${step}"]`).addClass('active');
+
+                    currentStep = step;
+                }
+
+                // Validación de cada paso
+                function validateStep(step) {
+                    let isValid = true;
+                    let requiredFields;
+
+                    if (step === 1) {
+                        requiredFields = $('#section-1 .requerido');
+                    } else if (step === 2) {
+                        requiredFields = $('#section-2 .requerido');
+                    }
+
+                    if (requiredFields && requiredFields.length > 0) {
+                        requiredFields.each(function() {
+                            if (!$(this).val().trim()) {
+                                $(this).addClass('is-invalid');
+                                isValid = false;
+                            } else {
+                                $(this).removeClass('is-invalid');
+                            }
+                        });
+                    }
+
+                    return isValid;
+                }
+
+                // Actualizar confirmación en paso 3
+                function updateConfirmation() {
+                    const tipoIdText = {
+                        'C': 'Cédula',
+                        'R': 'RUC',
+                        'P': 'Pasaporte'
+                    };
+
+                    const tipoId = $('#TipoIdentificacion').val();
+                    const identificacion = $('#Identificacion').val();
+                    const nombre = $('#Nombre').val() + ' ' + $('#Apellido').val();
+                    const telefono = $('#Telefono').val();
+                    const email = $('#Email').val();
+                    const fecha = $('#Fecha').val();
+                    const hora = $('#Hora').val();
+                    const asistentes = $('#TotalIntegrantes').val();
+                    const observaciones = $('#Observaciones').val() || 'Ninguna';
+
+                    // Formatear fecha
+                    let fechaFormateada = '---';
+                    if (fecha) {
+                        fechaFormateada = new Date(fecha).toLocaleDateString('es-ES', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                    }
+
+                    // Generar código de reserva único
+                    const codigoReserva = generarCodigoReserva();
+
+                    $('#confirm-nombre').text(nombre || '---');
+                    $('#confirm-identificacion').text(`${tipoIdText[tipoId] || ''}: ${identificacion}`);
+                    $('#confirm-telefono').text(telefono || '---');
+                    $('#confirm-email').text(email || '---');
+                    $('#confirm-fecha').text(fechaFormateada);
+                    $('#confirm-hora').text(hora ? hora + ' hrs' : '---');
+                    $('#confirm-asistentes').text(asistentes || '---');
+                    $('#confirm-observaciones').text(observaciones);
+                    $('#confirm-codigo').text(codigoReserva);
+                }
+
+                // Generar código de reserva único
+                function generarCodigoReserva() {
+                    const fecha = new Date();
+                    const timestamp = fecha.getTime().toString().slice(-6);
+                    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                    return `RES-${timestamp}${random}`;
+                }
+
+                // Función para imprimir la reserva
+                function imprimirReserva() {
+                    // Verificar que haya datos para imprimir
+                    if ($('#confirm-nombre').text() === '---') {
+                        alert('Primero debe completar todos los pasos del formulario.');
+                        return;
+                    }
+
+                    // Crear contenido HTML para impresión
+                    const contenidoImpresion = crearContenidoImpresion();
+
+                    // Abrir ventana de impresión
+                    const ventanaImpresion = window.open('', '_blank');
+                    ventanaImpresion.document.write(contenidoImpresion);
+                    ventanaImpresion.document.close();
+
+                    // Esperar a que cargue el contenido y luego imprimir
+                    ventanaImpresion.onload = function() {
+                        ventanaImpresion.focus();
+                        ventanaImpresion.print();
+                        // ventanaImpresion.close(); // Opcional: cerrar después de imprimir
+                    };
+                }
+
+                // Crear contenido HTML para la impresión
+                function crearContenidoImpresion() {
+                    const tipoIdText = {
+                        'C': 'Cédula',
+                        'R': 'RUC',
+                        'P': 'Pasaporte'
+                    };
+
+                    const tipoId = $('#TipoIdentificacion').val();
+                    const identificacion = $('#Identificacion').val();
+                    const nombre = $('#confirm-nombre').text();
+                    const telefono = $('#confirm-telefono').text();
+                    const email = $('#confirm-email').text();
+                    const fecha = $('#confirm-fecha').text();
+                    const hora = $('#confirm-hora').text();
+                    const asistentes = $('#confirm-asistentes').text();
+                    const observaciones = $('#confirm-observaciones').text();
+                    const codigo = $('#confirm-codigo').text();
+
+                    const fechaActual = new Date().toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    ;
+            }
+
+            // Enviar formulario
+            function submitReservation() {
+                if (validateStep(3)) {
+                    // Aquí normalmente se enviaría el formulario al servidor
+                    // Para este ejemplo, mostramos un mensaje de éxito
+                    alert('¡Reserva confirmada exitosamente!\nRecibirá un correo electrónico con los detalles de su reserva.\nTambién puede imprimir su comprobante.');
+
+                    // Simulación de envío
+                    setTimeout(() => {
+                        $('.btn-submit')
+                            .html('<i class="fas fa-check me-2"></i> Reserva Confirmada')
+                            .removeClass('btn-submit')
+                            .addClass('btn-success')
+                            .prop('disabled', true);
+
+                        // También deshabilitar el botón de imprimir temporalmente
+                        $('.btn-outline-primary').prop('disabled', true);
+                    }, 500);
+
+                    return false; // Prevenir envío real para este demo
+                }
+            }
+
+    </script>
+
+
+</body>
+</html>

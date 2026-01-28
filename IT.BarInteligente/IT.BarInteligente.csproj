@@ -12,7 +12,6 @@
     <Compile Remove="Areas\Administracion\Views\Transaccion\**" />
     <Compile Remove="Areas\Administracion\Views\Ventas\**" />
     <Compile Remove="Areas\Contabilidad\**" />
-    <Compile Remove="Areas\Estadisticas\**" />
     <Compile Remove="Areas\Operacion\Views\Autorizacion\**" />
     <Compile Remove="Areas\Operacion\Views\Transaccion\**" />
     <Content Remove="Areas\Administracion\Views\Cpos\**" />
@@ -20,7 +19,6 @@
     <Content Remove="Areas\Administracion\Views\Transaccion\**" />
     <Content Remove="Areas\Administracion\Views\Ventas\**" />
     <Content Remove="Areas\Contabilidad\**" />
-    <Content Remove="Areas\Estadisticas\**" />
     <Content Remove="Areas\Operacion\Views\Autorizacion\**" />
     <Content Remove="Areas\Operacion\Views\Transaccion\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Cpos\**" />
@@ -28,7 +26,6 @@
     <EmbeddedResource Remove="Areas\Administracion\Views\Transaccion\**" />
     <EmbeddedResource Remove="Areas\Administracion\Views\Ventas\**" />
     <EmbeddedResource Remove="Areas\Contabilidad\**" />
-    <EmbeddedResource Remove="Areas\Estadisticas\**" />
     <EmbeddedResource Remove="Areas\Operacion\Views\Autorizacion\**" />
     <EmbeddedResource Remove="Areas\Operacion\Views\Transaccion\**" />
     <None Remove="Areas\Administracion\Views\Cpos\**" />
@@ -36,7 +33,6 @@
     <None Remove="Areas\Administracion\Views\Transaccion\**" />
     <None Remove="Areas\Administracion\Views\Ventas\**" />
     <None Remove="Areas\Contabilidad\**" />
-    <None Remove="Areas\Estadisticas\**" />
     <None Remove="Areas\Operacion\Views\Autorizacion\**" />
     <None Remove="Areas\Operacion\Views\Transaccion\**" />
   </ItemGroup>
@@ -53,6 +49,8 @@
   <ItemGroup>
     <Content Remove="Areas\Administracion\Views\Usuario\DatosPersonales.cshtml" />
     <Content Remove="Areas\Administracion\Views\Usuario\Index.cshtml" />
+    <Content Remove="Areas\Estadisticas\Views\Reportes\Aprobadas.cshtml" />
+    <Content Remove="Areas\Estadisticas\Views\Reportes\Index.cshtml" />
     <Content Remove="Areas\Operacion\Views\Reservacion\DetalleSalida.cshtml" />
     <Content Remove="Views\Shared\_LayoutOriginal.cshtml" />
     <Content Remove="Views\Shared\_Layout_nuevo.cshtml" />
@@ -63,6 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.21" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.5">
