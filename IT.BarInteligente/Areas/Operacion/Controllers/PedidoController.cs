@@ -1,4 +1,5 @@
-﻿using IT.Model.Entidades;
+﻿using IT.BarInteligente.ITWebApiConector;
+using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Authorization;
@@ -16,14 +17,14 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Pedidos";
+            Controlador = "Pedidos";
         }
 
 
         // GET: AspNetCliente
         public async Task<IActionResult> Index()
         {
-            List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Entidad);
+            List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Controlador);
             return View(lstClientes);
         }
 
@@ -59,7 +60,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         public async Task<IActionResult> Pedido()
         {
             DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            List<DtoPersonaPedido> lstPersonaPedido = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersonaPedido>(mEUsuario.Id, Entidad + "/ConsultarPersonaPedido");
+            List<DtoPersonaPedido> lstPersonaPedido = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersonaPedido>(mEUsuario.Id, Controlador + "/ConsultarPersonaPedido");
             return View("Pedido", lstPersonaPedido);
         }
 
@@ -76,12 +77,13 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         public async Task<IActionResult> RegistroPedido()
         {
             List<DtoCategoria> lstCategorias = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCategoria>("Categorias/RetornarCategorias");
+            ViewBag.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
             return View("RetornarCategorias", lstCategorias);
         }
 
         public async Task<IActionResult> DetallePedido()
         {
-            DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleBarra/" + 3068);
+            DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Controlador + "/BuscarPedidoDetalleBarra/" + 3068);
             return View("../Reporte/Pedidos", pedido);
         }
 
@@ -95,7 +97,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 {
                     var usuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
                     dtoPedidoDetalles.ForEach(x => x.UsuarioId = usuarioId);
-                    List<DtoPedidoDetalle> lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<List<DtoPedidoDetalle>>(dtoPedidoDetalles, Entidad + "/GuardarPedido");
+                    List<DtoPedidoDetalle> lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<List<DtoPedidoDetalle>>(dtoPedidoDetalles, Controlador + "/GuardarPedido");
                     return Ok("ok");
                 }
                 else
@@ -115,7 +117,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 List<DtoCliente>? lstPersonaCliente = [];
-                lstPersonaCliente = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoCliente>(id, Entidad);
+                lstPersonaCliente = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoCliente>(id, Controlador);
 
                 return View("DetalleReserva", lstPersonaCliente);
             }
@@ -142,7 +144,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleBarra/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Controlador + "/BuscarPedidoDetalleBarra/" + PedidoId);
                 return View("PedidoBarraDetalle", pedido);
             }
             catch
@@ -168,7 +170,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/BuscarPedidoDetalleCocina/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Controlador + "/BuscarPedidoDetalleCocina/" + PedidoId);
                 return View("PedidoCocinaDetalle", pedido);
             }
             catch
@@ -238,7 +240,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Entidad + "/ConsultarPedidoDetalleExtra/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPedidoDetalleBarraCocina>(Controlador + "/ConsultarPedidoDetalleExtra/" + PedidoId);
                 return View("PedidoExtraDetalle", pedido);
             }
             catch
@@ -256,7 +258,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Entidad + "/ActualizarPedidoDetalleEstado/" + dtoPedidoDetalle.Id);
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Controlador + "/ActualizarPedidoDetalleEstado/" + dtoPedidoDetalle.Id);
 
                     return Ok("ok");
                 }
@@ -280,7 +282,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     List<DtoPedidoCocinaBarra> lstPedidoDetalle = new List<DtoPedidoCocinaBarra>();
 
                     dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Entidad + "/FinalizarPedido/" + dtoPedidoDetalle.Id);
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalleEstado>(dtoPedidoDetalle, Controlador + "/FinalizarPedido/" + dtoPedidoDetalle.Id);
 
                     switch (dtoPedidoDetalle.Estado)
                     {
@@ -334,7 +336,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 {
 
                     dtoPedidoDetalle.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalle>(dtoPedidoDetalle, Entidad + "/EntregarPedidoDetalle/" + dtoPedidoDetalle.Id);
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPedidoDetalle>(dtoPedidoDetalle, Controlador + "/EntregarPedidoDetalle/" + dtoPedidoDetalle.Id);
                     return Ok("Ok");
                 }
                 else

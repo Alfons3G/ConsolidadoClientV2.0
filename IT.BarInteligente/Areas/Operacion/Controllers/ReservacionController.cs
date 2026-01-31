@@ -16,7 +16,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
 
-            Entidad = "Reservaciones";
+            Controlador = "Reservaciones";
         }
 
 
@@ -30,7 +30,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
             try
             {
-                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaciones/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
 
                 return View(lstReservacions);
@@ -43,13 +43,13 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         public async Task<IActionResult> Salida()
         {
-            List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+            List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Controlador);
             return View(lstReservacions);
         }
 
         public async Task<IActionResult> ConsultarReservaId(int id, IFormCollection frmCollection)
         {
-            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/ConsultarReservaId");
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Controlador + "/ConsultarReservaId");
             return View("Reserva", dtoReservacion);
         }
 
@@ -61,7 +61,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         public async Task<IActionResult> RegistrarAsistenciaPublico([FromQuery] int Id)
         {
-            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(Id, Entidad + "/ConsultarReservaId");
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(Id, Controlador + "/ConsultarReservaId");
             return View(dtoReservacion);
         }
 
@@ -70,7 +70,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
+                DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Controlador + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
                 return Ok(dtoReservacion);
             }
             catch(Exception ex)
@@ -81,7 +81,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         public async Task<IActionResult> ConsultarReservaPersonaId(int Id)
         {
-            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacion>(Entidad + "/ConsultarReservaPersonaId/" + Id);
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacion>(Controlador + "/ConsultarReservaPersonaId/" + Id);
             return View("Reserva", dtoReservacion);
         } 
 
@@ -97,9 +97,9 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     {
                         dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
                     }
-                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(dtoReservacion, Entidad + "/GuardarReservacion");
+                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(dtoReservacion, Controlador + "/GuardarReservacion");
 
-                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + dtoReservacion.Fecha);
+                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaciones/Fecha/" + dtoReservacion.Fecha);
                     ViewBag.Fecha = dtoReservacion.Fecha;
 
                     return View("ListaReserva", reservacions);
@@ -121,11 +121,11 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacion>(dtoReservacion, Entidad + "/ActualizarReservacion/" + dtoReservacion.Id);
+                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacion>(dtoReservacion, Controlador + "/ActualizarReservacion/" + dtoReservacion.Id);
 
                     string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
 
-                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservaciones/Fecha/" + Fecha);
+                    DtoReservacionViewModel reservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaciones/Fecha/" + Fecha);
                     ViewBag.Fecha = Fecha;
                     return View("ListaReserva", reservacions);
                 }
@@ -153,7 +153,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/Edit");
+                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Controlador + "/Edit");
 
                 return View("DetalleAdmision", dtoReservacion);
             }
@@ -168,7 +168,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/Edit");
+                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Controlador + "/Edit");
                 return View(dtoReservacion);
             }
             catch (Exception ex)
@@ -184,7 +184,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservacionesIngreso/Fecha/" + Fecha);
+                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservacionesIngreso/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
                 return View(lstReservacions);
             }
@@ -201,7 +201,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Entidad + "/ConsultarReservacionesSalida/Fecha/" + Fecha);
+                var lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservacionesSalida/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
                 return View(lstReservacions);
             }
@@ -262,9 +262,9 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 // Usar tu método existente del servicio
                 //var resultado = await _excelService.ProcesarArchivoExcel(dtoArchivo);
 
-                DtoArchivoExcel DtoArchivoExcel = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoArchivoExcel>(dtoArchivo, Entidad + "/ProcesarArchivoExcel");
+                DtoArchivoExcel DtoArchivoExcel = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoArchivoExcel>(dtoArchivo, Controlador + "/ProcesarArchivoExcel");
 
-                List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+                List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Controlador);
                 return View("ListaReserva", lstReservacions);
 
             }
@@ -335,7 +335,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         {
             try
             {
-                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/DetalleReservaIngreso");
+                DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Controlador + "/DetalleReservaIngreso");
 
                 return View(dtoReservacion);
             }
@@ -353,7 +353,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 dtoReservacionPersona.Id = Id;
                 dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
 
-                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarIngresoPersona/" + Id);
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarIngresoPersona/" + Id);
                 return Ok("Ok");
             }
             catch (Exception ex)
@@ -370,7 +370,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 dtoReservacionPersona.Id = Id;
                 dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
 
-                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarSalidaPersona/" + Id);
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarSalidaPersona/" + Id);
                 return Ok(dtoReservacion);
             }
             catch (Exception ex)
@@ -387,7 +387,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 dtoReservacionPersona.Id = Id;
                 dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
 
-                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarParqueadero/" + Id);
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarParqueadero/" + Id);
                 return Ok("Ok");
             }
             catch
@@ -404,7 +404,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 dtoReservacionPersona.Id = Id;
                 dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
 
-                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Entidad + "/RegistrarCover/" + Id);
+                DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarCover/" + Id);
                 return Ok("Ok");
             }
             catch
@@ -431,5 +431,27 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 throw;
             }
         }
+
+        /// <summary>
+        /// LLamada GET sin parámetros de envío
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public async Task<IActionResult> ListaReservaEspera(string Fecha)
+        {
+            Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+            try
+            {
+                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaEspera/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
+
+                return View(lstReservacions);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
     }
 }

@@ -1,5 +1,4 @@
-﻿using AppLogin.Models;
-using IT.BarInteligente.Areas.Operacion.Controllers;
+﻿using IT.BarInteligente.ITWebApiConector;
 using IT.Model.Entidades;
 using IT.Model.Transacciones;
 using IT.Web.ConectorWebApi;
@@ -23,7 +22,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         public UsuarioController(IOptions<MySettingsModel> app, ILogger<UsuarioController> logger)
         {
             appSettings = app;
-            Entidad = "Usuarios";
+            Controlador = "Usuarios";
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
             _msjPerfil = new MEMensaje<MEPerfil>();
             _msjUsuario = new MEMensaje<DtoUsuario>();
@@ -36,7 +35,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoUsuario>(mEUsuario, Entidad);
+            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoUsuario>(mEUsuario, Controlador);
             return View(lstUsuarios);
         }
 
@@ -50,27 +49,38 @@ namespace IT.Web.Areas.Administracion.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Autenticar(DtoUsuario objUsuario)
         {
-            //DtoUsuario? objUsuario = new();
             try
             {
                 if (ModelState.IsValid)
                 {
+                    var dtoAutenticacion = new DtoAutenticacion()
+                    {
+                        Usuario = objUsuario,
+                        Token = string.Empty,
+                    };
+
                     _logger.LogInformation("Consultando datos usuario");
                     //objUsuario.Clave = "12345";
                     _logger.LogInformation("Usuario a Consultar: {@DtoUsuario}", objUsuario);
-                    DtoUsuario dtoUsuario = await ApiClientFactory.Instance.AutenticarUsuario<DtoUsuario>(objUsuario, Entidad);                    
+                    var dtoUsuario = await ApiClientFactory.Instance.AutenticarUsuario<DtoAutenticacion>(dtoAutenticacion, Controlador);                    
                     _logger.LogInformation("Usuario Consultado: {@DtoUsuario}", dtoUsuario);
 
                     if (dtoUsuario != null)
                     {
-                        HttpContext.Session.SetObjectAsJson("Usuario", dtoUsuario);
+                        HttpContext.Session.SetString("AccessToken", dtoUsuario.Token);
+
+                        // Guardar el AccessToken en una cookie segura HttpOnly
+
+                        HttpContext.Session.SetObjectAsJson("Usuario", dtoUsuario.Usuario);
                         ViewBag.UsuarioLogin = objUsuario;
                         // return await Portada(objUsuario.Perfil.Nombre, objUsuario.Id);
-                        return View(nameof(Portada), dtoUsuario);
+                        //return View(nameof(Portada), dtoUsuario.Usuario);
+                        return RedirectToAction("Portada", "Usuario", new { area = "Administracion" });
+
                     }
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                        ModelState.AddModelError(string.Empty, "Credenciales no válidas para ingresar a la aplicación.");
                         return View(nameof(Login));
                     }
                 }
@@ -84,38 +94,11 @@ namespace IT.Web.Areas.Administracion.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Portada()
+        [HttpGet]
+        public IActionResult Portada()
         {
-
-            mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            DtoPerfilMenuOpcion lstPerfilOpcion = await ApiClientFactory.Instance.RetornarPerfilOpcion<DtoPerfilMenuOpcion>(new DtoPerfilMenuOpcion() { }, Entidad);
-
-           // return View(lstPerfilOpcion.DataList);
-
-            //MEMensaje<DtoPerfilMenuOpcion> lstPerfilOpcion = await ApiClientFactory.Instance.RetornarPerfilOpcion<DtoPerfilMenuOpcion>(new DtoPerfilMenuOpcion() { }, "Sistema", UsuarioId);
-
-            //switch (PerfilNombre)
-            //{
-            //    case "SEGURIDAD":
-            //        //mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            //        //MEMensaje<DtoPerfilMenuOpcion> lstPerfilOpcion = await ApiClientFactory.Instance.RetornarPerfilOpcion<DtoPerfilMenuOpcion>(new DtoPerfilMenuOpcion() { }, Entidad);
-
-            //        return RedirectToAction("Index", "Reservacion", lstPerfilOpcion.DataList);
-
-
-            //    //case "AMINISTRADOR":
-            //    //case "SEGURIDAD":
-            //    //case "SEGURIDAD":
-
-            //    default:
-            //        return View(lstPerfilOpcion.DataList);
-
-
-            //}
-
-            return View(lstPerfilOpcion);
-
+            DtoUsuario usuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
+            return View(usuario);
         }
 
         // GET: AspNetUsuario/Create
@@ -140,7 +123,7 @@ namespace IT.Web.Areas.Administracion.Controllers
 
                     objUsuario = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objUsuario) as DtoUsuario;
                     objUsuario.Estado = 1;
-                    DtoUsuario lstPerfil = await ApiClientFactory.Instance.InsertarEntidad<DtoUsuario>(objUsuario, Entidad);
+                    DtoUsuario lstPerfil = await ApiClientFactory.Instance.InsertarEntidad<DtoUsuario>(objUsuario, Controlador);
 
                     return RedirectToAction(nameof(Index));
 
@@ -182,14 +165,14 @@ namespace IT.Web.Areas.Administracion.Controllers
             try
             {
                 DtoUsuario objTemporal = new DtoUsuario();
-                mEUsuario = await ApiClientFactory.Instance.ConsultarEntidadUsuarioId<DtoUsuario>(id, Entidad);
+                mEUsuario = await ApiClientFactory.Instance.ConsultarEntidadUsuarioId<DtoUsuario>(id, Controlador);
                 objTemporal.Clave = mEUsuario.Clave;
                 mEUsuario = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, mEUsuario) as DtoUsuario;
 
                 if (string.IsNullOrEmpty(mEUsuario.Clave))
                     mEUsuario.Clave = objTemporal.Clave;
 
-                DtoUsuario msjUsuario = await ApiClientFactory.Instance.ActualizarEntidad<DtoUsuario>(mEUsuario, Entidad);
+                DtoUsuario msjUsuario = await ApiClientFactory.Instance.ActualizarEntidad<DtoUsuario>(mEUsuario, Controlador);
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
@@ -206,9 +189,9 @@ namespace IT.Web.Areas.Administracion.Controllers
             try
             {
                 DtoUsuario objUsuario = new DtoUsuario();
-                objUsuario = await ApiClientFactory.Instance.ConsultarEntidadUsuarioId<DtoUsuario>(id, Entidad);
+                objUsuario = await ApiClientFactory.Instance.ConsultarEntidadUsuarioId<DtoUsuario>(id, Controlador);
                 objUsuario.Estado = 1;
-                DtoUsuario msjUsuario = await ApiClientFactory.Instance.EliminarEntidad(objUsuario, Entidad);
+                DtoUsuario msjUsuario = await ApiClientFactory.Instance.EliminarEntidad(objUsuario, Controlador);
 
                 return RedirectToAction(nameof(Index));
             }

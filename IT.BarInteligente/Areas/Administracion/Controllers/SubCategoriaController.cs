@@ -14,7 +14,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "SubCategorias";
+            Controlador = "SubCategorias";
         }
 
 
@@ -24,7 +24,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             List<DtoSubCategoria> dtoSubCategoria = new List<DtoSubCategoria>();
             try
             {
-                dtoSubCategoria = await ApiClientFactory.Instance.RetornarListaEntidades<DtoSubCategoria>(Entidad + "/ConsultarSubCategoriasCategoriaId/" + CategoriaId);
+                dtoSubCategoria = await ApiClientFactory.Instance.RetornarListaEntidades<DtoSubCategoria>(Controlador + "/ConsultarSubCategoriasCategoriaId/" + CategoriaId);
 
             }
             catch (Exception)

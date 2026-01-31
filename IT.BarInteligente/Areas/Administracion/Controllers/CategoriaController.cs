@@ -14,7 +14,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Categorias";
+            Controlador = "Categorias";
         }
 
 
@@ -28,7 +28,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                     return BadRequest("La identificación es requerida");
                 }
 
-                DtoCategoria dtoCategoria = await ApiClientFactory.Instance.ConsultarEntidadId<DtoCategoria>(Entidad + "/ConsultarIdentificacion/" + Identificacion);
+                DtoCategoria dtoCategoria = await ApiClientFactory.Instance.ConsultarEntidadId<DtoCategoria>(Controlador + "/ConsultarIdentificacion/" + Identificacion);
                 return Ok(dtoCategoria);
             }
             catch (Exception ex)

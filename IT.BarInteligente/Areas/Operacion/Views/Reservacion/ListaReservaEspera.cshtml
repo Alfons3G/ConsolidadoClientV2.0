@@ -1,0 +1,122 @@
+﻿@model IT.Model.Entidades.DtoReservacionViewModel
+@{
+    var ejemplo = Model.ResumenReservacionView;
+}
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+
+        @await Html.PartialAsync("ResumenReserva", Model)
+
+        <div class="panel-hdr d-flex justify-content-between align-items-center">
+            <!-- Controles a la izquierda -->
+            <div class="form-group mb-0 d-flex align-items-center">
+                <label class="form-label mr-2" for="Fecha">Fecha: </label>
+                <div class="input-group">
+                    <input type="text" id="Fecha" name="Fecha" class="form-control" value="@(ViewBag.Fecha ?? "")" readonly />
+                    <div class="input-group-append">
+                        <a class="btn btn-sm btn-success waves-effect waves-themed"
+                           href="javascript:EjecutarAccion('../../Operacion/Reservacion/ListaReserva?Fecha=' + $('#Fecha').val(), 'get')"
+                           role="button">
+                            Buscar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón a la derecha -->
+            <div class="panel-toolbar">
+                <a class="btn btn-sm btn-dark waves-effect waves-themed"
+                   href="javascript:EjecutarAccion('../../Operacion/Reservacion/ConsultarReservaId/0', 'get')"
+                   role="button">
+                    Nueva Reservación
+                </a>
+            </div>
+        </div>
+
+
+        <div class="panel-container show">
+            <div   class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Id)
+                            </th>
+
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Fecha)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Hora)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Identificacion)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Representante)
+                            </th>
+                            <th>
+                                @Html.DisplayNameFor(model => model.ReservacionesView.First().Telefono)
+                            </th>
+                            <th>
+                                # Integrantes
+                            </th>
+                            <th>CONFIRMAR/ELIMINAR</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ReservacionesView)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Id)
+                                </td>
+
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Fecha)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Hora)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Identificacion)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Representante)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Telefono)
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.TotalIntegrantes)
+                                </td>
+
+                                <td style="width: 86px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px;">
+                                    <a class="btn btn-secondary btn-sm btn-icon rounded-circle waves-effect waves-themed" href="javascript:parent.EjecutarAccion('../../Operacion/Reservacion/ConsultarReservaId/@item.Id', 'get')" role="button" title="ESPERA CONFIRMACIÓN">
+                                        <i class="fal fa-edit"></i>
+                                    </a>
+                                    <a class="btn btn-danger btn-sm btn-icon rounded-circle waves-effect waves-themed" data-toggle='confirmation'>
+                                        <i class="fal fa-times"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="frGenerico">@Html.AntiForgeryToken()
+    <input type="hidden" id="Id" name="Id" value="" />
+</form>
+
+
+
+
+<script>
+    InicializarTabla("../../Operacion/Reservacion/EliminarReservacion", "put", "frGenerico", "dtGenerico");
+    InicializarDatePicker("Fecha");
+</script>

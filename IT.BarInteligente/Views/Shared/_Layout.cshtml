@@ -1,9 +1,10 @@
 ﻿@model IT.Model.Entidades.DtoUsuario
+@using IT.Model.Entidades
 @using IT.Web.ConectorWebApi
 @using Microsoft.Extensions.Options
 @inject IOptions<MySettingsModel> AppSettingsOptions
 
-    @{
+@{
     Console.WriteLine("REGISTROS MENU");
      Console.WriteLine( Model.ListaPerfilesOpcionMenu.Count());
     }

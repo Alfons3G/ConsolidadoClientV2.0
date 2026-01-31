@@ -1,12 +1,9 @@
-using AppLogin.Areas.Administracion.Data;
-using AppLogin.Areas.Administracion.Models;
-using AppLogin.Data;
+
 using IT.BarInteligente.Filters;
 using IT.BarInteligente.Middleware;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+
 using Microsoft.Extensions.Options;
 
 using NLog;
@@ -28,16 +25,6 @@ try
     // Add services to the container.
     builder.Services.AddControllersWithViews();
 
-    builder.Services.AddDbContext<AppDBContext>(options =>
-    {
-        options.UseSqlServer(builder.Configuration.GetConnectionString("CadenaSQL"));
-    });
-
-    builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    {
-        options.UseSqlServer(builder.Configuration.GetConnectionString("CadenaSQL"));
-    });
-
     builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
         .AddCookie(options =>
         {
@@ -47,22 +34,6 @@ try
         });
 
     builder.Services.Configure<MySettingsModel>(builder.Configuration.GetSection("MySettings"));
-    //builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
-
-
-    // Configuración de Identity
-    builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-    {
-        options.SignIn.RequireConfirmedAccount = false;
-        options.Password.RequireDigit = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireNonAlphanumeric = false; // Cambiado a false para facilitar testing
-        options.Password.RequireUppercase = true;
-        options.Password.RequiredLength = 6;
-        options.Password.RequiredUniqueChars = 1;
-    })
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
 
     builder.Services.AddDistributedMemoryCache();
 
@@ -79,7 +50,7 @@ try
 
     builder.Services.AddControllersWithViews(options =>
     {
-        options.Filters.Add<UsuarioFilter>();
+        options.Filters.Add<SessionCheckFilter>();
     });
 
     var app = builder.Build();
@@ -109,7 +80,7 @@ try
 
     app.MapControllerRoute(
         name: "default",
-        pattern: "{controller=Acceso}/{action=Login}/{id?}");
+        pattern: "{controller=Home}/{action=Index}/{id?}");
 
     app.Run();
 

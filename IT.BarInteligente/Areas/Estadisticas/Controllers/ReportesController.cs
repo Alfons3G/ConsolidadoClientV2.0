@@ -16,7 +16,7 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Reportes";
+            Controlador = "Reportes";
         }
 
 
@@ -34,7 +34,7 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
             {
                 Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-                var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Entidad + "/ReporteReservacionPersona/Fecha/" + Fecha);
+                var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Controlador + "/ReporteReservacionPersona/Fecha/" + Fecha);
                 ViewBag.Fecha = Fecha;
                 return View(dtoReservacion);
             }
@@ -49,7 +49,7 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
         {
             Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
 
-            var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Entidad + "/ReporteReservacionPersona/Fecha/" + Fecha);
+            var dtoReservacion = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteReservacionPersona>(Controlador + "/ReporteReservacionPersona/Fecha/" + Fecha);
 
             using (var workbook = new XLWorkbook())
             {

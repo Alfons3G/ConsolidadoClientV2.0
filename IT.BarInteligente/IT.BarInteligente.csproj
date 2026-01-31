@@ -41,8 +41,11 @@
     <Compile Remove="Areas\Administracion\Controllers\CposController.cs" />
     <Compile Remove="Areas\Administracion\Controllers\PerfilController.cs" />
     <Compile Remove="Areas\Administracion\Controllers\SistemaController.cs" />
+    <Compile Remove="Areas\Administracion\Data\ApplicationDbContext.cs" />
+    <Compile Remove="Areas\Administracion\Models\ApplicationUser.cs" />
     <Compile Remove="Areas\Operacion\Controllers\AutorizacionController.cs" />
     <Compile Remove="Areas\Operacion\Controllers\TransaccionController.cs" />
+    <Compile Remove="Controllers\AccesoController.cs" />
     <Compile Remove="ITWebApiConector\ConectorCliente\TransaccionCliente.cs" />
   </ItemGroup>
 
@@ -88,6 +91,11 @@
 
   <ItemGroup>
     <None Include="C:\Users\usuario\Documents\INTEGRA TOTAL\IT.App\IT.BarInteligente\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Areas\Administracion\Data\" />
+    <Folder Include="Areas\Administracion\Models\" />
   </ItemGroup>
 
 </Project>

@@ -14,14 +14,14 @@ namespace IT.Web.Areas.Administracion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Empresas";
+            Controlador = "Empresas";
         }
 
 
         // GET: AspNetEmpresa
         public async Task<IActionResult> Index()
         {
-            List<MEEmpresa> lstEmpresas = await ApiClientFactory.Instance.RetornarListaEntidades<MEEmpresa>(Entidad);
+            List<MEEmpresa> lstEmpresas = await ApiClientFactory.Instance.RetornarListaEntidades<MEEmpresa>(Controlador);
             return View(lstEmpresas);
         }
 
@@ -49,7 +49,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 {
                     objEmpresa = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objEmpresa) as MEEmpresa;
                     objEmpresa.Estado = true;
-                    MEEmpresa lstEmpresa = await ApiClientFactory.Instance.InsertarEntidad<MEEmpresa>(objEmpresa, Entidad);
+                    MEEmpresa lstEmpresa = await ApiClientFactory.Instance.InsertarEntidad<MEEmpresa>(objEmpresa, Controlador);
 
                     return RedirectToAction(nameof(Index));
                 }
@@ -73,7 +73,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         // GET: AspNetEmpresa/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            MEEmpresa objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Entidad);
+            MEEmpresa objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Controlador);
 
             return View(nameof(Create), objEmpresa);
         }
@@ -86,10 +86,10 @@ namespace IT.Web.Areas.Administracion.Controllers
             try
             {
                 MEEmpresa objEmpresa = new MEEmpresa();
-                objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Entidad);
+                objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Controlador);
                 objEmpresa = MetodosGenericos.CopiaColeccionAObjeto(frmCollection, objEmpresa) as MEEmpresa;
 
-                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.ActualizarEntidad<MEEmpresa>(objEmpresa, Entidad);
+                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.ActualizarEntidad<MEEmpresa>(objEmpresa, Controlador);
 
                 return RedirectToAction(nameof(Index));
             }
@@ -107,9 +107,9 @@ namespace IT.Web.Areas.Administracion.Controllers
             try
             {
                 MEEmpresa objEmpresa = new MEEmpresa();
-                objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Entidad);
+                objEmpresa = await ApiClientFactory.Instance.ConsultarEntidadId<MEEmpresa>(id, Controlador);
                 objEmpresa.Estado = false;
-                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.EliminarEntidad(objEmpresa, Entidad);
+                MEEmpresa msjEmpresa = await ApiClientFactory.Instance.EliminarEntidad(objEmpresa, Controlador);
 
                 return RedirectToAction(nameof(Index));
             }

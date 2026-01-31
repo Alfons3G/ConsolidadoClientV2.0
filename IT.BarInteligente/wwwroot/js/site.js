@@ -134,10 +134,19 @@ function InicializarTablaConsultaServidor(urlAccion, verboHttp, formulario, tabl
                 }
             ],
             onConfirm: function (value) {
-                var varTabla = $("#" + tabla).DataTable();                
-                retorno = EliminarRegistro(urlAccion, verboHttp, formulario, $(this).parents('tr').find('td:eq(0)').text().trim());
-                if (retorno == "Ok")
+                var varTabla = $("#" + tabla).DataTable();
+
+                var id = $(this).parents('tr').find('td:eq(0)').text().trim();
+                var retorno = "Ok";
+
+                if (id != "nuevo") {
+                    retorno = EliminarRegistro(urlAccion, verboHttp, formulario, id);
+                }
+
+                if (retorno === "Ok")
                     varTabla.row($(this).parents('tr')).remove().draw(false);
+
+
             },
         });
 }
@@ -164,12 +173,22 @@ function InicializarDataToggleConfirmation(urlAccion, verboHttp, formulario) {
             if (tablaId == "dtReservaPersona")
                 AppState.filaEnEdicion = false;
 
-            var varTabla = tabla.DataTable();           
+            var retorno = "Nuevo";
+            var varTabla = tabla.DataTable();
+            var id = $(this).parents('tr').find('td:eq(0)').text().trim();
 
-            retorno = EliminarRegistro(urlAccion, verboHttp, formulario, $(this).parents('tr').find('td:eq(0)').text().trim());
-            if (retorno == "Ok")
+            if (id.trim() === 'Nuevo') {
                 varTabla.row($(this).closest('tr')).remove().draw(false);
-        }
+                return;
+            }
+            else {
+                retorno = EliminarRegistro(urlAccion, verboHttp, formulario, id);
+
+                if (retorno == "Ok")
+                    varTabla.row($(this).closest('tr')).remove().draw(false);
+            }
+        
+    }
 
     });
 }
@@ -2096,7 +2115,7 @@ function FinalizarPedido(urlVista, verboHttp, formulario, itemId, status) {
 }
 
 function ActualizarPerfilMesero(urlVista, verboHttp, formulario) {
-    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario);
+    var response = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
 
     if (response != undefined && response == "Ok") {
         alert("Se ha cambiado el perfil del usuario. Será redirecionado a la página de Login.");

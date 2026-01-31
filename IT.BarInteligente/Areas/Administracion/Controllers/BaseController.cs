@@ -11,6 +11,6 @@ namespace IT.Web.Areas.Administracion.Controllers
     public class BaseController : Controller
     {
         public IOptions<MySettingsModel> appSettings;
-        public string Entidad;
+        public string Controlador;
     }
 }

@@ -14,7 +14,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Productos";
+            Controlador = "Productos";
         }
 
 
@@ -24,7 +24,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             List<DtoProducto> dtoProducto = [];
             try
             {
-                dtoProducto = await ApiClientFactory.Instance.RetornarListaEntidades<DtoProducto>(Entidad + "/ConsultarProductosSubCategoriaId/" + SubCategoriaId);
+                dtoProducto = await ApiClientFactory.Instance.RetornarListaEntidades<DtoProducto>(Controlador + "/ConsultarProductosSubCategoriaId/" + SubCategoriaId);
 
             }
             catch (Exception)
@@ -46,7 +46,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             List<DtoProducto> dtoProducto = [];
             try
             {
-                dtoProducto = await ApiClientFactory.Instance.RetornarListaEntidades<DtoProducto>(Entidad + "/ConsultarProductosCategoriaId/" + CategoriaId);
+                dtoProducto = await ApiClientFactory.Instance.RetornarListaEntidades<DtoProducto>(Controlador + "/ConsultarProductosCategoriaId/" + CategoriaId);
 
             }
             catch (Exception)

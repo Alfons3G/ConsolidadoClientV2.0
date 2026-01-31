@@ -1,4 +1,5 @@
 ﻿using Azure.Core;
+using IT.BarInteligente.ITWebApiConector;
 using IT.Model.Entidades;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
 
-            Entidad = "Persona";
+            Controlador = "Persona";
         }
 
 
@@ -29,7 +30,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                     return Json(new { error = "Error: La identificación es requerida." });
                 }
 
-                DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
+                DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Controlador + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
                 return Ok(dtoPersona);
             }
             catch (Exception ex)
@@ -47,7 +48,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoUsuario.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoUsuario>(dtoUsuario, Entidad + "/ActualizarPerfilMesero/" + dtoUsuario.Id);
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoUsuario>(dtoUsuario, Controlador + "/ActualizarPerfilMesero/" + dtoUsuario.Id);
 
                     return Ok("Ok");
                 }
@@ -69,7 +70,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 return BadRequest("La identificación es requerida");
             }
 
-            DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Entidad + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
+            DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Controlador + "/ConsultarIdentificacion/Identificacion/" + Identificacion);
 
             if (dtoPersona == null)
             {
@@ -110,7 +111,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             try
             {
-                DtoTablaPaginacion objTablaPaginacion = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoTablaPaginacion>(dtoTablaPaginacion, Entidad + "/ConsultarPersonas");
+                DtoTablaPaginacion objTablaPaginacion = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoTablaPaginacion>(dtoTablaPaginacion, Controlador + "/ConsultarPersonas");
 
                 if (objTablaPaginacion == null)
                 {
@@ -139,7 +140,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             try
             {
-                DtoPersona persona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoPersona>(PersonaId, Entidad + "/ConsultaPersonaId");
+                DtoPersona persona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoPersona>(PersonaId, Controlador + "/ConsultaPersonaId");
                 return View(persona);
             }
             catch
@@ -157,8 +158,8 @@ namespace IT.Web.Areas.Administracion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    DtoPersona lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Entidad + "/GuardarPersona");
-                    List<DtoPersona> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+                    DtoPersona lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Controlador + "/GuardarPersona");
+                    List<DtoPersona> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Controlador + "/ListaPersonas");
 
                     return View("ListaPersonas", lstReservacions);
                 }
@@ -180,7 +181,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    DtoPersona objPersona = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Entidad + "/EliminarPersona/" + dtoPersona.Id);
+                    DtoPersona objPersona = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Controlador + "/EliminarPersona/" + dtoPersona.Id);
 
                     return Ok("Ok");
                 }
@@ -207,7 +208,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                     {
                         dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
                     }
-                    DtoPersona objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Entidad + "/GuardarPersonaGrid");
+                    DtoPersona objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Controlador + "/GuardarPersonaGrid");
 
                     return Ok(objPersona.Id);
                 }
@@ -229,9 +230,9 @@ namespace IT.Web.Areas.Administracion.Controllers
                 if (ModelState.IsValid)
                 {
                     dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
-                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Entidad + "/ActualizarPersona/" + dtoPersona.Id);
+                    await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Controlador + "/ActualizarPersona/" + dtoPersona.Id);
 
-                    List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Entidad + "/ListaPersonas");
+                    List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Controlador + "/ListaPersonas");
                     return View("ListaPersonas", lstPersonas);
                 }
                 else

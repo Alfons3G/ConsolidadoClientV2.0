@@ -1,4 +1,5 @@
-﻿using IT.Model.Entidades;
+﻿using IT.BarInteligente.ITWebApiConector;
+using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
 using Microsoft.AspNetCore.Mvc;
@@ -14,14 +15,14 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             appSettings = app;
             ApplicationSettings.WebApiUrl = appSettings.Value.WebApiBaseUrl;
            
-            Entidad = "Cuentas";
+            Controlador = "Cuentas";
         }
 
 
         // GET: AspNetCliente
         public async Task<IActionResult> Index()
         {
-            List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Entidad);
+            List<DtoCliente> lstClientes = await ApiClientFactory.Instance.RetornarListaEntidades<DtoCliente>(Controlador);
             return View(lstClientes);
         }
 
@@ -71,7 +72,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
         public async Task<IActionResult> DetalleCuenta()
         {
             DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
-            List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(22, Entidad + "/ConsultarPersonaCuenta");
+            List<DtoPersona> lstPersonaCuenta = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoPersona>(22, Controlador + "/ConsultarPersonaCuenta");
             return View("DetalleCuenta", lstPersonaCuenta);
         }
 
@@ -83,9 +84,9 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(frmCollection, Entidad + "/GuardarReservacion");
+                    DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(frmCollection, Controlador + "/GuardarReservacion");
 
-                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Entidad);
+                    List<DtoReservacion> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReservacion>(Controlador);
                     return View("ListaReserva", lstReservacions);
                 }
                 else
@@ -103,7 +104,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 List<DtoCliente>? lstPersonaCliente = [];
-                lstPersonaCliente = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoCliente>(id, Entidad);
+                lstPersonaCliente = await ApiClientFactory.Instance.RetornarListaEntidadesId<DtoCliente>(id, Controlador);
                 return View("DetalleReserva", lstPersonaCliente);
             }
             catch (Exception ex)
@@ -243,7 +244,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     //await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPedidoFactura>(dtoPedidoFactura, Entidad + "/EjecutarPagoCuentaIndividualCaja");
 
                     //List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();
-                    var pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<FacturaCompletaModel>("Cuentas/ConsultarDatoFactura/" + 18);
+                    var pedidoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<FacturaCompletaModel>("Cuentas/ConsultarDatoFactura?FacturaId=" + 18);
                     //List<FacturaCompletaModel> pedidoDetalle = new List<FacturaCompletaModel>();
 
 
