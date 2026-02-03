@@ -22,7 +22,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            MEAgencia lstAgencias = await ApiClientFactory.Instance.RetornarListaEntidadesPost<MEAgencia>(new MEAgencia() { }, Controlador);
+            MEAgencia lstAgencias = await ApiClientFactory.Instance.RetornarEntidadPost<MEAgencia>(new MEAgencia() { }, Controlador);
             return View(lstAgencias);
         }
 

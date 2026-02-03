@@ -119,11 +119,12 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
 
                 var dtoReporteConsumoPersona = new DtoReporteConsumoPersona()
                 {
-                    PersonaId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id,
+                    PersonaId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").PersonaId,
                     Fecha = Fecha,
-
                 };
-                DtoReporteConsumoPersona reporteCliente = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoReporteConsumoPersona>(dtoReporteConsumoPersona, Controlador + "/ReporteConsumoCliente");
+
+                var reporteCliente = await ApiClientFactory.Instance
+                    .RetornarListaEntidadesPost(dtoReporteConsumoPersona, Controlador + "/ReporteConsumoCliente");
 
                 ViewBag.Fecha = Fecha;
                 return View(reporteCliente);

@@ -1,12 +1,15 @@
 ﻿@model IEnumerable<IT.Model.Entidades.DtoReporteConsumoPersona>
-
+@{
+    int cantidadProducto = Model.Sum(item => item.CantidadProducto);
+    decimal precioTotal = Model.Sum(item => item.PrecioTotal);
+}
 <div class="main-container">
     <div class="panel-container show">
         <div class="table-header">
             <!-- Fila 1: Título -->
             <div class="row align-items-center mb-3">
                 <div class="col">
-                    <h3 class="mb-0"><i class="fas fa-list"></i> Reporte de Reserva Diario</h3>
+                    <h3 class="mb-0"><i class="fas fa-list"></i> Reporte de consumos Diario</h3>
                 </div>
             </div>
 
@@ -25,7 +28,7 @@
                                    value="@(ViewBag.Fecha ?? "")" placeholder="Seleccionar fecha" readonly />
                             <div class="input-group-append">
                                 <button class="btn btn-primary" type="button"
-                                        onclick="EjecutarAccion('../../Estadisticas/Reportes/ReporteReservacionPersona?Fecha=' + $('#Fecha').val(), 'get')">
+                                        onclick="EjecutarAccion('../../Estadisticas/Reportes/ReporteConsumoCliente?Fecha=' + $('#Fecha').val(), 'get')">
                                     <i class="fas fa-search"></i> Buscar
                                 </button>
                             </div>
@@ -41,6 +44,32 @@
                 </div>
             </div>
         </div>
+
+        <!-- Dashboard compacto -->
+        <div class="dashboard-compact">
+            <div class="summary-grid">
+                <div class="summary-card compact">
+                    <div class="summary-icon">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">@cantidadProducto</div>
+                        <div class="summary-label">Total Productos</div>
+                    </div>
+                </div>
+
+                <div class="summary-card compact">
+                    <div class="summary-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-value">$ @precioTotal</div>
+                        <div class="summary-label">Valor Total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="panel-content">
             <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico">
                 <thead>
@@ -66,9 +95,7 @@
                                     <div class="product-name">@item.NombreProducto</div>
                                     <div class="product-desc">@item.CodigoProducto</div>
                                     <div class="product-desc">Cantidad: @item.CantidadProducto</div>
-
                                 </td>
-
                                 <td>
                                     <div class="product-name">@item.Rol</div>
                                 </td>
@@ -79,7 +106,6 @@
                                 <td>@item.Preparado</td>
                                 <td>@item.Listo</td>
                                 <td>@item.Entregado</td>
-
                             </tr>
                         }
                     }
@@ -93,7 +119,6 @@
                         </tr>
                     }
                 </tbody>
-
             </table>
         </div>
     </div>
@@ -152,6 +177,65 @@
         flex: 1;
         overflow: auto;
         padding: 0;
+    }
+
+    /* Dashboard compacto */
+    .dashboard-compact {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eaeaea;
+        background-color: #fafafa;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .summary-card.compact {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        border-left: 4px solid #4a6fa5;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .summary-card.compact:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #4a6fa5, #6a8cc7);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .summary-content {
+        flex: 1;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2c3e50;
+        line-height: 1.2;
+    }
+
+    .summary-label {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+        margin-top: 2px;
     }
 
     /* Estilos para la tabla */
@@ -272,16 +356,23 @@
         .product-desc {
             font-size: 11px;
         }
+
+        .summary-grid {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .summary-value {
+            font-size: 1.3rem;
+        }
     }
 
     @@media (max-width: 768px) {
-        /* Hacer la tabla horizontalmente desplazable en móviles */
         .panel-content {
             overflow-x: auto;
         }
 
         #dtGenerico {
-            min-width: 700px; /* Ancho mínimo para mantener legibilidad */
+            min-width: 700px;
         }
 
         .table-header h3 {
@@ -292,6 +383,20 @@
             width: 28px;
             height: 28px;
             font-size: 12px;
+        }
+
+        .dashboard-compact {
+            padding: 12px 15px;
+        }
+
+        .summary-card.compact {
+            padding: 12px;
+        }
+
+        .summary-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
         }
     }
 
@@ -320,97 +425,101 @@
             .no-data p {
                 font-size: 14px;
             }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .summary-value {
+            font-size: 1.4rem;
+        }
     }
 
     #btnExportarExcel {
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    border: none;
-    border-radius: 4px;
-    transition: all 0.3s ease;
-}
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
 
-#btnExportarExcel:hover {
-    background-color: #218838;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
+        #btnExportarExcel:hover {
+            background-color: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
 
-#btnExportarExcel:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
+        #btnExportarExcel:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
 
-#btnExportarExcel i {
-    margin-right: 8px;
-}
+        #btnExportarExcel i {
+            margin-right: 8px;
+        }
 </style>
 
 <script>
     InicializarTabla("", "put", "frGenerico", "dtGenerico");
     InicializarDatePicker("Fecha");
-        // Función para exportar a Excel
-        document.getElementById('btnExportarExcel').addEventListener('click', function() {
-            exportarExcel();
-        });
 
-        function exportarExcel() {
-            // Mostrar indicador de carga
-            const btn = document.getElementById('btnExportarExcel');
-            const originalHtml = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exportando...';
-            btn.disabled = true;
-            const fecha = $('#Fecha').val();
-            // Realizar la solicitud para descargar el Excel
-            fetch('@Url.Action("ExportarReservacionesExcel", "Reportes")' + '?fecha=' + encodeURIComponent(fecha))
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Error en la exportación');
-                    }
-                    return response.blob();
-                })
-                .then(blob => {
-                    // Crear un enlace temporal para descargar el archivo
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `Reservaciones_${new Date().toISOString().slice(0,10)}.xlsx`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
+    // Función para exportar a Excel
+    document.getElementById('btnExportarExcel').addEventListener('click', function() {
+        exportarExcel();
+    });
 
-                    // Restaurar botón
-                    btn.innerHTML = originalHtml;
-                    btn.disabled = false;
+    function exportarExcel() {
+        const btn = document.getElementById('btnExportarExcel');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exportando...';
+        btn.disabled = true;
 
-                    // Mostrar notificación de éxito
-                    mostrarNotificacion('Éxito', 'Archivo Excel exportado correctamente', 'success');
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    btn.innerHTML = originalHtml;
-                    btn.disabled = false;
-                    mostrarNotificacion('Error', 'Error al exportar el archivo Excel', 'error');
-                });
+        const fecha = $('#Fecha').val();
+
+        fetch('@Url.Action("ExportarReservacionesExcel", "Reportes")' + '?fecha=' + encodeURIComponent(fecha))
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error en la exportación');
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Consumos_${fecha || new Date().toISOString().slice(0,10)}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                mostrarNotificacion('Éxito', 'Archivo Excel exportado correctamente', 'success');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                mostrarNotificacion('Error', 'Error al exportar el archivo Excel', 'error');
+            });
+    }
+
+    function mostrarNotificacion(titulo, mensaje, tipo) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: tipo,
+                title: titulo,
+                text: mensaje,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        } else {
+            alert(mensaje);
         }
-
-        function mostrarNotificacion(titulo, mensaje, tipo) {
-            // Usar SweetAlert2 o tu sistema de notificaciones preferido
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: tipo,
-                    title: titulo,
-                    text: mensaje,
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000
-                });
-            } else {
-                alert(mensaje);
-            }
-        }
-
+    }
 </script>

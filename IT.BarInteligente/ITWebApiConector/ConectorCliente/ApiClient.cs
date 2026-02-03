@@ -52,19 +52,26 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             return new StringContent(json, Encoding.UTF8, "application/json");
         }
 
-        private async Task<T> PostAsync<T>(Uri requestUrl, T content)
+        private async Task<TResponse> PostAsync<TRequest, TResponse>(Uri requestUrl, TRequest content)
         {
             AddHeaders();
             try
             {
-                var response = await _httpClient.PostAsync(requestUrl.ToString(), CreateHttpContent<T>(content));
+                var response = await _httpClient.PostAsync(
+                    requestUrl.ToString(),
+                    CreateHttpContent(content)
+                );
+
                 var data = await response.Content.ReadAsStringAsync();
+
                 if (!response.IsSuccessStatusCode)
                     throw new HttpRequestException($"Status {(int)response.StatusCode}: {data}");
-                return JsonConvert.DeserializeObject<T>(data);
-            }catch(Exception ex)
+
+                return JsonConvert.DeserializeObject<TResponse>(data);
+            }
+            catch (Exception ex)
             {
-                throw ex;
+                throw;
             }
         }
 
@@ -83,15 +90,6 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             {
                 throw ex;
             }
-        }
-
-        private async Task<MEMensaje<T1>> PostAsync<T1, T2>(Uri requestUrl, T2 content)
-        {
-
-            var response = await _httpClient.PostAsync(requestUrl.ToString(), CreateHttpContent<T2>(content));
-            response.EnsureSuccessStatusCode();
-            var data = await response.Content.ReadAsStringAsync();
-            return JsonConvert.DeserializeObject<MEMensaje<T1>>(data);
         }
 
         private Uri CreateRequestUri(string relativePath, string queryString = "")

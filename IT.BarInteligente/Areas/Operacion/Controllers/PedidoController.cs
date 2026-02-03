@@ -165,7 +165,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     }
 
                 };
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleCocina/" + PedidoId);                
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarEntidadPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleCocina/" + PedidoId);                
 
                 ViewBag.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                 return View("PedidoCocinaDetalle", pedido);
@@ -189,7 +189,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     }
 
                 };
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleBarra/" + PedidoId);
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarEntidadPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleBarra/" + PedidoId);
 
                 ViewBag.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                 return View("PedidoBarraDetalle", pedido);
@@ -213,7 +213,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     }
 
                 };
-                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleExtra/" + PedidoId); 
+                DtoPedidoDetalleBarraCocina pedido = await ApiClientFactory.Instance.RetornarEntidadPost<DtoPedidoDetalleBarraCocina>(dtoPedidoDetalleBarraCocina, Controlador + "/ElaborarPedidoDetalleExtra/" + PedidoId); 
                 
                 ViewBag.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                 return View("PedidoExtraDetalle", pedido);
@@ -269,15 +269,6 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
             DtoUsuario mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             DtoReservacionPersona dtoReservacionPersona = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacionPersona>(mEUsuario.PersonaId, "Reservaciones/ConsultarCodigoQr");
-
-            // Ejemplo: obtener los bytes desde la base de datos
-            var qrBytes = dtoReservacionPersona.CodigoQr;
-
-            if (qrBytes != null)
-            {
-                string base64String = Convert.ToBase64String(qrBytes);
-                ViewBag.QrImage = $"data:image/png;base64,{base64String}";
-            }
 
             return View("PagoConsumo", dtoReservacionPersona);
         }

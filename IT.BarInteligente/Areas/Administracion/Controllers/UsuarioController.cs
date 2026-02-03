@@ -35,7 +35,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             mEUsuario = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario");
             //ApplicationSettings.WebToken = mEUsuario.Token;
-            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoUsuario>(mEUsuario, Controlador);
+            DtoUsuario lstUsuarios = await ApiClientFactory.Instance.RetornarEntidadPost<DtoUsuario>(mEUsuario, Controlador);
             return View(lstUsuarios);
         }
 
@@ -90,7 +90,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             catch (Exception ex)
             {
                 ViewBag.error = ex.Message;
-                return View(nameof(Login), ViewBag);
+                return View(nameof(Login));
             }
         }
 

@@ -111,7 +111,7 @@ namespace IT.Web.Areas.Administracion.Controllers
         {
             try
             {
-                DtoTablaPaginacion objTablaPaginacion = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoTablaPaginacion>(dtoTablaPaginacion, Controlador + "/ConsultarPersonas");
+                DtoTablaPaginacion objTablaPaginacion = await ApiClientFactory.Instance.RetornarEntidadPost<DtoTablaPaginacion>(dtoTablaPaginacion, Controlador + "/ConsultarPersonas");
 
                 if (objTablaPaginacion == null)
                 {
