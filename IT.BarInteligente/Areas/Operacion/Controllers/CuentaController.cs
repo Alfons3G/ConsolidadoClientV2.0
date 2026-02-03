@@ -240,7 +240,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPedidoFactura.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    dtoPedidoFactura.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     //await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPedidoFactura>(dtoPedidoFactura, Entidad + "/EjecutarPagoCuentaIndividualCaja");
 
                     //List<DtoPedidoCuentaIndividual> pedidoDetalle = new List<DtoPedidoCuentaIndividual>();

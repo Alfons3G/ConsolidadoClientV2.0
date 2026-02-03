@@ -57,6 +57,7 @@
     <Content Remove="Areas\Operacion\Views\Reservacion\DetalleSalida.cshtml" />
     <Content Remove="Views\Shared\_LayoutOriginal.cshtml" />
     <Content Remove="Views\Shared\_Layout_nuevo.cshtml" />
+    <Content Remove="Views\Shared\_LoginPartial.cshtml" />
   </ItemGroup>
 
   <ItemGroup>

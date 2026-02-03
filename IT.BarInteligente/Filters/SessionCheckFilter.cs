@@ -9,9 +9,12 @@ namespace IT.BarInteligente.Filters
         {
             var controller = context.RouteData.Values["controller"]?.ToString();
             var action = context.RouteData.Values["action"]?.ToString();
-
+            return;
             // Excluir Login y Autenticar
-            if (controller == "Usuario" && (action == "Login" || action == "Autenticar"))
+            if (controller.Equals("Usuario", StringComparison.InvariantCultureIgnoreCase) && (action.Equals("Login", StringComparison.InvariantCultureIgnoreCase) || action.Equals("Autenticar", StringComparison.InvariantCultureIgnoreCase)))
+                return;
+
+            if (controller.Equals("ReservaPublico", StringComparison.InvariantCultureIgnoreCase))
                 return;
 
             var usuario = context.HttpContext.Session.GetString("Usuario");

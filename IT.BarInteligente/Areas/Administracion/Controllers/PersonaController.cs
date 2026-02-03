@@ -47,7 +47,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoUsuario.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    dtoUsuario.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     await ApiClientFactory.Instance.ActualizarEntidadPut<DtoUsuario>(dtoUsuario, Controlador + "/ActualizarPerfilMesero/" + dtoUsuario.Id);
 
                     return Ok("Ok");
@@ -157,7 +157,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     DtoPersona lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Controlador + "/GuardarPersona");
                     List<DtoPersona> lstReservacions = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Controlador + "/ListaPersonas");
 
@@ -180,7 +180,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     DtoPersona objPersona = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Controlador + "/EliminarPersona/" + dtoPersona.Id);
 
                     return Ok("Ok");
@@ -206,7 +206,7 @@ namespace IT.Web.Areas.Administracion.Controllers
                 {
                     if (dtoPersona.UsuarioId == 0 || (DtoUsuario)ViewBag.UsuarioLogin != null)
                     {
-                        dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                        dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     }
                     DtoPersona objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Controlador + "/GuardarPersonaGrid");
 
@@ -229,7 +229,7 @@ namespace IT.Web.Areas.Administracion.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    dtoPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                    dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     await ApiClientFactory.Instance.ActualizarEntidadPut<DtoPersona>(dtoPersona, Controlador + "/ActualizarPersona/" + dtoPersona.Id);
 
                     List<DtoPersona> lstPersonas = await ApiClientFactory.Instance.RetornarListaEntidades<DtoPersona>(Controlador + "/ListaPersonas");

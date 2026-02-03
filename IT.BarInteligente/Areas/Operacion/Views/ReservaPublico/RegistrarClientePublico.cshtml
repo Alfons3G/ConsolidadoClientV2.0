@@ -8,10 +8,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" media="screen, print" href="~/Recursos/css/formplugins/bootstrap-datepicker/bootstrap-datepicker.css">
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>    
+    <script src="~/Recursos/js/formplugins/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/js/site.js"></script>
 
     <style>
@@ -414,7 +415,7 @@
                         </div>
                         <!-- Tipo de Identificación -->
                         <div class="col-md-6">
-                            <label class="form-label required-field" for="Tipo  | ">Tipo de Identificación</label>
+                            <label class="form-label required-field" for="TipoIdentificacion">Tipo de Identificación</label>
                             <div class="input-wrapper">
                                 <select name="TipoIdentificacion" id="TipoIdentificacion" class="form-select requerido">
                                     <option value="C">Cédula</option>
@@ -423,6 +424,7 @@
                                 </select>
                             </div>
                         </div>
+
 
                         <!-- Número de Identificación -->
                         <div class="col-md-6">
@@ -464,6 +466,22 @@
                             <div class="input-wrapper">
                                 <input type="email" id="Email" name="Email" class="form-control requerido emailvalido LimpiarControl">
                             </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="FechaNacimiento">Fecha de Nacimiento</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="FechaNacimiento" name="FechaNacimiento" class="form-control requerido LimpiarControl">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Sexo">Sexo</label>
+                            <select id="Sexo" name="Sexo" class="form-select requerido">
+                                <option value="M">Mujer</option>
+                                <option value="H">Hombre</option>
+                                <option value="O">Otro</option>
+                            </select>
                         </div>
 
                         <!-- Total de Asistentes -->
@@ -520,6 +538,10 @@
                                     <span class="summary-label">Correo electrónico:</span>
                                     <span class="summary-value" id="confirm-email">---</span>
                                 </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Fecha de Nacimiento:</span>
+                                    <span class="summary-value" id="confirm-fechanacimiento">---</span>
+                                </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="summary-item">
@@ -538,7 +560,13 @@
                                     <span class="summary-label">Observaciones:</span>
                                     <span class="summary-value" id="confirm-observaciones">---</span>
                                 </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Sexo:</span>
+                                    <span class="summary-value" id="confirm-sexo">---</span>
+                                </div>
+
                             </div>
+
                         </div>
 
                     </div>
@@ -546,16 +574,18 @@
                     <!-- Términos y condiciones -->
                     <div class="alert alert-info">
                         <h6><i class="fas fa-info-circle me-2"></i>Términos y Condiciones</h6>
-                        <p class="mb-0">Al confirmar la reserva, acepta que la información proporcionada es verídica y se compromete a asistir en la fecha y hora seleccionada. La reserva será válida hasta una hora después de la hora programada.</p>
+                        <span><input type="checkbox" />   </span>
+                        <p class="mb-0">
+                            Al confirmar la reserva, acepta que la información proporcionada es verídica y se compromete a asistir en la fecha y hora seleccionada. La reserva será válida hasta una hora después de la hora programada.</p>
                     </div>
-
                     <div class="form-navigation">
+
                         <button type="button" class="btn btn-prev" onclick="prevStep(1)">
                             <i class="fas fa-arrow-left me-2"></i> Anterior
                         </button>
 
                         <div  class="d-flex gap-2">
-                            <button type="button" class="btn btn-submit" onclick="GuardarReservaPublico('../../Operacion/Reservacion/GuardarReservacion', 'post', 'frPublico'); return false;">
+                            <button type="button" class="btn btn-submit" onclick="GuardarReservaPublico('../../Operacion/ReservaPublico/GuardarReservaPublico', 'post', 'frPublico'); return false;">
                                 <i class="fas fa-paper-plane me-2"></i> Solicitar Ingreso
                             </button>
                         </div>
@@ -570,7 +600,32 @@
         </div>
     </div>
 
+    <!-- Modal Genérico -->
+    <div class="modal fade" id="genericModal" tabindex="-1" role="dialog" aria-labelledby="genericModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center" id="genericModalLabel">
+                        <i id="modalIcon" class="mr-2"></i>
+                        <span id="modalTitle"></span>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        InicializarDatePicker("FechaNacimiento");
+
                 // Manejo de navegación entre pasos
                 let currentStep = 1;
 
@@ -647,6 +702,8 @@
                     const hora = $('#Hora').val();
                     const asistentes = $('#TotalIntegrantes').val();
                     const observaciones = $('#Observaciones').val() || 'Ninguna';
+                    const fechanacimiento = $('#FechaNacimiento').val();
+                    const sexo = $('#Sexo').val();
 
                     // Formatear fecha
                     let fechaFormateada = '---';
@@ -660,7 +717,6 @@
                     }
 
                     // Generar código de reserva único
-                    const codigoReserva = generarCodigoReserva();
 
                     $('#confirm-nombre').text(nombre || '---');
                     $('#confirm-identificacion').text(`${tipoIdText[tipoId] || ''}: ${identificacion}`);
@@ -670,15 +726,8 @@
                     $('#confirm-hora').text(hora ? hora + ' hrs' : '---');
                     $('#confirm-asistentes').text(asistentes || '---');
                     $('#confirm-observaciones').text(observaciones);
-                    $('#confirm-codigo').text(codigoReserva);
-                }
-
-                // Generar código de reserva único
-                function generarCodigoReserva() {
-                    const fecha = new Date();
-                    const timestamp = fecha.getTime().toString().slice(-6);
-                    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-                    return `RES-${timestamp}${random}`;
+                    $('#confirm-fechanacimiento').text(fechanacimiento);
+                    $('#confirm-sexo').text(sexo);
                 }
 
                 // Función para imprimir la reserva
@@ -722,7 +771,8 @@
                     const hora = $('#confirm-hora').text();
                     const asistentes = $('#confirm-asistentes').text();
                     const observaciones = $('#confirm-observaciones').text();
-                    const codigo = $('#confirm-codigo').text();
+                    const fechanacimiento = $('#confirm-fechanacimiento').val();
+                    const sexo = ('#confirm-sexo').val();
 
                     const fechaActual = new Date().toLocaleDateString('es-ES', {
                         year: 'numeric',

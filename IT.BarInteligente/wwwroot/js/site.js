@@ -397,7 +397,8 @@ function InicializarTablaConsolidacion(tabla) {
             })
             // Se ejecuta si se produjo un error.
             .fail(function (xhr, status, error) {
-
+                var responseObj = JSON.parse(xhr.responseText);
+                mostrarModal('error', responseObj.error);
             })
             // Hacer algo siempre, haya sido exitosa o no.
             .always(function () {
@@ -421,7 +422,8 @@ function EjecutarAccionCargaDiv(urlVista, verboHttp, divContenido) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-            alert(xhr.responseJSON.error);
+            var responseObj = JSON.parse(xhr.responseText);
+            mostrarModal('error', responseObj.error);
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -446,7 +448,8 @@ function EjecutarAccionCargaPedidosMesero(urlVista, verboHttp, divContenido) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-            alert(xhr.responseJSON.error);
+            var responseObj = JSON.parse(xhr.responseText);
+            mostrarModal('error', responseObj.error);
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -469,7 +472,8 @@ function EjecutarConsolidado(urlVista, verboHttp) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-
+            var responseObj = JSON.parse(xhr.responseText);
+            mostrarModal('error', responseObj.error);
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -500,7 +504,8 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             })
             // Se ejecuta si se produjo un error.
             .fail(function (xhr, status, error) {
-                alert(xhr.responseJSON.error);
+                var responseObj = JSON.parse(xhr.responseText);
+                mostrarModal('error', responseObj.error);
             })
             // Hacer algo siempre, haya sido exitosa o no.
             .always(function () {
@@ -526,7 +531,8 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             })
             // Se ejecuta si se produjo un error.
             .fail(function (xhr, status, error) {
-                alert(error);
+                var responseObj = JSON.parse(xhr.responseText);
+                mostrarModal('error', responseObj.error);
             })
             // Hacer algo siempre, haya sido exitosa o no.
             .always(function () {
@@ -548,7 +554,8 @@ function EjecutarConsolidado(urlVista, verboHttp) {
             })
             // Se ejecuta si se produjo un error.
             .fail(function (xhr, status, error) {
-                alert(error);
+                var responseObj = JSON.parse(xhr.responseText);
+                mostrarModal('error', responseObj.error);
             })
             // Hacer algo siempre, haya sido exitosa o no.
             .always(function () {
@@ -741,6 +748,8 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
         $('#Telefono').val(response.telefono);
         $('#Email').val(response.email);
         $('#TipoIdentificacion').val(response.tipoIdentificacion);
+        $('#Sexo').val(response.sexo);
+        $('#FechaNacimiento').val(response.fechaNacimiento);
         if ($('#Direccion') != undefined)
             $('#Direccion').val(response.direccion);
         if ($('#PersonaId') != undefined)
@@ -751,6 +760,9 @@ function ConsultarDatosPorCedula(urlVista, verboHttp, formulario) {
         $('#Nombre').val('');
         $('#Telefono').val('');
         $('#Email').val('');
+        $('#Sexo').val('');
+        $('#FechaNacimiento').val('');
+
         if ($('#Direccion') != undefined)
             $('#Direccion').val('');
         if ($('#PersonaId') != undefined)
@@ -859,7 +871,19 @@ function EjecutarAccionRetorno(urlVista, verboHttp, formulario, asincronico) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-            alert(xhr.responseJSON.error);
+            // El texto puede venir como: "Status 400: {\"error\":\"...\"}"
+            var rawText = xhr.responseText;
+
+            // Quitar el prefijo "Status 400: "
+            var cleanText = rawText.replace("Status 400: ", "").trim();
+
+            try {
+                var responseObj = JSON.parse(cleanText);
+                mostrarModal('error', responseObj.error);
+            } catch (e) {
+                // Si no es JSON válido, mostrar texto crudo
+                mostrarModal('error', cleanText);
+            }
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -884,7 +908,8 @@ function EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario) {
         })
         // Se ejecuta si se produjo un error.
         .fail(function (xhr, status, error) {
-            alert(xhr.responseJSON.error);
+            var responseObj = JSON.parse(xhr.responseText);
+            mostrarModal('error', responseObj.error);
         })
         // Hacer algo siempre, haya sido exitosa o no.
         .always(function () {
@@ -1292,17 +1317,17 @@ function actualizarCarrito() {
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <strong class="d-block">${producto.nombre}</strong>
-                            <div class="small text-muted">
-                                <span class="badge bg-light text-dark border me-2">
-                                   ${producto.codigo}
-                                </span>
-                                <span class="text-success">
-                                    ${producto.preciototal}
-                                </span>
-                                <span class="ms-2">
-                                    <i class="fas fa-box"></i> ${producto.stock} 
-                                </span>
-                            </div>
+
+                                <div class="small text-muted">
+                                    <span class="badge bg-light text-dark me-2">
+                                        <i class="fas fa-tag"></i> ${producto.codigo}
+                                    </span>
+                                    <span class="me-2">
+                                        <i class="fas fa-boxes"></i> Stock: ${producto.stock}
+                                    </span>
+                                </div>
+
+
                         </div>
 
                         <div class="d-flex align-items-center">
@@ -1335,7 +1360,7 @@ function actualizarCarrito() {
                                    onchange="actualizarCantidadManual(${producto.id}, this.value)"
                                    onblur="validarCantidadInput(${producto.id}, this)">
                             <div class="position-absolute top-100 start-50 translate-middle-x small text-muted mt-1">
-                                Stock: ${producto.stock}
+                                Stock: ${producto.stock - producto.cantidad}
                             </div>
                         </div>
                         
@@ -1859,13 +1884,22 @@ function GuardarPersonaGrid(urlVista, verboHttp, formulario) {
 
 // Actualizar estado de un item
 function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, clickedElement) {
+
+    var fila = $(clickedElement).closest('tr');
+    var btnPreparing = fila.find('.status-btn.preparing');
+
+    if (!btnPreparing.hasClass('active')) {
+        mostrarModal("error", "El pedido aún no ha sido marcado como en Proceso");
+        return;
+    }
+
     $('#Id').val(itemId);
     $('#Estado').val(status);
 
     var response = EjecutarAccionRetornoEstados(urlVista, verboHttp, formulario);
 
     // Encontrar la fila del item
-    const row = clickedElement.closest('tr');
+    var row = clickedElement.closest('tr');
     row.setAttribute('data-item', itemId);
 
     // Actualizar la clase de la fila
@@ -2586,12 +2620,68 @@ function convertirFilaAVisualizacion(fila) {
 
 function GuardarReservaPublico(urlVista, verboHttp, formulario){ 
     var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
-    alert("Los datos han sido guardados correctamente.");
-    LimpiarFormulario(formulario);
+    if (retorno == "Ok") {
+        mostrarModal('success', 'Los datos han sido guardados correctamente.');
+        LimpiarFormulario(formulario);
+    } 
 }
 
 function GuardarAsistenciaPublico(urlVista, verboHttp, formulario) {
     var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
-    alert("Los datos han sido guardados correctamente.");
-    LimpiarFormulario(formulario);
+    if (retorno == "Ok") {
+        mostrarModal('success', 'Los datos han sido guardados correctamente.');
+        LimpiarFormulario(formulario);
+    }
+}
+
+function mostrarModal(tipo, mensaje) {
+    var $modal = $('#genericModal');
+    var $modalContent = $modal.find('.modal-content');
+    var $modalHeader = $modal.find('.modal-header');
+    var $modalIcon = $('#modalIcon');
+    var $modalTitle = $('#modalTitle');
+    var $modalMessage = $('#modalMessage');
+    var $modalButton = $('#modalButton');
+
+    // Resetear clases
+    $modalContent.removeClass('border-danger border-success border-warning border-info');
+    $modalHeader.removeClass('bg-danger bg-success bg-warning bg-info text-white');
+    $modalButton.removeClass('btn-danger btn-success btn-warning btn-info');
+
+    switch (tipo) {
+        case 'error':
+            $modalContent.addClass('border-danger');
+            $modalHeader.addClass('bg-danger text-white');
+            $modalIcon.attr('class', 'fas fa-exclamation-triangle mr-2');
+            $modalTitle.text('Error');
+            $modalButton.addClass('btn-danger');
+            break;
+        case 'success':
+            $modalContent.addClass('border-success');
+            $modalHeader.addClass('bg-success text-white');
+            $modalIcon.attr('class', 'fas fa-check-circle mr-2');
+            $modalTitle.text('Éxito');
+            $modalButton.addClass('btn-success');
+            break;
+        case 'warning':
+            $modalContent.addClass('border-warning');
+            $modalHeader.addClass('bg-warning text-dark');
+            $modalIcon.attr('class', 'fas fa-exclamation-circle mr-2');
+            $modalTitle.text('Advertencia');
+            $modalButton.addClass('btn-warning');
+            break;
+        case 'info':
+        default:
+            $modalContent.addClass('border-info');
+            $modalHeader.addClass('bg-info text-white');
+            $modalIcon.attr('class', 'fas fa-info-circle mr-2');
+            $modalTitle.text('Información');
+            $modalButton.addClass('btn-info');
+            break;
+    }
+
+    $modalMessage.text(mensaje);
+
+    // Mostrar modal con Bootstrap 4
+    $modal.modal('show');
 }

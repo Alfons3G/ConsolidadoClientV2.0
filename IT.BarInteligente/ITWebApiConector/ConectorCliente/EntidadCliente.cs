@@ -23,7 +23,6 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
 
         public async Task<T> RetornarListaEntidadesPost<T>(T mdlEntidad, string strEntidad) where T : new()
         {
-            //var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad + "/listarentidades"));
             var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad ));
             var respuesta = await PostAsync<T>(requestUrl, mdlEntidad);
             return respuesta;
@@ -34,12 +33,7 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
             var respuesta = await PostAsync<T>(requestUrl, mdlEntidad);
             return respuesta;
         }
-        //public async Task<MEMensaje<T>> RetornarPerfilOpcion<T>(T mdlEntidad, string strEntidad, int UsuarioId) where T : new()
-        //{
-        //    var requestUrl = CreateRequestUri(string.Concat(strEntidad, "/retornarperfilopcion"), "UsuarioId=" + UsuarioId);
-        //    var respuesta = await PostAsync<T>(requestUrl, mdlEntidad);
-        //    return respuesta;
-        //}
+
         public async Task<T> RetornarCrearNuevo<T>(T mdlEntidad, string strEntidad) where T : new()
         {
             var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad + "/crearnuevo"));

@@ -1,7 +1,9 @@
-﻿using IT.BarInteligente.Models;
+﻿using IT.BarInteligente.ITWebApiConector;
+using IT.BarInteligente.Models;
 using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -53,24 +55,14 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View("Reserva", dtoReservacion);
         }
 
-        public async Task<IActionResult> RegistrarClientePublico()
-        {
-            DtoReservacion dtoReservacion = new(); // await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(id, Entidad + "/ConsultarReservaId");
-            return View(dtoReservacion);
-        }
-
-        public async Task<IActionResult> RegistrarAsistenciaPublico([FromQuery] int Id)
-        {
-            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(Id, Controlador + "/ConsultarReservaId");
-            return View(dtoReservacion);
-        }
-
         [HttpGet]
         public async Task<IActionResult> ConsultarReservaPersonaIdentificacion([FromQuery] string Identificacion)
         {
             try
             {
-                DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Controlador + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion);
+                string Fecha = DateTime.Now.ToString("yyyy-MM-dd");
+
+                DtoPersona dtoReservacion = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>(Controlador + "/ConsultarReservaPersonaIdentificacion/Identificacion/" + Identificacion + "/Fecha/" + Fecha);
                 return Ok(dtoReservacion);
             }
             catch(Exception ex)
@@ -95,7 +87,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                 {
                     if (dtoReservacion.UsuarioId == 0 || (DtoUsuario)ViewBag.UsuarioLogin != null)
                     {
-                        dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                        dtoReservacion.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     }
                     DtoReservacion lstReservacion = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoReservacion>(dtoReservacion, Controlador + "/GuardarReservacion");
 
@@ -284,7 +276,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 dtoReservacionPersona.Id = dtoReservacionPersona.Id;
                 dtoReservacionPersona.ReservacionId = dtoReservacionPersona.ReservacionId;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 var msjReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut(dtoReservacionPersona, "Reservaciones/EliminarReservacionPersona/" + dtoReservacionPersona.Id);
 
@@ -304,7 +296,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             {
                 dtoReservacionPersona.Id = dtoReservacionPersona.Id;
                 dtoReservacionPersona.ReservacionId = dtoReservacionPersona.ReservacionId;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 var msjReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut(dtoReservacionPersona, "Reservaciones/EliminarReservacionPersona/" + dtoReservacionPersona.Id);
 
@@ -351,7 +343,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 dtoReservacionPersona.Id = Id;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarIngresoPersona/" + Id);
                 return Ok("Ok");
@@ -368,7 +360,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 dtoReservacionPersona.Id = Id;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarSalidaPersona/" + Id);
                 return Ok(dtoReservacion);
@@ -385,7 +377,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 dtoReservacionPersona.Id = Id;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarParqueadero/" + Id);
                 return Ok("Ok");
@@ -402,7 +394,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 dtoReservacionPersona.Id = Id;
-                dtoReservacionPersona.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacionPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 DtoReservacionPersona dtoReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut<DtoReservacionPersona>(dtoReservacionPersona, Controlador + "/RegistrarCover/" + Id);
                 return Ok("Ok");
@@ -420,7 +412,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             try
             {
                 dtoReservacion.Id = dtoReservacion.Id;
-                dtoReservacion.UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+                dtoReservacion.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 
                 var msjReservacion = await ApiClientFactory.Instance.ActualizarEntidadPut(dtoReservacion, "Reservaciones/EliminarReservacion/" + dtoReservacion.Id);
 

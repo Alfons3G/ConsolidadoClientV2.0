@@ -1,7 +1,7 @@
 ﻿
 
 @* @{
-    var UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+    var UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
 } *@
 
 <div id="pedidosTerminados" class="barra-pedidos1">
@@ -58,7 +58,6 @@
         // AudioContext global
         var ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // Habilitar sonido en la primera interacción
         document.body.addEventListener("click", function() {
             ctx.resume();
         }, {once:true});
@@ -76,7 +75,6 @@
             EjecutarAccionCargaPedidosMesero('../../Operacion/Pedido/ListaPedidoTerminado', 'get', 'listaPedidos')
         }
 
-        // Cronómetro
         var intervaloRecarga = 60; // segundos
         var tiempoRestante = intervaloRecarga;
 
@@ -86,20 +84,20 @@
             return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
         }
 
-    function anunciarPedidoListo(idPedidoPrimero) {
-        var mensaje = new SpeechSynthesisUtterance("Pedido " + idPedidoPrimero + " Listo");
-        mensaje.lang = "es-ES";       // idioma español
-        mensaje.rate = 1;             // velocidad normal
-        mensaje.pitch = 1;            // tono normal
-        speechSynthesis.speak(mensaje);
-    }
+        function anunciarPedidoListo(idPedidoPrimero) {
+            var mensaje = new SpeechSynthesisUtterance("Pedido " + idPedidoPrimero + " Listo");
+            mensaje.lang = "es-ES";
+            mensaje.rate = 1;
+            mensaje.pitch = 1;
+            speechSynthesis.speak(mensaje);
+        }
 
         function actualizarCronometro() {
             $("#cronometro").text("Recarga en: " + formatoTiempo(tiempoRestante));
             tiempoRestante--;
             if (tiempoRestante < 0) {
                 tiempoRestante = intervaloRecarga;
-                renderPedidos(); // recarga la vista
+                renderPedidos();
                 let idPedidoPrimero = $("#dtGenerico tbody tr:first td:first").text();
                 if(!isNaN(idPedidoPrimero)){
                     anunciarPedidoListo(idPedidoPrimero);
@@ -111,8 +109,14 @@
         renderPedidos();
         actualizarCronometro();
 
-        // Actualizar cronómetro cada segundo
-        setInterval(actualizarCronometro, 1000);
+        // Guardar el identificador del intervalo
+        var cronometroInterval = setInterval(actualizarCronometro, 1000);
+
+        // Al salir de la vista, limpiar el intervalo
+        $(window).on("beforeunload", function () {
+            clearInterval(cronometroInterval);
+        });
 
     });
 </script>
+

@@ -3,7 +3,7 @@
 @model IT.Model.Entidades.DtoPedidoDetalleBarraCocina
 
 @{
-    var UsuarioId = ((DtoUsuario)ViewBag.UsuarioLogin).Id;
+    var UsuarioId = ViewBag.UsuarioId as int? ?? 0;
 }
 <div class="container">
     <!-- Header con búsqueda -->

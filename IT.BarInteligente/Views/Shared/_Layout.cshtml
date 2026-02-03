@@ -6,7 +6,7 @@
 
 @{
     Console.WriteLine("REGISTROS MENU");
-     Console.WriteLine( Model.ListaPerfilesOpcionMenu.Count());
+
     }
 <!DOCTYPE html>
 <!--
@@ -300,7 +300,7 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
                 <!-- BEGIN Page Footer -->
                 <footer class="page-footer" role="contentinfo">
                     <div class="d-flex align-items-center flex-1 text-muted">
-                        <span class="hidden-md-down fw-700">2025 © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='FinanTime' target='_blank'>FinanTime</a></span>
+                        <span class="hidden-md-down fw-700">@DateTime.Now.Year © &nbsp;<a href='https://www.toptechadvisors.com' class='text-primary fw-500' title='FinanTime' target='_blank'>FinanTime</a></span>
                     </div>
                     <div>
                         <ul class="list-table m-0">
@@ -380,6 +380,30 @@ License: You must have a valid license purchased only from wrapbootstrap.com (li
         </a>
 
     </nav>
+
+    <!-- Modal Genérico -->
+    <div class="modal fade" id="genericModal" tabindex="-1" role="dialog" aria-labelledby="genericModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center" id="genericModalLabel">
+                        <i id="modalIcon" class="mr-2"></i>
+                        <span id="modalTitle"></span>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 
     <!-- END Quick Menu -->

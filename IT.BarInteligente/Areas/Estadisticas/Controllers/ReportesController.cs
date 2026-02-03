@@ -1,4 +1,5 @@
 ﻿using ClosedXML.Excel;
+using IT.BarInteligente.ITWebApiConector;
 using IT.Model.Entidades;
 using IT.Web.Areas.Administracion.Controllers;
 using IT.Web.ConectorWebApi;
@@ -109,5 +110,28 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ReporteConsumoCliente([FromQuery] string Fecha)
+        {
+            try
+            {
+                Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+
+                var dtoReporteConsumoPersona = new DtoReporteConsumoPersona()
+                {
+                    PersonaId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id,
+                    Fecha = Fecha,
+
+                };
+                DtoReporteConsumoPersona reporteCliente = await ApiClientFactory.Instance.RetornarListaEntidadesPost<DtoReporteConsumoPersona>(dtoReporteConsumoPersona, Controlador + "/ReporteConsumoCliente");
+
+                ViewBag.Fecha = Fecha;
+                return View(reporteCliente);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
+        }
     }
 }
