@@ -67,7 +67,7 @@ namespace IT.Web.ConectorWebApi.ConectorCliente
         public async Task<T> InsertarEntidadNuevo<T>(T mdlEntidad, string strEntidad) where T : new()
         {
             var requestUrl = CreateRequestUri(string.Format(System.Globalization.CultureInfo.InvariantCulture, strEntidad));
-            return await PostAsyncrono<T>(requestUrl, mdlEntidad);
+            return await PostAsync<T, T>(requestUrl, mdlEntidad);
         }
 
         public async Task<T> ActualizarEntidad<T>(T mdlEntidad, string strEntidad) where T: new()

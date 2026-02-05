@@ -1,0 +1,510 @@
+﻿@model IEnumerable<IT.Model.Entidades.DtoReporteLineaTiempoProceso>
+
+<div class="main-container">
+    <div class="panel-container show">
+        <div class="table-header">
+            <!-- Fila 1: Título -->
+            <div class="row align-items-center mb-3">
+                <div class="col">
+                    <h3 class="mb-0"><i class="fas fa-list"></i> Reporte - Linea de tiempo de pedidos</h3>
+                </div>
+            </div>
+
+            <!-- Fila 2: Controles -->
+            <div class="row align-items-center">
+                <!-- Fecha -->
+                <div class="col-md-8 col-lg-9">
+                    <div class="form-group mb-0">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                            <input type="text" id="Fecha" name="Fecha" class="form-control"
+                                   value="@(ViewBag.Fecha ?? "")" placeholder="Seleccionar fecha" readonly />
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button"
+                                        onclick="EjecutarAccion('../../Estadisticas/Reportes/ReporteReservacionPersona?Fecha=' + $('#Fecha').val(), 'get')">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="col-md-4 col-lg-3 text-right">
+                    <button id="btnExportarExcel" class="btn btn-success btn-block">
+                        <i class="fas fa-file-excel"></i> Exportar Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="panel-content">
+            <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico">
+                <thead>
+                    <tr>
+                        <th class="text-center width="3%">No.</th>
+                        <th class="text-center width="47%">Producto</th>                        
+                        <th class="text-center width="47%">Tiempo Transcurrido</th>
+                        <th class="text-center width="3%">Detalle</th>
+                        <!--<th width="20%">Tiempo Atención</th>
+                        <<th width="8%">Inicio</th>
+                        <th width="8%">En proceso</th>
+                        <th width="8%">Listo</th>
+                        <th width="8%">Finalizado</th> 
+                        <th width="8%">Total</th>
+                        <th width="8%">Detalle</th> -->                    </tr>
+                </thead>
+                <tbody id="orderDetails">
+                    @if (Model != null)
+                    {
+					  int j = 0;
+                        @foreach (var item in Model)
+                        {
+	                       j++;
+                            string fecha = DateTime.Now.ToString("yyyy-MM-dd");
+ 						    var total = item.Tiempo_Total == 0 ? 1 : item.Tiempo_Total;
+                            var porcRegistro = (item.Tiempo_Inicio * 100) / total;
+                            var porcProcesar = (item.Tiempo_E_P * 100) / total;
+                            var porcListo = (item.Tiempo_P_L * 100) / total;
+                            var porcEntrega = (item.Tiempo_L_T * 100) / total;
+                            var tiempo_transcurrido = item.Tiempo_Inicio + item.Tiempo_E_P + item.Tiempo_P_L + item.Tiempo_L_T;
+
+                            <tr>
+                                <td>
+                                        <div class="product-name"> @j </div>
+                                </td> 
+                                 <td>
+                                        <div class="product-name">@item.Producto</div>
+                                        <div class="product-desc">CodigoProducto: @item.ProductoId</div>
+                                        <div class="product-desc">Cantidad: @item.Cantidad</div>                                        
+                                 </td>
+
+                               <td style="width: 200px">
+                                    <div style="text-align:center; font-weight:bold; margin-bottom:5px;">
+                                        @tiempo_transcurrido.ToString("F2") minutos
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-secondary" role="progressbar" style="width: @porcRegistro%" aria-valuenow="@porcRegistro" aria-valuemin="0" aria-valuemax="100"></div>
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: @porcProcesar%" aria-valuenow="@porcProcesar" aria-valuemin="0" aria-valuemax="100">@item.Tiempo_E_P</div>
+                                        <div class="progress-bar bg-warning" role="progressbar" style="width: @porcListo%" aria-valuenow="@porcListo" aria-valuemin="0" aria-valuemax="100">@item.Tiempo_P_L</div>
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: @porcEntrega%" aria-valuenow="@porcEntrega" aria-valuemin="0" aria-valuemax="100">@item.Tiempo_L_T</div>
+                                    </div>
+
+                                 </td>  
+                                <td align="center">                                                                           
+                                    <a class="btn btn-info btn-icon rounded-circle waves-effect waves-themed btn btn-sm btn-primary btn-ver-cliente"
+                                       href="javascript:void(0);"
+                                       onclick="consultarLineaTiempo(@item.ProductoId,fecha)"
+                                       role="button">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>                                
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="no-data">
+                                <i class="fas fa-search"></i>
+                                <p>Ingresa un ID de pedido para buscar</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalReservacion" tabindex="-1" role="dialog" aria-labelledby="modalReservacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalReservacionLabel">Detalle - Tiempo de atención</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="contenidoModalReservacion">
+                <!-- Aquí se cargan los datos vía JSON -->
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .main-container {
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .panel-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background-color: #fff;
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin: 10px;
+    }
+
+    .table-header {
+        padding: 15px 20px;
+        background-color: #2c3e50;
+        color: white;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+        .table-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .table-header i {
+            margin-right: 10px;
+        }
+
+    .panel-content {
+        flex: 1;
+        overflow: auto;
+        padding: 0;
+    }
+
+    /* Estilos para la tabla */
+    #dtGenerico {
+        width: 100%;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+    }
+
+        #dtGenerico thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        #dtGenerico th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            padding: 12px 8px;
+            border-bottom: 2px solid #dee2e6;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        #dtGenerico td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        #dtGenerico tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+
+    /* Estilos para los estados */
+    .estado-nueva, .estado-proceso, .estado-parcial {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .estado-nueva {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .estado-proceso {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .estado-parcial {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    /* Estilos para la información de cliente/producto */
+    .product-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 2px;
+    }
+
+    .product-desc {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    /* Estilos para el botón de acción */
+    .btn-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Estilos para fila sin datos */
+    .no-data {
+        text-align: center;
+        padding: 40px !important;
+        color: #6c757d;
+    }
+
+        .no-data i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #adb5bd;
+        }
+
+        .no-data p {
+            margin: 0;
+            font-size: 16px;
+        }
+
+    /* Estilos responsivos */
+    @@media (max-width: 1200px) {
+        #dtGenerico th, #dtGenerico td {
+            padding: 10px 5px;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .panel-container {
+            margin: 5px;
+        }
+
+        #dtGenerico {
+            font-size: 13px;
+        }
+
+        .product-desc {
+            font-size: 11px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        /* Hacer la tabla horizontalmente desplazable en móviles */
+        .panel-content {
+            overflow-x: auto;
+        }
+
+        #dtGenerico {
+            min-width: 700px; /* Ancho mínimo para mantener legibilidad */
+        }
+
+        .table-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .btn-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .panel-container {
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .table-header {
+            padding: 12px 15px;
+        }
+
+            .table-header h3 {
+                font-size: 1.2rem;
+            }
+
+        .no-data {
+            padding: 30px 15px !important;
+        }
+
+            .no-data i {
+                font-size: 30px;
+            }
+
+            .no-data p {
+                font-size: 14px;
+            }
+    }
+
+    #btnExportarExcel {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+#btnExportarExcel:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+#btnExportarExcel:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+#btnExportarExcel i {
+    margin-right: 8px;
+}
+</style>
+
+<script>
+	const fecha = $('#Fecha').val(); 
+    InicializarTabla("", "put", "frGenerico", "dtGenerico");
+    InicializarDatePicker("Fecha");
+        // Función para exportar a Excel
+        document.getElementById('btnExportarExcel').addEventListener('click', function() {
+            //exportarExcel();
+        });
+
+        function exportarExcel() {
+            // Mostrar indicador de carga
+            const btn = document.getElementById('btnExportarExcel');
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exportando...';
+            btn.disabled = true;
+            const fecha = $('#Fecha').val();
+            // Realizar la solicitud para descargar el Excel
+            fetch('@Url.Action("ExportarReservacionesExcel", "Reportes")' + '?fecha=' + encodeURIComponent(fecha))
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error en la exportación');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    // Crear un enlace temporal para descargar el archivo
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Reservaciones_${new Date().toISOString().slice(0,10)}.xlsx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+
+                    // Restaurar botón
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+
+                    // Mostrar notificación de éxito
+                    mostrarNotificacion('Éxito', 'Archivo Excel exportado correctamente', 'success');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                    mostrarNotificacion('Error', 'Error al exportar el archivo Excel', 'error');
+                });
+        }
+
+        function mostrarNotificacion(titulo, mensaje, tipo) {
+            // Usar SweetAlert2 o tu sistema de notificaciones preferido
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: tipo,
+                    title: titulo,
+                    text: mensaje,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            } else {
+                alert(mensaje);
+            }
+        }
+
+function consultarLineaTiempo(idProducto,fecha) {
+        $.ajax({
+            
+            url: '/Estadisticas/Reportes/ReporteLineaTiempoProcesoDetalle',
+            type: 'GET', 
+            data: {
+                idProducto: idProducto,
+                fecha: fecha
+            },
+            success: function (lista) {
+             //alert("Resultado:\n" + JSON.stringify(data, null, 2));
+                let html = `<h5 class="mb-3"></h5>`;
+                    html += `<table class="table table-bordered table-hover table-striped w-100" id="dtGenerico">`;
+                    html += ` <thead>
+                                   <tr>                                       
+                                       <th width="40%">Producto</th>
+                                           <th width="30%">Staff</th>
+                                       <th width="30%">Tiempo Atención</th>
+                                   </tr>
+                                </thead>
+                                <tbody>`;
+
+                    lista.forEach(function (item) {
+                        html += `<tr>
+                                    <td>
+                                       <div class="product-name">${item.producto}</div>
+                                       <div class="product-desc">Codigo Producto: ${item.productoId}</div>
+                                       <div class="product-desc">Cantidad: ${item.cantidad}</div>
+                                   </td>
+                                   <td>
+                                       <div class="product-desc">Mesero: ${item.usuarioMesero}</div>
+                                       <div class="product-desc">Cocina: ${item.usuarioCocina}</div>
+                                       <div class="product-desc">Barra: ${item.usuarioBarra}</div>
+                                       <div class="product-desc">Extra: ${item.usuarioExtra}</div>
+                                   </td>                                   
+                                   <td>                                                                              
+                                       <div class="product-desc">Preparación: ${item.tiempo_E_P} min</div>
+                                       <div class="product-desc">Listo: ${item.tiempo_P_L} min </div>
+                                       <div class="product-desc">Finalizado: ${item.tiempo_L_T} min</div>
+                                       <div class="product-desc">Tiempo transcurrido: ${item.tiempo_Total} min</div>
+                                   </td>
+                                 </tr>`;
+                    });
+
+                    html += `</tbody></table>`;
+
+             $("#contenidoModalReservacion").html(html);
+             $("#modalReservacion").modal("show");
+
+            },
+            error: function (xhr, status, error) {
+                 $("#contenidoModalReservacion").html("<p class='text-danger'>Error al cargar la reservación.</p>");
+                 $("#modalReservacion").modal("show");
+            }
+            });
+        }       
+</script>

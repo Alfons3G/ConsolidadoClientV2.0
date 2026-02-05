@@ -33,6 +33,12 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             return View(dtoReservacion);
         }
 
+        public async Task<IActionResult> RegistrarGarantiaPublico([FromQuery] int Id)
+        {
+            DtoReservacion dtoReservacion = await ApiClientFactory.Instance.RetornarEntidadesId<DtoReservacion>(Id, Controlador + "/ConsultarReservaId");
+            return View(dtoReservacion);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> GuardarReservaPublico(DtoReservacion dtoReservacion)
@@ -63,7 +69,7 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> GuardarPersonaGridPublico(DtoPersona dtoPersona)
+        public async Task<IActionResult> GuardarReservaPersonaPublico(DtoPersonaReservacionGarantia dtoPersona)
         {
             try
             {
@@ -73,7 +79,37 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
                     {
                         dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
                     }
-                    DtoPersona objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersona>(dtoPersona, Controlador + "/GuardarPersonaGrid");
+                    var objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersonaReservacionGarantia>(dtoPersona, "Reservaciones/GuardarReservaPersonaPublico");
+
+                    return new JsonResult(new
+                    {
+                        success = true,
+                        message = "Reservación guardada exitosamente. Se enviará un correo de confirmación.",
+                        reservacionId = dtoPersona.ReservacionId
+                    });
+                }
+                else
+                    return BadRequest(new { error = $"Los datos enviados no son correctos, no se insertó los datos" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GuardarAsistenciaPersonaPublico(DtoPersonaReservacionGarantia dtoPersona)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    if (dtoPersona.UsuarioId == 0 || (DtoUsuario)ViewBag.UsuarioLogin != null)
+                    {
+                        dtoPersona.UsuarioId = HttpContext.Session.GetObjectFromJson<DtoUsuario>("Usuario").Id;
+                    }
+                    var objPersona = await ApiClientFactory.Instance.InsertarEntidadNuevo<DtoPersonaReservacionGarantia>(dtoPersona, "Reservaciones/GuardarReservaPersonaPublico");
 
                     return Ok("Ok");
                 }
@@ -86,6 +122,25 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
+
+        [HttpGet]
+        public async Task<IActionResult> ConsultarIdentificacion(string Identificacion)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(Identificacion))
+                {
+                    return Json(new { error = "Error: La identificación es requerida." });
+                }
+
+                DtoPersona dtoPersona = await ApiClientFactory.Instance.ConsultarEntidadId<DtoPersona>("Persona/ConsultarIdentificacion/Identificacion/" + Identificacion);
+                return Ok(dtoPersona);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error al consultar: {ex.Message}");
+            }
+        }
 
     }
 }

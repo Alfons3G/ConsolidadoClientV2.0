@@ -1888,10 +1888,10 @@ function updateItemStatus(urlVista, verboHttp, formulario, itemId, status, click
     var fila = $(clickedElement).closest('tr');
     var btnPreparing = fila.find('.status-btn.preparing');
 
-    if (!btnPreparing.hasClass('active')) {
-        mostrarModal("error", "El pedido aún no ha sido marcado como en Proceso");
-        return;
-    }
+    //if (!btnPreparing.hasClass('active')) {
+    //    mostrarModal("error", "El pedido aún no ha sido marcado como en Proceso");
+    //    return;
+    //}
 
     $('#Id').val(itemId);
     $('#Estado').val(status);
@@ -2622,16 +2622,20 @@ function convertirFilaAVisualizacion(fila) {
 function GuardarReservaPublico(urlVista, verboHttp, formulario){ 
     var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
     if (retorno == "Ok") {
-        mostrarModal('success', 'Los datos han sido guardados correctamente.');
+        
         LimpiarFormulario(formulario);
+        prevStep(1);
+        mostrarModal('success', 'Los datos han sido guardados correctamente.');
     } 
 }
 
 function GuardarAsistenciaPublico(urlVista, verboHttp, formulario) {
     var retorno = EjecutarAccionRetorno(urlVista, verboHttp, formulario, false);
     if (retorno == "Ok") {
-        mostrarModal('success', 'Los datos han sido guardados correctamente.');
+        
         LimpiarFormulario(formulario);
+        prevStep(1);
+        mostrarModal('success', 'Los datos han sido guardados correctamente.');
     }
 }
 
@@ -2687,247 +2691,3 @@ function mostrarModal(tipo, mensaje) {
     $modal.modal('show');
 }
 
-
-
-// ==================== FUNCIONES ESPECÍFICAS PARA CUENTAS ====================
-
-// Función para buscar productos en cuentas
-function cuenta_buscarProductos() {
-    var filtro = $('#cuenta_filtroNombre').val().toLowerCase();
-    var productosFiltrados = 0;
-
-    $('.cuenta_poductofiltroBuscar').each(function () {
-        var nombre = $(this).find('.cuenta_nombre').text().toLowerCase();
-        if (nombre.includes(filtro)) {
-            $(this).show();
-            productosFiltrados++;
-        } else {
-            $(this).hide();
-        }
-    });
-
-    $('#cuenta_contadorProductos').text('Mostrando ' + productosFiltrados + ' productos');
-}
-
-// Función para agregar cliente en cuentas
-function cuenta_agregarProducto(productoId, elemento) {
-    var productoCard = $(elemento).closest('.cuenta_producto-card');
-    var cliente = {
-        id: productoCard.data('reservacionpersonaid'),
-        nombre: productoCard.data('nombre'),
-        codigo: productoCard.data('identificacion'),
-        precioUnitario: productoCard.data('preciototal'),
-        stock: productoCard.data('cantidad'),
-        cantidad: 1
-    };
-
-    // Agregar a la lista de seleccionados
-    cuenta_agregarASeleccionados(cliente);
-
-    // Actualizar UI
-    cuenta_actualizarUI();
-}
-
-// Función para actualizar la UI de cuentas
-function cuenta_actualizarUI() {
-    var totalSeleccionados = $('.cuenta_producto-seleccionado').length;
-    var total = 0;
-
-    $('.cuenta_producto-seleccionado').each(function () {
-        var precio = parseFloat($(this).data('precio'));
-        var cantidad = parseInt($(this).data('cantidad'));
-        total += precio * cantidad;
-    });
-
-    $('#cuenta_contadorSeleccionados').text(totalSeleccionados);
-    $('#cuenta_totalPie').text('$' + total.toFixed(2));
-
-    // Habilitar/deshabilitar botones
-    $('#cuenta_btnVaciarCarrito').prop('disabled', totalSeleccionados === 0);
-    $('#cuenta_btnFinalizar').prop('disabled', totalSeleccionados === 0);
-
-    // Mostrar/ocultar estado vacío
-    if (totalSeleccionados > 0) {
-        $('#cuenta_estadoVacio').hide();
-        $('#cuenta_contenidoSeleccionados').show();
-    } else {
-        $('#cuenta_estadoVacio').show();
-        $('#cuenta_contenidoSeleccionados').hide();
-    }
-}
-
-// Función para agregar cliente a la lista de seleccionados en cuentas
-function cuenta_agregarASeleccionados(cliente) {
-    var existe = false;
-
-    $('.cuenta_producto-seleccionado').each(function () {
-        if ($(this).data('id') === cliente.id) {
-            var cantidadActual = parseInt($(this).data('cantidad'));
-            $(this).data('cantidad', cantidadActual + 1);
-            $(this).find('.cuenta_cantidad').text(cantidadActual + 1);
-            existe = true;
-            return false;
-        }
-    });
-
-    if (!existe) {
-        var fila = `
-                <tr class="cuenta_producto-seleccionado" data-id="${cliente.id}" data-precio="${cliente.precioUnitario}" data-cantidad="1">
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <h6 class="mb-0 fw-bold">${cliente.nombre}</h6>
-                                <small class="text-muted">Código: ${cliente.codigo}</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="text-center">
-                        <div class="d-flex justify-content-center align-items-center">
-                            <button class="btn btn-sm btn-outline-secondary cuenta_btn-decrementar" onclick="cuenta_decrementarCantidad(${cliente.id})">-</button>
-                            <span class="mx-2 fw-bold cuenta_cantidad">1</span>
-                            <button class="btn btn-sm btn-outline-secondary cuenta_btn-incrementar" onclick="cuenta_incrementarCantidad(${cliente.id})">+</button>
-                            <button class="btn btn-sm btn-outline-danger ms-2 cuenta_btn-eliminar" onclick="cuenta_eliminarProducto(${cliente.id})">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `;
-
-        $('#cuenta_cuerpoSeleccionados').append(fila);
-    }
-}
-
-// Función para incrementar cantidad en cuentas
-function cuenta_incrementarCantidad(productoId) {
-    var cliente = $(`.cuenta_producto-seleccionado[data-id="${productoId}"]`);
-    var cantidadActual = parseInt(cliente.data('cantidad'));
-    var stock = parseInt($(`.cuenta_producto_${productoId}`).data('stock'));
-
-    if (cantidadActual < stock) {
-        cliente.data('cantidad', cantidadActual + 1);
-        cliente.find('.cuenta_cantidad').text(cantidadActual + 1);
-        cuenta_actualizarUI();
-    } else {
-        alert('No hay suficiente stock disponible');
-    }
-}
-
-// Función para decrementar cantidad en cuentas
-function cuenta_decrementarCantidad(productoId) {
-    var cliente = $(`.cuenta_producto-seleccionado[data-id="${productoId}"]`);
-    var cantidadActual = parseInt(cliente.data('cantidad'));
-
-    if (cantidadActual > 1) {
-        cliente.data('cantidad', cantidadActual - 1);
-        cliente.find('.cuenta_cantidad').text(cantidadActual - 1);
-        cuenta_actualizarUI();
-    } else {
-        cuenta_eliminarProducto(productoId);
-    }
-}
-
-// Función para eliminar cliente en cuentas
-function cuenta_eliminarProducto(productoId) {
-    $(`.cuenta_producto-seleccionado[data-id="${productoId}"]`).remove();
-    cuenta_actualizarUI();
-}
-
-// Función para vaciar carrito de cuentas
-$('#cuenta_btnVaciarCarrito').click(function () {
-    if (confirm('¿Está seguro de vaciar todos los productos seleccionados?')) {
-        $('#cuenta_cuerpoSeleccionados').empty();
-        cuenta_actualizarUI();
-    }
-});
-
-// Función para mostrar modal de cuentas
-$('#cuenta_btnFinalizar').click(function () {
-    var totalSeleccionados = $('.cuenta_producto-seleccionado').length;
-    if (totalSeleccionados > 0) {
-        $('#cuenta_productQRModal').modal('show');
-    }
-});
-
-// Función para actualizar hora en cuentas
-function cuenta_actualizarHora() {
-    var ahora = new Date();
-    var hora = ahora.getHours().toString().padStart(2, '0');
-    var minutos = ahora.getMinutes().toString().padStart(2, '0');
-    var segundos = ahora.getSeconds().toString().padStart(2, '0');
-    $('#cuenta_horaActual').text(hora + ':' + minutos + ':' + segundos);
-}
-
-// Función para recargar productos en cuentas
-function cuenta_recargarProductos() {
-    location.reload();
-}
-
-// Función para vincular eventos en cuentas
-function cuenta_vincularEventos() {
-    // Limpiar búsqueda
-    $('#cuenta_btnLimpiarBusqueda').click(function () {
-        $('#cuenta_filtroNombre').val('');
-        cuenta_buscarProductos();
-    });
-
-    // Buscar
-    $('#cuenta_btnBuscar').click(function () {
-        cuenta_buscarProductos();
-    });
-
-    // Enter en búsqueda
-    $('#cuenta_filtroNombre').keypress(function (e) {
-        if (e.which === 13) {
-            cuenta_buscarProductos();
-        }
-    });
-}
-
-// Función para cargar desde localStorage en cuentas
-function cuenta_cargarDesdeLocalStorage() {
-    // Implementar según necesidades
-}
-
-// Función para limpiar formulario en cuentas
-function cuenta_LimpiarFormulario(formId) {
-    $('#' + formId + ' input, #' + formId + ' textarea').val('');
-}
-
-// Función para guardar pedido detalle en cuentas
-function cuenta_guardarPedidoDetalle(formId) {
-    alert('Función cuenta_guardarPedidoDetalle llamada para agrupar cuentas');
-    // Implementar lógica específica para agrupar cuentas
-}
-
-// Función para consultar reservación por identificación en cuentas
-function cuenta_ConsultarReservacioIdentificacion(url, method, formId) {
-    console.log('Consulta de cuenta:', url);
-    // Implementar lógica específica para cuentas
-}
-
-// Función para guardar comentario en cuentas
-function cuenta_GuardarComentario() {
-    var observacion = $('#cuenta_Observacion').val();
-    var productoId = $('#cuenta_ProductoId').val();
-    console.log('Guardando comentario de cuenta:', observacion, productoId);
-    $('#cuenta_modalComentario').modal('hide');
-}
-
-// Función para iniciar escáner QR de cuentas
-function cuenta_iniciarProductQRScanner() {
-    console.log('Iniciando escáner QR de cuentas');
-    // Implementar lógica específica para cuentas
-}
-
-// Función para detener escáner de cuentas
-function cuenta_detenerProductScanner() {
-    console.log('Deteniendo escáner QR de cuentas');
-    // Implementar lógica específica para cuentas
-}
-
-// Función para mostrar formulario de nueva cuenta
-function cuenta_mostrarFormularioNuevoPedido() {
-    console.log('Mostrando formulario de nueva cuenta');
-    // Implementar lógica específica para cuentas
-}

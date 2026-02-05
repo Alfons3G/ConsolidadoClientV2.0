@@ -1,0 +1,1627 @@
+﻿@model IT.Model.Entidades.DtoReservacion;
+
+@{
+
+    var catidad = Model.Canal;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registra Asistencia - Sistema de Reservas</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" media="screen, print" href="~/Recursos/css/formplugins/bootstrap-datepicker/bootstrap-datepicker.css">
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/Recursos/js/formplugins/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/js/site.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #f72585;
+            --light-bg: #f8f9fa;
+            --success-color: #4cc9f0;
+            --text-dark: #343a40;
+            --text-light: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            color: var(--text-dark);
+        }
+
+        .reservation-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .reservation-header {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 40px;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 30px;
+        }
+
+            .reservation-header h1 {
+                font-weight: 700;
+                margin-bottom: 10px;
+                font-size: 2.2rem;
+            }
+
+            .reservation-header p {
+                opacity: 0.9;
+                font-size: 1.1rem;
+            }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 0 20px;
+        }
+
+            .step-indicator:before {
+                content: '';
+                position: absolute;
+                top: 15px;
+                left: 10%;
+                right: 10%;
+                height: 3px;
+                background-color: #e9ecef;
+                z-index: 1;
+            }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: #e9ecef;
+            color: var(--text-light);
+            border-radius: 50%;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .form-section {
+            padding: 0 40px 30px;
+            display: none;
+        }
+
+            .form-section.active {
+                display: block;
+                animation: fadeIn 0.5s ease;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1.4rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-radius: 10px 0 0 10px;
+            border: 1px solid #ddd;
+        }
+
+        .info-note {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .btn-next, .btn-prev, .btn-submit {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-next {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+
+            .btn-next:hover {
+                background-color: var(--secondary-color);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .btn-prev {
+            background-color: #f8f9fa;
+            color: var(--text-dark);
+            border: 1px solid #ddd;
+        }
+
+            .btn-prev:hover {
+                background-color: #e9ecef;
+            }
+
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+        }
+
+            .btn-submit:hover {
+                background-color: #e11571;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+
+        .reservation-summary {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .summary-value {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .field-icon {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            color: var(--text-light);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        @@media (max-width: 768px) {
+            .reservation-container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .reservation-header, .form-section {
+                padding: 20px;
+            }
+
+            .step-label {
+                font-size: 0.75rem;
+            }
+
+            .form-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn-next, .btn-prev, .btn-submit {
+                width: 100%;
+            }
+        }
+
+        /* Agrega estos estilos a tu CSS existente */
+        .btn-print {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-print:hover {
+                background-color: #5a6268;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        /* Estilos para la versión de impresión */
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+
+            .printable-reservation,
+            .printable-reservation * {
+                visibility: visible;
+            }
+
+            .printable-reservation {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: white;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-header {
+                text-align: center;
+                border-bottom: 3px solid #4361ee;
+                padding-bottom: 20px;
+                margin-bottom: 30px;
+            }
+
+                .print-header h2 {
+                    color: #4361ee;
+                    margin-bottom: 10px;
+                }
+
+            .print-summary {
+                border: 2px solid #e9ecef;
+                border-radius: 10px;
+                padding: 20px;
+                margin: 20px 0;
+            }
+
+            .print-footer {
+                text-align: center;
+                margin-top: 50px;
+                color: #6c757d;
+                font-size: 0.9rem;
+                border-top: 1px solid #e9ecef;
+                padding-top: 20px;
+            }
+        }
+
+        /* Agregar al final del bloque de estilos existente */
+        .requerido-garantia {
+            border: 2px solid var(--accent-color) !important;
+        }
+
+        #garantiaContainer .alert-warning {
+            background: linear-gradient(90deg, rgba(255,193,7,0.1), rgba(255,193,7,0.05));
+            border-left: 4px solid #ffc107;
+        }
+
+        #vistaPreviaGarantia {
+            border: 1px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .img-thumbnail {
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .border-highlight {
+            animation: highlight-border 2s ease-in-out;
+        }
+
+        @@keyframes highlight-border {
+            0% {
+                border-color: #f72585;
+            }
+
+            100% {
+                border-color: #ddd;
+            }
+        }
+
+        /* Estilos para el cálculo de garantía */
+        .calculo-garantia {
+            background: linear-gradient(90deg, rgba(255,193,7,0.1), rgba(255,193,7,0.05));
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .calculo-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #dee2e6;
+        }
+
+        .calculo-total {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1.1rem;
+            margin-top: 5px;
+            padding-top: 8px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        /* Estilos para el resumen de cálculo en confirmación */
+        #confirm-calculo-garantia-container {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        #confirm-calculo-garantia {
+            font-size: 0.9rem;
+            color: #495057;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="reservation-container">
+            <!-- Encabezado -->
+            <div class="reservation-header">
+                <h1><i class="fas fa-calendar-alt me-2"></i>Ephimero Control - Confirmar Asistencia</h1>
+                <p>Complete el formulario para confirmar su cita. Todos los campos marcados con * son obligatorios.</p>
+            </div>
+
+            <!-- Indicador de pasos -->
+            <div class="step-indicator">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Información Personal</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Confirmación</div>
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <form id="frPublico" name="frPublico" class="needs-validation" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="GarantiaNombre" name="GarantiaNombre">
+                <input type="hidden" id="GarantiaTipo" name="GarantiaTipo">
+                <input type="hidden" id="GarantiaBase64" name="GarantiaBase64">
+                <input type="hidden" id="GarantiaTamanio" name="GarantiaTamanio">
+                <input type="hidden" id="UsuarioId" name="UsuarioId" value="20509" />
+                <input type="hidden" id="Canal" name="Canal" value="RM" />
+                <!-- Sección 1: Información Personal -->
+                <div class="form-section active" id="section-1">
+                    <h3 class="section-title"><i class="fas fa-user-circle me-2"></i>Información Personal</h3>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">No. Reserva</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="ReservacionId" name="ReservacionId" class="form-control requerido" readonly value="@Model.Id" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">Representante</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Respresentante" name="Respresentante" class="form-control requerido" readonly value="@Model.ReservacionPersona.FirstOrDefault()?.Persona.Nombre @Model.ReservacionPersona.FirstOrDefault()?.Persona.Apellido" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Fecha">Fecha de Reserva</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Fecha" name="Fecha" class="form-control requerido" readonly value="@Model.Fecha" />
+                            </div>
+                        </div>
+
+                        <!-- Hora de Llegada -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Hora">Hora de Llegada</label>
+                            <div class="input-wrapper">
+                                <input id="Hora" name="Hora" readonly type="text" class="form-control requerido" value="@Model.Hora">
+                            </div>
+                            <div class="info-note">La reserva será válida hasta una hora después de la hora seleccionada</div>
+                        </div>
+                        <!-- Tipo de Identificación -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="TipoIdentificacion">Tipo de Identificación</label>
+                            <div class="input-wrapper">
+                                <select name="TipoIdentificacion" id="TipoIdentificacion" class="form-select requerido">
+                                    <option value="C">Cédula</option>
+                                    <option value="R">RUC</option>
+                                    <option value="P">Pasaporte</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Número de Identificación -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Identificacion">Número de Identificación</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido LimpiarControl" value="@Model.ReservacionPersona.FirstOrDefault(x => x.Rol == 1)?.Persona.Identificacion" onblur="javascript:ConsultarDatosPorCedula('../../Operacion/ReservaPublico/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
+                                <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control"  >
+                            </div>
+                            <div class="info-note">Presione Tab después de ingresar para autocompletar sus datos</div>
+                        </div>
+
+                        <!-- Nombres -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Nombre">Nombres</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Nombre" name="Nombre" class="form-control requerido LimpiarControl">
+                            </div>
+                        </div>
+                        <!-- Apellidos -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Apellido">Apellidos</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="Apellido" name="Apellido" class="form-control requerido LimpiarControl">
+                            </div>
+                        </div>
+
+                        <!-- Teléfono -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Telefono">Teléfono</label>
+                            <div class="input-wrapper">
+                                <input type="tel" id="Telefono" name="Telefono" class="form-control requerido numeroTelefono LimpiarControl">
+                            </div>
+                        </div>
+
+                        <!-- Correo Electrónico -->
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Email">Correo Electrónico</label>
+                            <div class="input-wrapper">
+                                <input type="email" id="Email" name="Email" class="form-control requerido emailvalido LimpiarControl" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="FechaNacimiento">Fecha de Nacimiento</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="FechaNacimiento" name="FechaNacimiento" class="form-control requerido LimpiarControl">
+                            </div>
+                            
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required-field" for="Sexo">Sexo</label>
+                            <select id="Sexo" name="Sexo" class="form-control form-select requerido">
+                                <option value="M">Mujer</option>
+                                <option value="H">Hombre</option>
+                                <option value="O">Otro</option>
+                            </select>
+                        </div>
+                        <!-- Cantidad de Invitados -->
+                        <div class="col-md-6">
+                            <input type="hidden" id="CalculoGarantia" name="CalculoGarantia">
+                            <label class="form-label required-field" for="TotalIntegrantes">Número de Invitados</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="TotalIntegrantes" name="TotalIntegrantes" class="form-control requerido"
+                                       min="1" max="200" value="@Model.TotalIntegrantes" readonly onblur="validarTotalIntegrantes()">
+                            </div>
+                            <div class="info-note">Incluye a la persona que realiza la reserva</div>
+                        </div>
+                        <!-- Observaciones -->
+                        <div class="col-md-6">
+                            <label class="form-label" for="Observaciones">Observaciones o Comentarios</label>
+                            <textarea id="Observaciones" name="Observaciones" class="form-control LimpiarControl" rows="3"></textarea>
+                        </div>
+                        <!-- Campo para subir garantía (inicialmente oculto) -->
+                        <div class="col-md-12" id="garantiaContainer" style="display: none;">
+                            <label class="form-label required-field" for="GarantiaImagen">Comprobante de Garantía</label>
+                            <div class="input-wrapper">
+                                <div id="infoGarantiaCalculo"></div> <!-- Aquí se mostrará el cálculo -->
+
+                                <div class="alert alert-warning mb-3">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>¡Atención!</strong> Para reservas con más de 15 invitados se requiere subir un comprobante de garantía (depósito o póliza).
+                                </div>
+                                <div class="card">
+                                    <div class="card-body">
+
+
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label required-field" for="Banco">Nombre del Banco</label>
+                                                <div class="input-wrapper">
+                                                    <input type="text" id="Banco" name="Banco" class="form-control LimpiarControl" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label required-field" for="Voucher">No. Voucher</label>
+                                                <div class="input-wrapper">
+                                                    <input type="text" id="Voucher" name="Voucher" class="form-control requerido LimpiarControl" />
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label required-field" for="TotalGarantia">Valor Garantía</label>
+                                                <div class="input-wrapper">
+                                                    <input type="text" id="TotalGarantia" name="TotalGarantia" class="form-control requerido LimpiarControl" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+
+
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Seleccionar archivo</label>
+                                            <input type="file" id="GarantiaImagen" name="GarantiaImagen"
+                                                   class="form-control" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                                                   onchange="procesarArchivoGarantia(event)">                                            <div class="info-note">Formatos aceptados: JPG, PNG, PDF, DOC (Máx. 5MB)</div>
+                                        </div>
+                                        <div id="vistaPreviaGarantia" class="mt-3" style="display: none;">
+                                            <h6>Vista previa:</h6>
+                                            <div class="d-flex align-items-center">
+                                                <div id="previewImagen" class="me-3"></div>
+                                                <div id="infoArchivo"></div>
+                                                <button type="button" class="btn btn-sm btn-danger ms-auto" onclick="eliminarGarantia()">
+                                                    <i class="fas fa-trash"></i> Eliminar
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div id="garantiaInfo" class="mt-3">
+                                            <div class="alert alert-info">
+                                                <h6><i class="fas fa-info-circle me-2"></i>Requisitos de garantía:</h6>
+                                                <ul class="mb-0">
+                                                    <li>Depósito del 50% del valor total del evento</li>
+                                                    <li>Póliza de seguro de eventos</li>
+                                                    <li>Comprobante bancario o de caja</li>
+                                                    <li>Debe incluir número de referencia</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="form-navigation">
+                        <div></div> <!-- Espacio vacío para alinear a la derecha -->
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Siguiente <i class="fas fa-arrow-right ms-2"></i></button>
+                    </div>
+                </div>
+
+                <!-- Sección 2: Confirmación -->
+                <!-- En la sección del paso 2, dentro del div con id="section-3" -->
+                <div class="form-section" id="section-2">
+                    <div class="text-center mb-5">
+                        <div class="mb-4">
+                            <i class="fas fa-calendar-check text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        <h4 class="mb-3">¡Está a punto de confirmar su reserva!</h4>
+                        <p class="text-muted">Revise cuidadosamente la información a continuación antes de confirmar.</p>
+                    </div>
+
+                    <!-- Resumen final -->
+                    <div class="reservation-summary mb-5">
+                        <h5 class="mb-4"><i class="fas fa-clipboard-check me-2"></i>Resumen Final de la Reserva</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <span class="summary-label">Nombre completo:</span>
+                                    <span class="summary-value" id="confirm-nombre">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Identificación:</span>
+                                    <span class="summary-value" id="confirm-identificacion">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Teléfono:</span>
+                                    <span class="summary-value" id="confirm-telefono">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Correo electrónico:</span>
+                                    <span class="summary-value" id="confirm-email">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Fecha de Nacimiento:</span>
+                                    <span class="summary-value" id="confirm-fechanacimiento">---</span>
+                                </div>
+
+                                <!-- En la sección de confirmación (dentro del div con id="section-2"), agrega esto: -->
+                                <div class="summary-item">
+                                    <span class="summary-label">Cantidad de invitados:</span>
+                                    <span class="summary-value" id="confirm-cantidad">---</span>
+                                </div>
+                                <div class="summary-item" id="confirm-garantia-container" style="display: none;">
+                                    <span class="summary-label">Garantía requerida:</span>
+                                    <span class="summary-value text-success" id="confirm-garantia">
+                                        <i class="fas fa-check-circle me-1"></i> Comprobante subido
+                                    </span>
+                                </div>
+                                <!-- En la sección de confirmación, agrega esto después de la línea de garantía: -->
+                                <div class="summary-item" id="confirm-calculo-garantia-container" style="display: none;">
+                                    <div>
+                                        <span class="summary-label">Cálculo de garantía:</span>
+                                        <div id="confirm-calculo-garantia" class="summary-value"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="summary-item">
+                                    <span class="summary-label">Fecha de reserva:</span>
+                                    <span class="summary-value" id="confirm-fecha">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Hora de llegada:</span>
+                                    <span class="summary-value" id="confirm-hora">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Total de asistentes:</span>
+                                    <span class="summary-value" id="confirm-asistentes">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Observaciones:</span>
+                                    <span class="summary-value" id="confirm-observaciones">---</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Sexo:</span>
+                                    <span class="summary-value" id="confirm-sexo">---</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Términos y condiciones -->
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Términos y Condiciones</h6>
+                        <p class="mb-0">Al confirmar la reserva, acepta que la información proporcionada es verídica y se compromete a asistir en la fecha y hora seleccionada. La reserva será válida hasta una hora después de la hora programada.</p>
+                    </div>
+
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left me-2"></i> Anterior
+                        </button>
+
+                        <div class="d-flex gap-2">
+                            <!-- Cambia el botón de confirmar asistencia: -->
+                            <button type="button" class="btn btn-submit"
+                                    onclick="if(validarFormularioCompleto()) GuardarAsistenciaPublico('../../Operacion/ReservaPublico/GuardarReservaPersonaPublico', 'post', 'frPublico');">
+                                <i class="fas fa-paper-plane me-2"></i> Confirmar Asistencia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-4 text-muted">
+            <p>Ephimero Control © @DateTime.Now.Year | <i class="fas fa-headset me-1"></i> Soporte: integratotalec@gmail.com</p>
+        </div>
+    </div>
+
+    <!-- Modal Genérico -->
+    <div class="modal fade" id="genericModal" tabindex="-1" role="dialog" aria-labelledby="genericModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center" id="genericModalLabel">
+                        <i id="modalIcon" class="mr-2"></i>
+                        <span id="modalTitle"></span>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        InicializarDatePicker("FechaNacimiento");
+
+                // Variables globales
+        const COSTO_POR_INVITADO = 20; // Costo base por persona
+        const PORCENTAJE_GARANTIA = 0.5; // 50% de garantía
+
+        // Variables globales
+        let garantiaArchivo = null;
+        let currentStep = 1;
+                        function nextStep(step) {
+                    if (validateStep(currentStep)) {
+                        // Ocultar paso actual
+                        $(`#section-${currentStep}`).removeClass('active');
+                        $(`.step[data-step="${currentStep}"]`).removeClass('active');
+
+                        // Mostrar siguiente paso
+                        $(`#section-${step}`).addClass('active');
+                        $(`.step[data-step="${step}"]`).addClass('active');
+
+                        // Actualizar resumen si vamos al paso 2 o 3
+                        if (step === 2) {
+                            updateConfirmation();
+                        }
+
+                        currentStep = step;
+                    }
+                }
+
+                function prevStep(step) {
+                    // Ocultar paso actual
+                    $(`#section-${currentStep}`).removeClass('active');
+                    $(`.step[data-step="${currentStep}"]`).removeClass('active');
+
+                    // Mostrar paso anterior
+                    $(`#section-${step}`).addClass('active');
+                    $(`.step[data-step="${step}"]`).addClass('active');
+
+                    currentStep = step;
+                }
+
+
+        // Función para validar la cantidad de invitados
+        function validarTotalIntegrantes() {
+            const cantidadInput = $('#TotalIntegrantes');
+            const cantidad = parseInt(cantidadInput.val());
+            const garantiaContainer = $('#garantiaContainer');
+
+            if (isNaN(cantidad) || cantidad < 1) {
+                cantidadInput.val(1);
+                garantiaContainer.hide();
+                return;
+            }
+
+            if (cantidad > 15) {
+                // Calcular monto de garantía
+                const totalEvento = cantidad * COSTO_POR_INVITADO;
+                const garantiaMinima = totalEvento * PORCENTAJE_GARANTIA;
+
+                // Actualizar el texto informativo
+                $('#infoGarantiaCalculo').html(`
+                    <div class="alert alert-warning p-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span><strong>Cálculo de garantía:</strong></span>
+                            <span class="text-end">
+                                ${cantidad} invitados × $${COSTO_POR_INVITADO} = $${totalEvento}<br>
+                                <strong>Garantía mínima (50%): $${garantiaMinima.toFixed(2)}</strong>
+                            </span>
+                        </div>
+                    </div>
+                `);
+
+                // Mostrar campo de garantía
+                garantiaContainer.slideDown(300);
+
+                // Mostrar mensaje de advertencia con el cálculo
+                mostrarMensajeGarantia(cantidad, totalEvento, garantiaMinima);
+
+                // Hacer el campo de garantía obligatorio
+                $('#GarantiaImagen').addClass('requerido-garantia');
+
+                // Guardar el cálculo para mostrarlo en la confirmación
+                $('#CalculoGarantia').val(garantiaMinima.toFixed(2));
+
+            } else {
+                // Ocultar campo de garantía y limpiar cálculo
+                garantiaContainer.slideUp(300);
+                $('#infoGarantiaCalculo').empty();
+
+                // Remover requerimiento
+                $('#GarantiaImagen').removeClass('requerido-garantia');
+                garantiaArchivo = null;
+                $('#vistaPreviaGarantia').hide();
+                $('#CalculoGarantia').val('');
+            }
+        }
+        // Función para mostrar vista previa de la garantía
+        function mostrarVistaPreviaGarantia(event) {
+            const input = event.target;
+            const vistaPrevia = $('#vistaPreviaGarantia');
+            const previewImagen = $('#previewImagen');
+            const infoArchivo = $('#infoArchivo');
+
+            if (input.files && input.files[0]) {
+                const archivo = input.files[0];
+
+                // Validar tamaño (máx 5MB)
+                if (archivo.size > 5 * 1024 * 1024) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Archivo demasiado grande',
+                        text: 'El archivo no debe superar los 5MB',
+                        confirmButtonText: 'Ok'
+                    });
+                    input.value = '';
+                    return;
+                }
+
+                // Validar tipo de archivo
+                const tiposPermitidos = ['image/jpeg', 'image/png', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                if (!tiposPermitidos.includes(archivo.type)) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Formato no válido',
+                        text: 'Solo se permiten archivos JPG, PNG, PDF o DOC',
+                        confirmButtonText: 'Ok'
+                    });
+                    input.value = '';
+                    return;
+                }
+
+                garantiaArchivo = archivo;
+
+                // Mostrar información del archivo
+                infoArchivo.html(`
+                    <div>
+                        <strong>${archivo.name}</strong><br>
+                        <small>${(archivo.size / 1024).toFixed(2)} KB</small><br>
+                        <small>${archivo.type}</small>
+                    </div>
+                `);
+
+                // Mostrar vista previa si es imagen
+                if (archivo.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImagen.html(`
+                            <img src="${e.target.result}" class="img-thumbnail"
+                                 style="max-width: 100px; max-height: 100px;"
+                                 alt="Vista previa de garantía">
+                        `);
+                    };
+                    reader.readAsDataURL(archivo);
+                } else {
+                    previewImagen.html(`
+                        <div class="text-center">
+                            <i class="fas fa-file-${archivo.type.includes('pdf') ? 'pdf' : 'word'}"
+                               style="font-size: 60px; color: ${archivo.type.includes('pdf') ? '#e63946' : '#2a6f97'}"></i>
+                        </div>
+                    `);
+                }
+
+                vistaPrevia.slideDown(300);
+
+                // Mostrar mensaje de éxito
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Archivo subido',
+                    text: 'Comprobante de garantía cargado exitosamente',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        // Actualizar la función updateConfirmation para incluir la garantía
+        function updateConfirmation() {
+            const tipoIdText = {
+                'C': 'Cédula',
+                'R': 'RUC',
+                'P': 'Pasaporte'
+            };
+
+            const tipoId = $('#TipoIdentificacion').val();
+            const identificacion = $('#Identificacion').val();
+            const nombre = $('#Nombre').val() + ' ' + $('#Apellido').val();
+            const telefono = $('#Telefono').val();
+            const email = $('#Email').val();
+            const fecha = $('#Fecha').val();
+            const hora = $('#Hora').val();
+            const asistentes = $('#CantidadInvitados').val();
+            const observaciones = $('#Observaciones').val() || 'Ninguna';
+            const fechanacimiento = $('#FechaNacimiento').val();
+            const sexo = $('#Sexo').val();
+
+            // Calcular garantía si aplica
+            const cantidadInvitados = parseInt(asistentes) || 1;
+            const totalEvento = cantidadInvitados * COSTO_POR_INVITADO;
+            const garantiaCalculo = $('#CalculoGarantia').val();
+
+            // Formatear fecha
+            let fechaFormateada = '---';
+            if (fecha) {
+                fechaFormateada = new Date(fecha).toLocaleDateString('es-ES', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            // Actualizar los elementos del resumen
+            $('#confirm-nombre').text(nombre || '---');
+            $('#confirm-identificacion').text(`${tipoIdText[tipoId] || ''}: ${identificacion}`);
+            $('#confirm-telefono').text(telefono || '---');
+            $('#confirm-email').text(email || '---');
+            $('#confirm-fecha').text(fechaFormateada);
+            $('#confirm-hora').text(hora ? hora + ' hrs' : '---');
+            $('#confirm-asistentes').text(asistentes || '---');
+            $('#confirm-observaciones').text(observaciones);
+            $('#confirm-fechanacimiento').text(fechanacimiento || '---');
+            $('#confirm-sexo').text(sexo === 'M' ? 'Mujer' : sexo === 'H' ? 'Hombre' : 'Otro');
+
+            // Mostrar cálculo de garantía si aplica
+            const garantiaContainer = $('#confirm-garantia-container');
+            const calculoContainer = $('#confirm-calculo-garantia-container');
+
+            if (cantidadInvitados > 15) {
+                // Mostrar información de garantía
+                if (garantiaArchivo) {
+                    $('#confirm-garantia').html('<i class="fas fa-check-circle me-1"></i> Comprobante subido');
+                } else {
+                    $('#confirm-garantia').html('<i class="fas fa-times-circle me-1 text-danger"></i> Pendiente');
+                }
+                garantiaContainer.show();
+
+                // Mostrar cálculo
+                if (garantiaCalculo) {
+                    $('#confirm-calculo-garantia').html(`
+                        <div class="mt-2 p-2 border rounded bg-light">
+                            <small class="d-block"><strong>Cálculo:</strong> ${cantidadInvitados} × $${COSTO_POR_INVITADO} = $${totalEvento}</small>
+                            <small class="d-block"><strong>Garantía mínima (50%):</strong> $${garantiaCalculo}</small>
+                        </div>
+                    `);
+                    calculoContainer.show();
+                }
+            } else {
+                garantiaContainer.hide();
+                calculoContainer.hide();
+            }
+        }
+        // Actualizar la función validateStep para validar la garantía
+        function validateStep(step) {
+
+            let isValid = true;
+            let requiredFields;
+
+                    if (step === 1) {
+                        requiredFields = $('#section-1 .requerido');
+                    } else if (step === 2) {
+                        requiredFields = $('#section-2 .requerido');
+                    }
+
+                // Validar garantía si hay más de 15 invitados
+                const TotalIntegrantes = parseInt($('#TotalIntegrantes').val());
+                if (TotalIntegrantes > 15 && !garantiaArchivo) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Garantía requerida',
+                        html: `Para <strong>${TotalIntegrantes} invitados</strong> es obligatorio subir un comprobante de garantía.<br>
+                              Por favor, cargue el documento correspondiente antes de continuar.`,
+                        confirmButtonText: 'Entendido',
+                        confirmButtonColor: '#f72585'
+                    });
+                    $('#garantiaContainer').addClass('border border-danger rounded p-2');
+                    isValid = false;
+                }
+            
+
+                                if (requiredFields && requiredFields.length > 0) {
+                        requiredFields.each(function() {
+                            if (!$(this).val().trim()) {
+                                $(this).addClass('is-invalid');
+                                isValid = false;
+                            } else {
+                                $(this).removeClass('is-invalid');
+                            }
+                        });
+                    }
+
+            return isValid;
+        }
+
+        // Agrega esta función antes de la función GuardarAsistenciaPublico:
+function validarFormularioCompleto() {
+    let isValid = true;
+    const errores = [];
+    
+    // Validar campos requeridos
+    const camposRequeridos = $('.requerido');
+    camposRequeridos.each(function() {
+        if (!$(this).val().trim()) {
+            $(this).addClass('is-invalid');
+            const label = $(this).closest('.form-group').find('.form-label').text() || 'Campo';
+            errores.push(`${label.replace(' *', '')} es requerido`);
+            isValid = false;
+        } else {
+            $(this).removeClass('is-invalid');
+        }
+    });
+    
+    // Validar email
+    const email = $('#Email').val();
+    if (email && !isValidEmail(email)) {
+        $('#Email').addClass('is-invalid');
+        errores.push('Correo electrónico no válido');
+        isValid = false;
+    }
+    
+    // Validar teléfono
+    const telefono = $('#Telefono').val();
+    if (telefono && !isValidPhone(telefono)) {
+        $('#Telefono').addClass('is-invalid');
+        errores.push('Teléfono no válido');
+        isValid = false;
+    }
+    
+    // Validar garantía si aplica
+    const TotalIntegrantes = parseInt($('#TotalIntegrantes').val());
+    if (TotalIntegrantes > 15) {
+        if (!garantiaArchivo) {
+            errores.push('Se requiere comprobante de garantía para más de 15 invitados');
+            isValid = false;
+            $('#garantiaContainer').addClass('border border-danger');
+        } else {
+            $('#garantiaContainer').removeClass('border border-danger');
+        }
+    }
+    
+    if (!isValid && errores.length > 0) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Corrija los siguientes errores:',
+            html: '<ul style="text-align: left; margin-left: 20px;">' + 
+                  errores.map(error => `<li>${error}</li>`).join('') + 
+                  '</ul>',
+            confirmButtonText: 'Entendido'
+        });
+    }
+    
+    return isValid;
+}
+
+function isValidEmail(email) {
+    const re = /^[a-zA-Z0-9._%+-]+@@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return re.test(String(email).toLowerCase());
+}
+
+function isValidPhone(phone) {
+    // Validación básica de teléfono (puedes ajustarla)
+    const re = /^[\+]?[0-9\s\-\(\)]{8,}$/;
+    return re.test(String(phone));
+}
+
+        // Reemplaza la función GuardarAsistenciaPublico con esta versión completa:
+        function GuardarAsistenciaPublico(url, metodo, formularioId) {
+            // Validar garantía primero
+            const TotalIntegrantes = parseInt($('#TotalIntegrantes').val());
+
+            if (TotalIntegrantes > 15 && !garantiaArchivo) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Garantía pendiente',
+                    text: 'Debe subir el comprobante de garantía para continuar',
+                    confirmButtonText: 'Ok'
+                });
+                return false;
+            }
+
+            // Verificar que el Base64 se generó si hay archivo
+            if (garantiaArchivo) {
+                const base64Data = $('#GarantiaBase64').val();
+                if (!base64Data || base64Data.length < 100) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error en archivo',
+                        text: 'Error al procesar el archivo de garantía. Intente subirlo nuevamente.',
+                        confirmButtonText: 'Ok'
+                    });
+                    return false;
+                }
+            }
+
+            // Mostrar indicador de carga
+            Swal.fire({
+                title: 'Procesando...',
+                text: 'Guardando la información, por favor espere',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // Crear FormData para enviar todos los campos incluyendo archivos
+            const formData = new FormData();
+            const form = document.getElementById(formularioId);
+            const formElements = form.elements;
+
+            // Agregar todos los campos del formulario al FormData
+            for (let i = 0; i < formElements.length; i++) {
+                const element = formElements[i];
+                const name = element.name;
+                const value = element.value;
+
+                if (name && value !== undefined) {
+                    // Si es un campo de archivo, agregar el archivo real
+                    if (element.type === 'file' && element.files.length > 0) {
+                        formData.append(name, element.files[0]);
+                    }
+                    // Si no, agregar el valor normal
+                    else if (element.type !== 'file' && element.type !== 'button' && element.type !== 'submit') {
+                        formData.append(name, value);
+                    }
+                }
+            }
+
+            // Agregar también los campos ocultos que no están en elementos del formulario
+            const camposOcultos = ['GarantiaNombre', 'GarantiaTipo', 'GarantiaBase64', 'GarantiaTamanio', 'CalculoGarantia'];
+            camposOcultos.forEach(campo => {
+                const valor = $(`#${campo}`).val();
+                if (valor) {
+                    formData.append(campo, valor);
+                }
+            });
+
+            // Enviar datos usando AJAX
+            $.ajax({
+                url: url,
+                type: metodo,
+                data: formData,
+                processData: false,  // Importante: no procesar datos
+                contentType: false,  // Importante: no establecer contentType
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    Swal.close();
+
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Éxito!',
+                            html: response.message || 'Asistencia registrada correctamente.<br>Se envió un correo de confirmación.',
+                            confirmButtonText: 'Aceptar',
+                            confirmButtonColor: '#4361ee'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // Redirigir a página de confirmación o limpiar formulario
+                                        window.location.href = '../../Operacion/ReservaPublico/RegistrarAsistenciaPublico?Id=' + response.reservacionId;
+                            }
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message || 'Error al guardar la información',
+                            confirmButtonText: 'Ok'
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error de conexión',
+                        text: 'No se pudo conectar con el servidor. Por favor, intente nuevamente.',
+                        confirmButtonText: 'Ok'
+                    });
+                    console.error('Error AJAX:', error);
+                }
+            });
+
+            return false; // Prevenir envío tradicional del formulario
+        }
+                // Actualizar confirmación en paso 3
+                function updateConfirmation() {
+                    const tipoIdText = {
+                        'C': 'Cédula',
+                        'R': 'RUC',
+                        'P': 'Pasaporte'
+                    };
+
+                    const tipoId = $('#TipoIdentificacion').val();
+                    const identificacion = $('#Identificacion').val();
+                    const nombre = $('#Nombre').val() + ' ' + $('#Apellido').val();
+                    const telefono = $('#Telefono').val();
+                    const email = $('#Email').val();
+                    const fecha = $('#Fecha').val();
+                    const hora = $('#Hora').val();
+                    const asistentes = $('#TotalIntegrantes').val();
+                    const observaciones = $('#Observaciones').val() || 'Ninguna';
+                    const fechanacimiento = $('#FechaNacimiento').val();
+                    const sexo = $('#Sexo').val();
+
+                    // Formatear fecha
+                    let fechaFormateada = '---';
+                    if (fecha) {
+                        fechaFormateada = new Date(fecha).toLocaleDateString('es-ES', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                    }
+
+                    // Generar código de reserva único
+                    const codigoReserva = generarCodigoReserva();
+
+                    $('#confirm-nombre').text(nombre || '---');
+                    $('#confirm-identificacion').text(`${tipoIdText[tipoId] || ''}: ${identificacion}`);
+                    $('#confirm-telefono').text(telefono || '---');
+                    $('#confirm-email').text(email || '---');
+                    $('#confirm-fecha').text(fechaFormateada);
+                    $('#confirm-hora').text(hora ? hora + ' hrs' : '---');
+                    $('#confirm-asistentes').text(asistentes || '---');
+                    $('#confirm-observaciones').text(observaciones);
+                    $('#confirm-fechanacimiento').text(fechanacimiento);
+                    $('#confirm-sexo').text(sexo);
+                }
+
+                // Generar código de reserva único
+                function generarCodigoReserva() {
+                    const fecha = new Date();
+                    const timestamp = fecha.getTime().toString().slice(-6);
+                    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                    return `RES-${timestamp}${random}`;
+                }
+
+                // Función para imprimir la reserva
+                function imprimirReserva() {
+                    // Verificar que haya datos para imprimir
+                    if ($('#confirm-nombre').text() === '---') {
+                        alert('Primero debe completar todos los pasos del formulario.');
+                        return;
+                    }
+
+                    // Crear contenido HTML para impresión
+                    const contenidoImpresion = crearContenidoImpresion();
+
+                    // Abrir ventana de impresión
+                    const ventanaImpresion = window.open('', '_blank');
+                    ventanaImpresion.document.write(contenidoImpresion);
+                    ventanaImpresion.document.close();
+
+                    // Esperar a que cargue el contenido y luego imprimir
+                    ventanaImpresion.onload = function() {
+                        ventanaImpresion.focus();
+                        ventanaImpresion.print();
+                        // ventanaImpresion.close(); // Opcional: cerrar después de imprimir
+                    };
+                }
+
+                // Crear contenido HTML para la impresión
+                function crearContenidoImpresion() {
+                    const tipoIdText = {
+                        'C': 'Cédula',
+                        'R': 'RUC',
+                        'P': 'Pasaporte'
+                    };
+
+                    const tipoId = $('#TipoIdentificacion').val();
+                    const identificacion = $('#Identificacion').val();
+                    const nombre = $('#confirm-nombre').text();
+                    const telefono = $('#confirm-telefono').text();
+                    const email = $('#confirm-email').text();
+                    const fecha = $('#confirm-fecha').text();
+                    const hora = $('#confirm-hora').text();
+                    const asistentes = $('#confirm-asistentes').text();
+                    const observaciones = $('#confirm-observaciones').text();
+                    const fechanacimiento = $('#confirm-fechanacimiento').val();
+                    const sexo = ('#confirm-sexo').val();
+
+                    const fechaActual = new Date().toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    ;
+            }
+
+            // Enviar formulario
+            function submitReservation() {
+                if (validateStep(3)) {
+                    // Aquí normalmente se enviaría el formulario al servidor
+                    // Para este ejemplo, mostramos un mensaje de éxito
+                    alert('¡Reserva confirmada exitosamente!\nRecibirá un correo electrónico con los detalles de su reserva.\nTambién puede imprimir su comprobante.');
+
+                    // Simulación de envío
+                    setTimeout(() => {
+                        $('.btn-submit')
+                            .html('<i class="fas fa-check me-2"></i> Reserva Confirmada')
+                            .removeClass('btn-submit')
+                            .addClass('btn-success')
+                            .prop('disabled', true);
+
+                        // También deshabilitar el botón de imprimir temporalmente
+                        $('.btn-outline-primary').prop('disabled', true);
+                    }, 500);
+
+                    return false; // Prevenir envío real para este demo
+                }
+            }
+
+                    function mostrarMensajeGarantia(cantidad, totalEvento, garantiaMinima) {
+            const mensaje = `
+                <div style="text-align: left;">
+                    <h5 style="color: #d35400; margin-bottom: 15px;">
+                        <i class="fas fa-exclamation-triangle"></i> ¡Garantía Requerida!
+                    </h5>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div><strong>Invitados:</strong></div>
+                            <div>${cantidad} personas</div>
+
+                            <div><strong>Costo por persona:</strong></div>
+                            <div>$${COSTO_POR_INVITADO}</div>
+
+                            <div style="border-top: 1px solid #dee2e6; padding-top: 5px;">
+                                <strong>Total evento:</strong>
+                            </div>
+                            <div style="border-top: 1px solid #dee2e6; padding-top: 5px;">
+                                <strong>$${cantidad} × $${COSTO_POR_INVITADO} = $${totalEvento}</strong>
+                            </div>
+
+                            <div><strong>Garantía (50%):</strong></div>
+                            <div><strong style="color: #e74c3c;">$${garantiaMinima.toFixed(2)}</strong></div>
+                        </div>
+                    </div>
+                    <p style="color: #7f8c8d; font-size: 14px;">
+                        <i class="fas fa-info-circle"></i> Debe subir un comprobante de depósito o póliza por el monto mínimo indicado.
+                    </p>
+                </div>
+            `;
+
+            // Usando SweetAlert2 si está disponible
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: '¡Atención!',
+                    html: mensaje,
+                    icon: 'warning',
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#4361ee',
+                    width: '600px'
+                });
+            } else {
+                // Versión con alert nativo
+                alert(`¡ATENCIÓN!\n\nPara ${cantidad} invitados se requiere garantía:\n\n` +
+                      `Cálculo:\n` +
+                      `• ${cantidad} invitados × $${COSTO_POR_INVITADO} = $${totalEvento}\n` +
+                      `• Garantía mínima (50%): $${garantiaMinima.toFixed(2)}\n\n` +
+                      `Debe subir un comprobante por el monto mínimo indicado.`);
+            }
+        }
+
+                // Reemplaza la función mostrarVistaPreviaGarantia con esta:
+        function procesarArchivoGarantia(event) {
+            const input = event.target;
+            const vistaPrevia = $('#vistaPreviaGarantia');
+            const previewImagen = $('#previewImagen');
+            const infoArchivo = $('#infoArchivo');
+
+            if (input.files && input.files[0]) {
+                const archivo = input.files[0];
+
+                // Validar tamaño (máx 5MB)
+                if (archivo.size > 5 * 1024 * 1024) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Archivo demasiado grande',
+                        text: 'El archivo no debe superar los 5MB',
+                        confirmButtonText: 'Ok'
+                    });
+                    input.value = '';
+                    return;
+                }
+
+                // Validar tipo de archivo
+                const tiposPermitidos = ['image/jpeg', 'image/png', 'application/pdf',
+                                       'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                const extensionesPermitidas = ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx'];
+
+                if (!tiposPermitidos.includes(archivo.type)) {
+                    // Verificar por extensión
+                    const nombreArchivo = archivo.name.toLowerCase();
+                    const esValido = extensionesPermitidas.some(ext => nombreArchivo.endsWith(ext));
+
+                    if (!esValido) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Formato no válido',
+                            text: 'Solo se permiten archivos JPG, PNG, PDF o DOC',
+                            confirmButtonText: 'Ok'
+                        });
+                        input.value = '';
+                        return;
+                    }
+                }
+
+                garantiaArchivo = archivo;
+
+                // Convertir archivo a Base64
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64String = e.target.result;
+
+                    // Guardar en campos ocultos
+                    $('#GarantiaNombre').val(archivo.name);
+                    $('#GarantiaTipo').val(archivo.type);
+                    $('#GarantiaBase64').val(base64String);
+                    $('#GarantiaTamanio').val(archivo.size);
+
+                    // Mostrar vista previa
+                    if (archivo.type.startsWith('image/')) {
+                        previewImagen.html(`
+                            <img src="${base64String}" class="img-thumbnail"
+                                 style="max-width: 100px; max-height: 100px;"
+                                 alt="Vista previa de garantía">
+                        `);
+                    } else {
+                        let icono = 'fa-file';
+                        let color = '#6c757d';
+
+                        if (archivo.type.includes('pdf') || archivo.name.toLowerCase().endsWith('.pdf')) {
+                            icono = 'fa-file-pdf';
+                            color = '#e63946';
+                        } else if (archivo.type.includes('word') || archivo.name.toLowerCase().match(/\.docx?$/)) {
+                            icono = 'fa-file-word';
+                            color = '#2a6f97';
+                        }
+
+                        previewImagen.html(`
+                            <div class="text-center">
+                                <i class="fas ${icono}" style="font-size: 60px; color: ${color}"></i>
+                            </div>
+                        `);
+                    }
+
+                    // Mostrar información del archivo
+                    infoArchivo.html(`
+                        <div>
+                            <strong>${archivo.name}</strong><br>
+                            <small>${(archivo.size / 1024).toFixed(2)} KB</small><br>
+                            <small>${archivo.type || 'Archivo'}</small>
+                        </div>
+                    `);
+
+                    vistaPrevia.slideDown(300);
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Archivo subido',
+                        text: 'Comprobante de garantía cargado exitosamente',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                };
+
+                reader.onerror = function(error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Error al leer el archivo',
+                        confirmButtonText: 'Ok'
+                    });
+                };
+
+                reader.readAsDataURL(archivo); // Convierte a Base64
+            }
+        }
+
+        // Actualiza la función eliminarGarantia:
+        function eliminarGarantia() {
+            const input = $('#GarantiaImagen');
+            const vistaPrevia = $('#vistaPreviaGarantia');
+
+            garantiaArchivo = null;
+            input.val('');
+
+            // Limpiar campos ocultos
+            $('#GarantiaNombre').val('');
+            $('#GarantiaTipo').val('');
+            $('#GarantiaBase64').val('');
+            $('#GarantiaTamanio').val('');
+
+            vistaPrevia.slideUp(300);
+            Swal.fire({
+                icon: 'info',
+                title: 'Archivo eliminado',
+                text: 'El comprobante de garantía ha sido eliminado',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+                ConsultarDatosPorCedula('../../Operacion/ReservaPublico/ConsultarIdentificacion?Identificacion=@Model.ReservacionPersona.FirstOrDefault(x => x.Rol == 1)?.Persona.Identificacion', 'GET', 'frGenerico')
+                validarTotalIntegrantes();
+    </script>
+
+
+</body>
+</html>

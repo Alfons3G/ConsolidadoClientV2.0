@@ -445,5 +445,46 @@ namespace IT.BarInteligente.Areas.Operacion.Controllers
             }
         }
 
+        /// <summary>
+        /// LLamada GET sin parámetros de envío
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public async Task<IActionResult> AprobarGarantia(string Fecha)
+        {
+            Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+            try
+            {
+                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaciones/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
+
+                return View(lstReservacions);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// LLamada GET sin parámetros de envío
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public async Task<IActionResult> NovedadesClientes(string Fecha)
+        {
+            Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+            try
+            {
+                DtoReservacionViewModel lstReservacions = await ApiClientFactory.Instance.ConsultarEntidadId<DtoReservacionViewModel>(Controlador + "/ConsultarReservaciones/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
+
+                return View(lstReservacions);
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
     }
 }

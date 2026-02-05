@@ -1,0 +1,961 @@
+﻿@model IT.Model.Entidades.DtoReservacionViewModel
+@{
+    var ejemplo = Model.ResumenReservacionView;
+}
+<div class="col-xl-12">
+    <div id="panel-1" class="panel">
+
+        @await Html.PartialAsync("ResumenReserva", Model)
+
+        <div class="panel-hdr d-flex justify-content-between align-items-center">
+            <!-- Controles a la izquierda -->
+            <div class="form-group mb-0 d-flex align-items-center">
+                <label class="form-label mr-2" for="Fecha">Fecha: </label>
+                <div class="input-group">
+                    <input type="text" id="Fecha" name="Fecha" class="form-control" value="@(ViewBag.Fecha ?? "")" readonly />
+                    <div class="input-group-append">
+                        <a class="btn btn-sm btn-success waves-effect waves-themed"
+                           href="javascript:EjecutarAccion('../../Operacion/Reservacion/ListaReserva?Fecha=' + $('#Fecha').val(), 'get')"
+                           role="button">
+                            Buscar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón a la derecha -->
+            <div class="panel-toolbar">
+            </div>
+        </div>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <table class="table table-bordered table-hover table-striped w-100" id="dtGenerico" style="text-align:center;">
+                    <thead class="bg-primary-600">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Id)</th>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Fecha)</th>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Hora)</th>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Identificacion)</th>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Representante)</th>
+                            <th>@Html.DisplayNameFor(model => model.ReservacionesView.First().Telefono)</th>
+                            <th># Integrantes</th>
+                            <th># Inscritos</th>
+                            <th>APROBAR GARANTÍA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ReservacionesView)
+                        {
+                            <tr>
+                                <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Fecha)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Hora)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Identificacion)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Representante)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
+                                <td>@Html.DisplayFor(modelItem => item.TotalIntegrantes)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Invitados)</td>
+                                <td style="width: 86px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px;">
+                                    <button class="btn btn-secondary btn-icon rounded-circle waves-effect waves-themed"
+                                            onclick="abrirModalGarantiaDesdeFila(@item.Id, @item.TotalIntegrantes, '@item.Representante', '@item.Telefono')"
+                                            title="APROBAR GARANTÍA">
+                                        <i class="fal fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="frGenerico">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="Id" name="Id" value="" />
+</form>
+
+<!-- Modal de Aprobación de Garantía - SOLO UNO -->
+<div id="modalGarantia" class="modal-garantia" style="display: none;">
+    <div class="modal-garantia-content">
+        <!-- Header del Modal -->
+        <div class="modal-garantia-header">
+            <h3>
+                <i class="fas fa-file-contract me-2"></i>
+                Revisión de Garantía
+            </h3>
+            <button type="button" class="btn-close-modal" onclick="cerrarModalGarantia()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Contenido del Modal -->
+        <div class="modal-garantia-body">
+            <!-- Información de la Reserva -->
+            <div class="info-reserva">
+                <div class="info-item">
+                    <span class="info-label">N° Reserva:</span>
+                    <span class="info-value" id="modal-reserva-id">---</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Cliente:</span>
+                    <span class="info-value" id="modal-cliente">---</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Cantidad de Invitados:</span>
+                    <span class="info-value" id="modal-invitados">---</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Monto Garantía:</span>
+                    <span class="info-value text-danger" id="modal-monto">---</span>
+                </div>
+            </div>
+
+            <!-- Vista Previa del Documento -->
+            <div class="documento-preview">
+                <h5><i class="fas fa-file-invoice me-2"></i>Documento de Garantía</h5>
+                <div class="preview-container" id="preview-documento">
+                    <div class="no-document" id="no-document-placeholder">
+                        <i class="fas fa-file-alt fa-4x text-muted"></i>
+                        <p>Cargando documento...</p>
+                    </div>
+                </div>
+                <div class="document-info">
+                    <div class="doc-info-item">
+                        <i class="fas fa-file-signature"></i>
+                        <span id="modal-doc-nombre">---</span>
+                    </div>
+                    <div class="doc-info-item">
+                        <i class="fas fa-weight"></i>
+                        <span id="modal-doc-tamanio">---</span>
+                    </div>
+                    <div class="doc-info-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="modal-doc-fecha">---</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Aprobación -->
+            <div class="aprobacion-section">
+                <h5><i class="fas fa-check-circle me-2"></i>Proceso de Aprobación</h5>
+
+                <div class="aprobacion-steps">
+                    <div class="step aprobado">
+                        <div class="step-icon">
+                            <i class="fas fa-upload"></i>
+                        </div>
+                        <div class="step-text">
+                            <span class="step-title">Documento Subido</span>
+                            <span class="step-time">---</span>
+                        </div>
+                    </div>
+
+                    <div class="step activo">
+                        <div class="step-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="step-text">
+                            <span class="step-title">Revisión Pendiente</span>
+                            <span class="step-time">En progreso</span>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-check-double"></i>
+                        </div>
+                        <div class="step-text">
+                            <span class="step-title">Aprobación Final</span>
+                            <span class="step-time">Pendiente</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opciones de Aprobación -->
+                <div class="opciones-aprobacion">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="verificacion-completa">
+                        <label class="form-check-label" for="verificacion-completa">
+                            He verificado que el documento cumple con todos los requisitos
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="monto-correcto">
+                        <label class="form-check-label" for="monto-correcto">
+                            El monto de garantía es correcto
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="documento-valido">
+                        <label class="form-check-label" for="documento-valido">
+                            El documento es legible y válido
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comentarios -->
+            <div class="comentarios-section">
+                <label for="comentarios-aprobacion" class="form-label">
+                    <i class="fas fa-comment-dots me-2"></i>Comentarios (opcional)
+                </label>
+                <textarea id="comentarios-aprobacion" class="form-control"
+                          rows="3" placeholder="Agregue observaciones sobre la garantía..."></textarea>
+            </div>
+        </div>
+
+        <!-- Footer del Modal -->
+        <div class="modal-garantia-footer">
+            <button type="button" class="btn btn-secondary" onclick="cerrarModalGarantia()">
+                <i class="fas fa-times me-2"></i>Cancelar
+            </button>
+
+            <button type="button" class="btn btn-success" id="btn-aprobar-garantia"
+                    onclick="aprobarGarantia()" disabled>
+                <i class="fas fa-check-circle me-2"></i>Aprobar Garantía
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación Exitosa -->
+<div id="modalConfirmacion" class="modal-confirmacion" style="display: none;">
+    <div class="modal-confirmacion-content">
+        <div class="confirmacion-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="confirmacion-mensaje">
+            <h3>¡Garantía Aprobada!</h3>
+            <p>La reserva ha sido activada exitosamente.</p>
+            <p class="confirmacion-detalles">
+                Se ha enviado un correo de confirmación al cliente.
+            </p>
+        </div>
+        <div class="confirmacion-acciones">
+            <button type="button" class="btn btn-primary" onclick="cerrarModalConfirmacion()">
+                <i class="fas fa-check me-2"></i>Continuar
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Modal de Garantía */
+    .modal-garantia {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 9999;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .modal-garantia-content {
+        background-color: white;
+        width: 90%;
+        max-width: 800px;
+        margin: 50px auto;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        animation: slideUp 0.4s ease;
+    }
+
+    @@keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Header del Modal */
+    .modal-garantia-header {
+        background: linear-gradient(90deg, #4361ee, #3a0ca3);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .modal-garantia-header h3 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+
+    .btn-close-modal {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+        .btn-close-modal:hover {
+            transform: rotate(90deg);
+        }
+
+    /* Body del Modal */
+    .modal-garantia-body {
+        padding: 30px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    /* Información de la Reserva */
+    .info-reserva {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #343a40;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Documento Preview */
+    .documento-preview {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+        .documento-preview h5 {
+            color: #3a0ca3;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+    .preview-container {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 20px;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .no-document {
+        color: #6c757d;
+    }
+
+        .no-document i {
+            margin-bottom: 15px;
+        }
+
+    .document-info {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .doc-info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+        .doc-info-item i {
+            color: #4361ee;
+        }
+
+    /* Pasos de Aprobación */
+    .aprobacion-steps {
+        display: flex;
+        justify-content: space-between;
+        margin: 25px 0;
+        position: relative;
+    }
+
+        .aprobacion-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+    }
+
+    .step-icon {
+        width: 50px;
+        height: 50px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+        transition: all 0.3s;
+    }
+
+        .step-icon i {
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+
+    .step.activo .step-icon {
+        background-color: #4361ee;
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+    }
+
+        .step.activo .step-icon i {
+            color: white;
+        }
+
+    .step.aprobado .step-icon {
+        background-color: #4cc9f0;
+    }
+
+        .step.aprobado .step-icon i {
+            color: white;
+        }
+
+    .step-text {
+        text-align: center;
+    }
+
+    .step-title {
+        display: block;
+        font-weight: 600;
+        color: #343a40;
+        font-size: 0.9rem;
+    }
+
+    .step-time {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .step.activo .step-title {
+        color: #4361ee;
+    }
+
+    /* Opciones de Aprobación */
+    .opciones-aprobacion {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+
+    .form-check {
+        margin-bottom: 15px;
+    }
+
+    .form-check-input:checked {
+        background-color: #4361ee;
+        border-color: #4361ee;
+    }
+
+    .form-check-label {
+        color: #343a40;
+        font-size: 0.95rem;
+        cursor: pointer;
+    }
+
+    /* Comentarios */
+    .comentarios-section {
+        margin-top: 25px;
+    }
+
+        .comentarios-section label {
+            font-weight: 600;
+            color: #343a40;
+        }
+
+    /* Footer del Modal */
+    .modal-garantia-footer {
+        padding: 20px 30px;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        border-top: 1px solid #e9ecef;
+    }
+
+        .modal-garantia-footer .btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .modal-garantia-footer .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .modal-garantia-footer .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+
+            .modal-garantia-footer .btn-success:hover {
+                background-color: #218838;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            }
+
+            .modal-garantia-footer .btn-success:disabled {
+                background-color: #6c757d;
+                border-color: #6c757d;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+    /* Modal de Confirmación */
+    .modal-confirmacion {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-confirmacion-content {
+        background-color: white;
+        width: 90%;
+        max-width: 500px;
+        border-radius: 15px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: popIn 0.5s ease;
+    }
+
+    @@keyframes popIn {
+        0% {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        70% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .confirmacion-icon {
+        font-size: 5rem;
+        color: #28a745;
+        margin-bottom: 20px;
+        animation: bounce 1s ease infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .confirmacion-mensaje h3 {
+        color: #3a0ca3;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+
+    .confirmacion-mensaje p {
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+
+    .confirmacion-detalles {
+        font-size: 0.9rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .confirmacion-acciones {
+        margin-top: 30px;
+    }
+
+        .confirmacion-acciones .btn {
+            padding: 12px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .modal-garantia-content {
+            width: 95%;
+            margin: 20px auto;
+        }
+
+        .modal-garantia-body {
+            padding: 20px;
+        }
+
+        .info-reserva {
+            grid-template-columns: 1fr;
+        }
+
+        .aprobacion-steps {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+            .aprobacion-steps::before {
+                display: none;
+            }
+
+        .step {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 15px;
+        }
+
+        .step-text {
+            text-align: left;
+        }
+
+        .modal-garantia-footer {
+            flex-direction: column;
+        }
+
+            .modal-garantia-footer .btn {
+                width: 100%;
+            }
+    }
+</style>
+
+<script>
+    // Inicializar tabla y datepicker
+    InicializarTabla("../../Operacion/Reservacion/EliminarReservacion", "put", "frGenerico", "dtGenerico");
+    InicializarDatePicker("Fecha");
+
+    // Variable global para almacenar datos de la reserva actual
+    let reservaActual = null;
+
+    // Función para abrir modal desde una fila de la tabla
+    function abrirModalGarantiaDesdeFila(reservaId, totalIntegrantes, cliente, telefono) {
+        // Mostrar carga
+        Swal.fire({
+            title: 'Cargando...',
+            text: 'Buscando información de la garantía',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        // Guardar datos de la reserva actual
+        reservaActual = {
+            id: reservaId,
+            totalIntegrantes: totalIntegrantes,
+            cliente: cliente,
+            telefono: telefono
+        };
+
+        // Simular carga de datos (en producción, esto sería una llamada AJAX)
+        setTimeout(() => {
+            Swal.close();
+
+            // Datos simulados (deberías obtener estos datos del servidor)
+            const datosGarantia = {
+                reservaId: reservaId,
+                cliente: cliente,
+                invitados: totalIntegrantes + ' personas',
+                monto: totalIntegrantes > 15 ? '$' + (totalIntegrantes * 20 * 0.5).toFixed(2) : 'No aplica',
+                documento: {
+                    nombre: 'comprobante_garantia_' + reservaId + '.pdf',
+                    tamanio: '1.5 MB',
+                    fecha: new Date().toLocaleString('es-ES'),
+                    esImagen: false,
+                    url: '#',
+                    tipo: 'application/pdf'
+                }
+            };
+
+            // Llamar a la función para abrir el modal
+            abrirModalGarantia(datosGarantia);
+        }, 1000);
+    }
+
+    // Función para abrir el modal de garantía
+    function abrirModalGarantia(garantiaData) {
+        if (!garantiaData) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'No hay datos de garantía para mostrar',
+                confirmButtonText: 'Ok'
+            });
+            return;
+        }
+
+        // Llenar datos en el modal
+        document.getElementById('modal-reserva-id').textContent = garantiaData.reservaId || '---';
+        document.getElementById('modal-cliente').textContent = garantiaData.cliente || '---';
+        document.getElementById('modal-invitados').textContent = garantiaData.invitados || '---';
+        document.getElementById('modal-monto').textContent = garantiaData.monto || '---';
+
+        // Actualizar información del documento
+        if (garantiaData.documento) {
+            document.getElementById('modal-doc-nombre').textContent = garantiaData.documento.nombre || 'Documento';
+            document.getElementById('modal-doc-tamanio').textContent = garantiaData.documento.tamanio || '---';
+            document.getElementById('modal-doc-fecha').textContent = garantiaData.documento.fecha || '---';
+
+            // Actualizar vista previa
+            const previewContainer = document.getElementById('preview-documento');
+            if (garantiaData.documento.esImagen && garantiaData.documento.url) {
+                previewContainer.innerHTML = `
+                    <img src="${garantiaData.documento.url}"
+                         alt="Vista previa de garantía"
+                         class="img-fluid"
+                         style="max-height: 300px; border-radius: 5px;">
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-light" onclick="ampliarImagen('${garantiaData.documento.url}')">
+                            <i class="fas fa-expand"></i> Ampliar
+                        </button>
+                    </div>
+                `;
+            } else {
+                let icono = 'fa-file-alt';
+                let color = '#6c757d';
+
+                if (garantiaData.documento.tipo.includes('pdf')) {
+                    icono = 'fa-file-pdf';
+                    color = '#e63946';
+                } else if (garantiaData.documento.tipo.includes('word')) {
+                    icono = 'fa-file-word';
+                    color = '#2a6f97';
+                } else if (garantiaData.documento.tipo.includes('image')) {
+                    icono = 'fa-file-image';
+                    color = '#4361ee';
+                }
+
+                previewContainer.innerHTML = `
+                    <div class="no-document">
+                        <i class="fas ${icono} fa-4x" style="color: ${color};"></i>
+                        <p class="mt-2">${garantiaData.documento.nombre || 'Documento de garantía'}</p>
+                        <small class="text-muted">Haga clic en Aprobar para confirmar este documento</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Mostrar el modal
+        document.getElementById('modalGarantia').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+
+        // Habilitar validación de checkboxes
+        habilitarValidacionCheckboxes();
+    }
+
+    // Función para cerrar el modal de garantía
+    function cerrarModalGarantia() {
+        document.getElementById('modalGarantia').style.display = 'none';
+        document.body.style.overflow = 'auto';
+
+        // Resetear checkboxes
+        const checkboxes = document.querySelectorAll('.opciones-aprobacion input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        // Deshabilitar botón de aprobar
+        document.getElementById('btn-aprobar-garantia').disabled = true;
+    }
+
+    // Función para habilitar validación de checkboxes
+    function habilitarValidacionCheckboxes() {
+        const checkboxes = document.querySelectorAll('.opciones-aprobacion input[type="checkbox"]');
+        const btnAprobar = document.getElementById('btn-aprobar-garantia');
+
+        // Verificar estado inicial
+        verificarCheckboxes();
+
+        // Agregar event listeners a cada checkbox
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', verificarCheckboxes);
+        });
+
+        function verificarCheckboxes() {
+            const todosMarcados = Array.from(checkboxes).every(cb => cb.checked);
+            btnAprobar.disabled = !todosMarcados;
+        }
+    }
+
+    // Función para aprobar la garantía
+    function aprobarGarantia() {
+        if (!reservaActual) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'No hay información de reserva',
+                confirmButtonText: 'Ok'
+            });
+            return;
+        }
+
+        // Mostrar animación de carga
+        const btnAprobar = document.getElementById('btn-aprobar-garantia');
+        const originalText = btnAprobar.innerHTML;
+        btnAprobar.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+        btnAprobar.disabled = true;
+
+        // Obtener comentarios
+        const comentarios = document.getElementById('comentarios-aprobacion').value;
+
+        // Simular envío al servidor
+        setTimeout(() => {
+            // Aquí iría tu llamada AJAX real
+            // Ejemplo:
+            // $.ajax({
+            //     url: '../../Operacion/Reservacion/AprobarGarantia',
+            //     type: 'POST',
+            //     data: {
+            //         reservaId: reservaActual.id,
+            //         comentarios: comentarios
+            //     },
+            //     success: function(response) {
+            //         // Procesar respuesta
+            //     }
+            // });
+
+            // Simular éxito
+            Swal.close();
+
+            // Cambiar estado en la interfaz
+            const steps = document.querySelectorAll('.aprobacion-steps .step');
+            steps[1].classList.remove('activo');
+            steps[1].classList.add('aprobado');
+            steps[2].classList.add('activo');
+
+            // Ocultar modal de garantía
+            cerrarModalGarantia();
+
+            // Mostrar modal de confirmación
+            mostrarModalConfirmacion();
+
+            // Restaurar botón
+            btnAprobar.innerHTML = originalText;
+        }, 1500);
+    }
+
+    // Función para mostrar el modal de confirmación
+    function mostrarModalConfirmacion() {
+        document.getElementById('modalConfirmacion').style.display = 'flex';
+    }
+
+    // Función para cerrar el modal de confirmación
+    function cerrarModalConfirmacion() {
+        document.getElementById('modalConfirmacion').style.display = 'none';
+
+        // Recargar la tabla o actualizar la interfaz
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: 'La garantía ha sido aprobada exitosamente',
+            confirmButtonText: 'Ok'
+        }).then(() => {
+            // Recargar la página para ver cambios
+            location.reload();
+        });
+    }
+
+    // Función para ampliar imagen
+    function ampliarImagen(url) {
+        Swal.fire({
+            imageUrl: url,
+            imageAlt: 'Documento de garantía',
+            showCloseButton: true,
+            showConfirmButton: false,
+            width: '80%'
+        });
+    }
+
+    // Event listener para cerrar modal al hacer clic fuera
+    window.addEventListener('click', function(event) {
+        const modalGarantia = document.getElementById('modalGarantia');
+        const modalConfirmacion = document.getElementById('modalConfirmacion');
+
+        if (event.target === modalGarantia) {
+            cerrarModalGarantia();
+        }
+
+        if (event.target === modalConfirmacion) {
+            cerrarModalConfirmacion();
+        }
+    });
+
+    // Inicializar al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+        // Asegurar que los modales estén ocultos
+        document.getElementById('modalGarantia').style.display = 'none';
+        document.getElementById('modalConfirmacion').style.display = 'none';
+    });
+</script>

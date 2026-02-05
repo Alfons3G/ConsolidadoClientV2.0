@@ -134,5 +134,42 @@ namespace IT.BarInteligente.Areas.Estadisticas.Controllers
                 return BadRequest(new { error = $"{ex.Message}" });
             }
         }
+
+        #region Reporte Linea de tiempo
+        [HttpGet]
+        public async Task<IActionResult> ReporteLineaTiempoProceso([FromQuery] string Fecha)
+        {
+            try
+            {
+                Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+
+                var dtoLineaTiempo = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteLineaTiempoProceso>(Controlador + "/ReporteLineaTiempoProceso/Fecha/" + Fecha);
+                ViewBag.Fecha = Fecha;
+                return View(dtoLineaTiempo);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ReporteLineaTiempoProcesoDetalle([FromQuery] int IdProducto, string Fecha)
+        {
+            try
+            {
+                Fecha ??= DateTime.Now.ToString("yyyy-MM-dd");
+                var DtoReporteLineaTiempoDetalle = await ApiClientFactory.Instance.RetornarListaEntidades<DtoReporteLineaTiempoDetalle>(Controlador + "/ReporteLineaTiempoProcesoDetalle/IdProducto/" + IdProducto + "/Fecha/" + Fecha);
+
+                //return Json(DtoReporteLineaTiempoDetalle); //Para presentar en pantalla modal
+                return Json(DtoReporteLineaTiempoDetalle);
+
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = $"{ex.Message}" });
+            }
+        }
+        #endregion Reporte Linea de tiempo
     }
 }

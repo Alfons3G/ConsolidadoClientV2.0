@@ -66,3 +66,20 @@ body {
         border-color: #b02a37; /* rojo más oscuro */
         box-shadow: 0 0 6px rgba(220, 53, 69, 0.6);
     }
+
+.semaforo {
+    display: flex;
+    justify-content: center; /* centrado en la celda */
+    gap: 5px;
+}
+
+.luz {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background-color: #ccc; /* apagada por defecto */
+}
+
+    .luz.amarillo {
+        background-color: gold; /* luz amarilla encendida */
+    }

@@ -1,26 +1,26 @@
 ﻿@model IEnumerable<IT.Model.Entidades.DtoCuentasAgrupar>
 
 @{
-    ViewData["Title"] = "Selección de Productos";
+    ViewData["Title"] = "Agrupación de Cuentas";
     var categoria = ViewBag.Categoria as string ?? "Todas";
     var totalProductos = Model.Count();
 }
 
 <div class="container-fluid vh-100 p-0">
     <div class="row g-0 h-100">
-        <!-- MÓDULO IZQUIERDO: LISTA DE PRODUCTOS -->
+        <!-- MÓDULO IZQUIERDO: LISTA DE CUENTAS -->
         <div class="col-md-6 h-100 d-flex flex-column border-end">
             <!-- HEADER DEL MÓDULO IZQUIERDO -->
             <div class="p-3 border-bottom bg-light">
                 <h4 class="mb-0">
-                    <i class="fas fa-boxes text-primary"></i>
+                    <i class="fas fa-users text-primary"></i>
                     @if (string.IsNullOrEmpty(categoria) || categoria == "Todas")
                     {
-                        <span>Todos los Productos</span>
+                        <span>Todas las Cuentas</span>
                     }
                     else
                     {
-                        <span>Productos de @categoria</span>
+                        <span>Cuentas de @categoria</span>
                     }
                     <span class="badge bg-secondary ms-2">@totalProductos</span>
                 </h4>
@@ -33,8 +33,8 @@
                         </span>
                         <input type="text" id="cuenta_filtroNombre"
                                class="form-control border-start-0"
-                               placeholder="Buscar productos por nombre..."
-                               value="@ViewBag.FiltroNombre" onkeyup="javascript:cuenta_buscarProductos();">
+                               placeholder="Buscar cuentas por nombre o identificación..."
+                               value="@ViewBag.FiltroNombre">
                         <button class="btn btn-outline-secondary" type="button" id="cuenta_btnLimpiarBusqueda">
                             <i class="fas fa-times"></i>
                         </button>
@@ -50,62 +50,58 @@
                 </div>
             </div>
 
-            <!-- CONTENEDOR DE PRODUCTOS CON SCROLL VERTICAL Y HORIZONTAL -->
+            <!-- CONTENEDOR DE CUENTAS CON SCROLL -->
             <div class="flex-grow-1 position-relative">
                 <div id="cuenta_contenedorProductos"
-                     class="h-100 w-100 position-absolute overflow-auto p-3"
-                     style="scrollbar-width: thin;">
-                    <input type="hidden" id="cuenta_ReservaPersonaId" name="cuenta_ReservaPersonaId" />
-                    
+                     class="h-100 w-100 position-absolute overflow-auto p-3">
                     <!-- VERSIÓN COMPACTA -->
                     <div id="cuenta_listaProductos">
                         @if (Model.Any())
                         {
-                            <div class="list-group">
-                                @foreach (var cliente in Model)
+                            <div class="list-group" id="cuenta_listaProductosContainer">
+                                @foreach (var cuenta in Model)
                                 {
-                                    <div class="cuenta_poductofiltroBuscar list-group-item list-group-item-action cuenta_nombre cuenta_producto-item p-3 mb-2 rounded border">
+                                    <div class="list-group-item list-group-item-action p-3 mb-2 rounded border cuenta_cuenta-item"
+                                         data-nombre="@(cuenta.Nombre?.ToLower() ?? "")"
+                                         data-identificacion="@(cuenta.Identificacion?.ToLower() ?? "")"
+                                         data-reservacionpersonaid="@cuenta.ReservacionPersonaId">
                                         <div class="d-flex justify-content-between align-items-center">
-                                            <!-- INFORMACIÓN DEL PRODUCTO -->
+                                            <!-- INFORMACIÓN DE LA CUENTA -->
                                             <div class="d-flex align-items-center">
                                                 <!-- DETALLES -->
                                                 <div>
-                                                    <h6 class="mb-1 fw-bold">@cliente.Nombre</h6>
+                                                    <h6 class="mb-1 fw-bold cuenta_cuenta-nombre">@cuenta.Nombre @cuenta.Apellido</h6>
                                                     <div class="small text-muted">
                                                         <span class="badge bg-light text-dark me-2">
-                                                            <i class="fas fa-tag"></i> @cliente.Identificacion
+                                                            <i class="fas fa-id-card"></i> @cuenta.Identificacion
                                                         </span>
                                                         <span class="me-2">
-                                                            <i class="fas fa-boxes"></i> Stock: @cliente.Telefono
+                                                            <i class="fas fa-file-invoice-dollar"></i> Items: @cuenta.Cantidad
                                                         </span>
                                                         <span class="text-success fw-bold">
-                                                            <i class="fas fa-dollar-sign"></i> Cantidad: @cliente.Cantidad
+                                                            <i class="fas fa-dollar-sign"></i> Total: @cuenta.PrecioTotal.ToString()
                                                         </span>
                                                     </div>
                                                 </div>
                                             </div>
-
                                             <!-- BOTÓN DE ACCIÓN -->
-                                            <div class="cuenta_producto-card cuenta_producto_@cliente.ReservacionPersonaId"
-                                                 data-id="@cliente.ReservacionPersonaId"
-                                                 data-nombre="@cliente.Nombre"
-                                                 data-codigo="@cliente.Identificacion"
-                                                 data-categoria="@cliente.Email"
-                                                 data-preciototal="@cliente.PrecioTotal"
-                                                 data-stock="@cliente.Cantidad"
-                                                 data-observacion="">
+                                            <div class="cuenta_cuenta-card"
+                                                 data-reservacionpersonaid="@cuenta.ReservacionPersonaId"
+                                                 data-nombre="@($"{cuenta.Nombre} {cuenta.Apellido}")"
+                                                 data-identificacion="@cuenta.Identificacion"
+                                                 data-preciototal="@cuenta.PrecioTotal"
+                                                 data-cantidad="@cuenta.Cantidad">
 
-                                                @if (cliente.Cantidad > 0)
+                                                @if (cuenta.Cantidad > 0)
                                                 {
                                                     <button class="btn btn-primary btn-sm cuenta_btn-agregar"
-                                                            onclick="cuenta_agregarProducto(@cliente.ReservacionPersonaId, this)"
-                                                            data-id="@cliente.ReservacionPersonaId">
+                                                            onclick="cuenta_agregarCuenta(this)">
                                                         <i class="fas fa-plus"></i> Agregar
                                                     </button>
                                                 }
                                                 else
                                                 {
-                                                    <span class="badge bg-secondary">Agotado</span>
+                                                    <span class="badge bg-secondary">Sin items</span>
                                                 }
                                             </div>
                                         </div>
@@ -116,21 +112,11 @@
                         else
                         {
                             <div class="text-center text-muted py-5">
-                                <i class="fas fa-box-open fa-3x mb-3 opacity-25"></i>
-                                <h5>No hay productos disponibles</h5>
-                                <p class="mb-0">Intenta con otro filtro o categoría</p>
+                                <i class="fas fa-users fa-3x mb-3 opacity-25"></i>
+                                <h5>No hay cuentas disponibles</h5>
+                                <p class="mb-0">No se encontraron cuentas para agrupar</p>
                             </div>
                         }
-                    </div>
-
-                    <!-- LOADING SPINNER (oculto por defecto) -->
-                    <div id="cuenta_loadingProductos" class="d-none">
-                        <div class="d-flex flex-column align-items-center justify-content-center h-100">
-                            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
-                                <span class="visually-hidden">Cargando...</span>
-                            </div>
-                            <h5 class="text-primary">Cargando productos...</h5>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -141,11 +127,11 @@
                     <div>
                         <small class="text-muted">
                             <i class="fas fa-info-circle"></i>
-                            <span id="cuenta_contadorProductos">Mostrando @totalProductos productos</span>
+                            <span id="cuenta_contadorProductos">Mostrando @totalProductos cuentas</span>
                         </small>
                     </div>
                     <div>
-                        <button class="btn btn-sm btn-outline-secondary" onclick="cuenta_recargarProductos()">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
                             <i class="fas fa-sync-alt"></i> Actualizar
                         </button>
                     </div>
@@ -153,62 +139,81 @@
             </div>
         </div>
 
-        <!-- MÓDULO DERECHO: PRODUCTOS SELECCIONADOS -->
+        <!-- MÓDULO DERECHO: CUENTAS SELECCIONADAS -->
         <div class="col-md-6 h-100 d-flex flex-column">
             <!-- HEADER DEL MÓDULO DERECHO -->
             <div class="p-3 border-bottom bg-light">
                 <div class="d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">
-                        <i class="fas fa-shopping-cart text-success"></i>
-                        Productos Seleccionados
+                        <i class="fas fa-object-group text-success"></i>
+                        Cuentas para Agrupar
                         <span id="cuenta_contadorSeleccionados" class="badge bg-success ms-2">0</span>
                     </h4>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-warning" id="cuenta_btnVolver" onclick="javascript:EjecutarAccion('../../Operacion/Pedido/RegistroPedido', 'get')">
+                        <button class="btn btn-sm btn-warning" onclick="window.history.back()">
                             <i class="fas fa-arrow-left"></i> Volver
-                        </button>   
-                        &nbsp;&nbsp;
-                        <button class="btn btn-sm btn-outline-danger" id="cuenta_btnVaciarCarrito" disabled>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" id="cuenta_btnVaciar" disabled
+                                onclick="cuenta_vaciarLista()">
                             <i class="fas fa-trash"></i> Vaciar
                         </button>
-                        <button class="btn btn-sm btn-success" id="cuenta_btnFinalizar" disabled>
-                            <i class="fas fa-check image-container"></i>
-                            Agrupar Cuentas
-                        </button>
+                    </div>
+                </div>
+
+                <!-- MÉTODO DE AGRUPAMIENTO -->
+                <div class="mt-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="form-group mb-0">
+                                <label for="cuenta_metodoAgrupamiento" class="form-label small fw-bold">
+                                    <i class="fas fa-sitemap"></i> Método de Agrupamiento
+                                </label>
+                                <select class="form-select form-select-sm" id="cuenta_metodoAgrupamiento">
+                                    <option value="unica">Una sola cuenta</option>
+                                    <option value="dividida">Cuenta dividida</option>
+                                    <option value="distributiva">Cuenta distributiva</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-sm btn-success" id="cuenta_btnFinalizar" disabled
+                                    onclick="cuenta_finalizarAgrupacion()">
+                                <i class="fas fa-check"></i> Agrupar Cuentas
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- RESUMEN RÁPIDO -->
                 <div class="mt-2" id="cuenta_resumenSeleccion">
                     <small class="text-muted">
-                        <i class="fas fa-info-circle"></i> Seleccione productos de la lista izquierda
+                        <i class="fas fa-info-circle"></i> Seleccione cuentas de la lista izquierda
                     </small>
                 </div>
             </div>
 
-            <!-- CONTENEDOR DE PRODUCTOS SELECCIONADOS CON SCROLL -->
+            <!-- CONTENEDOR DE CUENTAS SELECCIONADAS -->
             <div class="flex-grow-1 position-relative">
                 <div id="cuenta_contenedorSeleccionados"
-                     class="h-100 w-100 position-absolute overflow-auto p-3"
-                     style="scrollbar-width: thin;">
+                     class="h-100 w-100 position-absolute overflow-auto p-3">
 
-                    <!-- LISTA DE PRODUCTOS SELECCIONADOS -->
+                    <!-- LISTA DE CUENTAS SELECCIONADAS -->
                     <div id="cuenta_listaSeleccionados">
-                        <!-- ESTADO VACÍO POR DEFECTO -->
+                        <!-- ESTADO VACÍO (se muestra por defecto) -->
                         <div id="cuenta_estadoVacio" class="text-center text-muted py-5">
-                            <i class="fas fa-shopping-cart fa-3x mb-3 opacity-25"></i>
-                            <h5>Carrito vacío</h5>
-                            <p class="mb-0">Agregue productos desde la lista izquierda</p>
+                            <i class="fas fa-object-group fa-3x mb-3 opacity-25"></i>
+                            <h5>Lista vacía</h5>
+                            <p class="mb-0">Agregue cuentas desde la lista izquierda</p>
                         </div>
 
-                        <!-- LISTA DE PRODUCTOS (se llenará dinámicamente) -->
+                        <!-- LISTA DE CUENTAS (oculto por defecto) -->
                         <div id="cuenta_contenidoSeleccionados" class="d-none">
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle mb-0">
-                                    <thead class="table-light sticky-top" style="top: 0; z-index: 1;">
+                                    <thead class="table-light sticky-top">
                                         <tr>
-                                            <th width="70%">Producto</th>
-                                            <th width="30%" class="text-center">Cantidad</th>
+                                            <th width="70%">Cliente</th>
+                                            <th width="30%" class="text-center">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody id="cuenta_cuerpoSeleccionados">
@@ -231,8 +236,8 @@
                         </small>
                     </div>
                     <div>
-                        <small class="text-muted" id="cuenta_resumenPie">
-                            Total: <span id="cuenta_totalPie">$0.00</span>
+                        <small class="text-muted">
+                            Total: <span id="cuenta_totalPie" class="fw-bold">$0.00</span>
                         </small>
                     </div>
                 </div>
@@ -241,441 +246,45 @@
     </div>
 </div>
 
-<!-- Modal para escanear QR de cuenta -->
-<div class="modal fade" id="cuenta_productQRModal" tabindex="-1" role="dialog" aria-labelledby="cuenta_productQRModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 800px;">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="cuenta_productQRModalLabel">
-                    <i class="fas fa-qrcode mr-2"></i> Agrupar Cuentas - <span id="cuenta_currentProductNameHeader"></span>
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body p-0">
-                <!-- Navegación con Tabs -->
-                <ul class="nav nav-tabs nav-fill" id="cuenta_qrModalTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link active" id="cuenta_scan-tab" data-toggle="tab" href="#cuenta_scan-tab-content" role="tab" aria-controls="cuenta_scan" aria-selected="true">
-                            <i class="fas fa-camera mr-2"></i> Escanear QR
-                        </a>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link" id="cuenta_search-tab" data-toggle="tab" href="#cuenta_search-tab-content" role="tab" aria-controls="cuenta_search" aria-selected="false">
-                            <i class="fas fa-search mr-2"></i> Buscar No. de Orden
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Contenido de los Tabs -->
-                <div class="tab-content" id="cuenta_qrModalTabsContent">
-                    <!-- Tab 1: Escanear QR -->
-                    <div class="tab-pane fade show active" id="cuenta_scan-tab-content" role="tabpanel" aria-labelledby="cuenta_scan-tab">
-                        <div class="p-4">
-                            <div class="row">
-                                <!-- Columna derecha: Escáner QR -->
-                                <div class="col-md-12 pl-md-2">
-                                    <!-- Contenedor del escáner -->
-                                    <div id="cuenta_productQRScanner" style="position: relative; width: 100%;">
-                                        <div class="cuenta_scanner-header mb-3">
-                                            <h6 class="mb-1 text-primary">
-                                                <i class="fas fa-camera mr-2"></i> Escáner de Código QR
-                                            </h6>
-                                            <p class="small text-muted mb-3">Coloca el código QR dentro del marco para escanearlo</p>
-                                        </div>
-
-                                        <div class="cuenta_scanner-container" style="position: relative; margin: 0 auto;">
-                                            <!-- Video -->
-                                            <video id="cuenta_productQRVideo" style="width: 100%; border-radius: 8px; background: #f5f5f5; border: 2px dashed #3498db;"></video>
-
-                                            <!-- Marco transparente -->
-                                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
-                                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70%; height: 70%; border: 3px solid #3498db; border-radius: 8px; background: transparent;"></div>
-                                            </div>
-
-                                            <!-- Indicador de estado -->
-                                            <div id="cuenta_scannerStatus" class="text-center mt-2">
-                                                <small class="text-muted">
-                                                    <i class="fas fa-circle text-success mr-1"></i>
-                                                    <span id="cuenta_scannerStatusText">Listo para escanear</span>
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Botones de control -->
-                                    <div class="cuenta_scanner-controls mt-4">
-                                        <div class="row">
-                                            <div class="col-4">
-                                                <button type="button"
-                                                        class="btn btn-success btn-block"
-                                                        onclick="cuenta_iniciarProductQRScanner()"
-                                                        id="cuenta_startScannerBtn">
-                                                    <i class="fas fa-play mr-2"></i> Iniciar Escáner
-                                                </button>
-                                            </div>
-                                            <div class="col-4">
-                                                <button type="button"
-                                                        class="btn btn-outline-secondary btn-block"
-                                                        onclick="cuenta_detenerProductScanner()"
-                                                        id="cuenta_stopScannerBtn">
-                                                    <i class="fas fa-stop mr-2"></i> Detener Escáner
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Resultado del escaneo -->
-                                    <div id="cuenta_productScanResult" class="mt-4" style="display: none;">
-                                        <div class="cuenta_result-card p-3" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745;">
-                                            <h6 class="mb-2 text-success">
-                                                <i class="fas fa-check-circle mr-2"></i> Código QR detectado
-                                            </h6>
-
-                                            <div class="cuenta_qr-result-details">
-                                                <div class="d-flex align-items-center mb-2 justify-content-between">
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="mr-3">
-                                                            <i class="fas fa-qrcode fa-2x text-primary"></i>
-                                                        </div>
-                                                        <div>
-                                                            <p class="mb-0 font-weight-bold" id="cuenta_productQRResultText"></p>
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        <button type="button" class="btn btn-success" data-dismiss="modal" onclick="javascript:cuenta_guardarPedidoDetalle();">
-                                                            <i class="fas fa-times mr-2"></i> Agrupar Cuentas
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Mensajes y advertencias -->
-                                    <div id="cuenta_productScannerMessage" class="alert alert-info mt-3" style="display: none;">
-                                        <i class="fas fa-info-circle mr-2"></i>
-                                        <span id="cuenta_productScannerMessageText"></span>
-                                    </div>
-
-                                    <div id="cuenta_productNoCameraWarning" class="alert alert-warning mt-3" style="display: none;">
-                                        <h6 class="alert-heading">
-                                            <i class="fas fa-exclamation-triangle mr-2"></i> Cámara no disponible
-                                        </h6>
-                                        <p class="mb-2 small">No se puede acceder a la cámara. Por favor verifica:</p>
-                                        <ul class="small mb-0 pl-3">
-                                            <li>Permisos del navegador</li>
-                                            <li>Que la cámara no esté en uso por otra aplicación</li>
-                                            <li>Que estés en una conexión HTTPS (requerido)</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Botones de acción -->
-                            <div class="row mt-4">
-                                <div class="col-12 text-right">
-                                    <button type="button" class="btn btn-warning mr-2" data-dismiss="modal">
-                                        <i class="fas fa-times mr-2"></i> Cancelar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: Buscar Pedido -->
-                    <div class="tab-pane fade" id="cuenta_search-tab-content" role="tabpanel" aria-labelledby="cuenta_search-tab">
-                        <div class="p-4">
-                            <div class="row">
-                                <!-- Formulario de búsqueda -->
-                                <div class="col-md-5 pr-md-3 border-right">
-                                    <div class="cuenta_search-form-card p-3" style="background: #f8f9fa; border-radius: 8px;">
-                                        <form id="cuenta_searchOrderForm">
-                                            <!-- Búsqueda por Cédula -->
-                                            <div class="form-group mb-3">
-                                                <label for="cuenta_cedulaSearch" class="font-weight-bold">
-                                                    <i class="fas fa-id-card mr-1"></i> Identificación del Cliente
-                                                </label>
-                                                <div class="input-group">
-                                                    <input type="text"
-                                                           class="form-control requerido LimpiarControl"
-                                                           id="cuenta_Identificacion"                                                           
-                                                           maxlength="13"
-                                                           pattern="[0-9]{10}"
-                                                           onblur="javascript:cuenta_ConsultarReservacioIdentificacion('../../Operacion/Reservacion/ConsultarReservaPersonaIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
-                                                    <div class="input-group-append">
-                                                        <button class="btn btn-outline-primary" type="button" onclick="return false;">
-                                                            <i class="fas fa-search"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Separador -->
-                                            <div class="text-center my-3">
-                                                <span class="text-muted">O</span>
-                                            </div>
-
-                                            <!-- Búsqueda por ID de Pedido -->
-                                            <div class="form-group mb-4">
-                                                <label for="cuenta_orderIdSearch" class="font-weight-bold">
-                                                    <i class="fas fa-receipt mr-1"></i> No. de Orden
-                                                </label>
-                                                <div class="input-group">
-                                                    <input type="text"
-                                                           class="form-control requerido LimpiarControl"
-                                                           id="cuenta_ReservacionPersonaId"                                                           
-                                                           pattern="PED-[0-9]{6}" onblur="javascript:cuenta_ConsultarReservacioIdentificacion('../../Operacion/Reservacion/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
-                                                    <div class="input-group-append">
-                                                        <button class="btn btn-outline-primary" type="button" onclick="return false;">
-                                                            <i class="fas fa-search"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Botones de acción -->
-                                            <div class="form-group mt-4">
-                                                <button type="button"
-                                                        class="btn btn-warning btn-block mt-2"
-                                                        onclick="cuenta_LimpiarFormulario('cuenta_searchOrderForm'); cuenta_LimpiarFormulario('cuenta_resultOrderForm');">
-                                                    <i class="fas fa-times mr-2"></i> Limpiar
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-
-                                <!-- Resultados de búsqueda -->
-                                <div class="col-md-7 pl-md-3">
-                                    <form id="cuenta_resultOrderForm">
-                                        <div id="cuenta_searchResults" class="cuenta_search-results-container">
-                                            <div id="cuenta_searchResultsContent">
-                                                <!-- Información del cliente -->
-                                                <div id="cuenta_customerInfo" class="cuenta_customer-info-card mt-3 p-3" style="background: #f8f9fa; border-radius: 8px;">
-                                                    <h6 class="mb-2 text-primary">
-                                                        <i class="fas fa-user mr-2"></i> Información del Cliente
-                                                    </h6>
-                                                    <div class="row">
-                                                        <div class="col-6">
-                                                            <div class="d-flex justify-content-between mb-1">
-                                                                <strong>No. Orden:</strong>
-                                                                <input type="text" id="cuenta_ReservacionPersonaIdOrden" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
-                                                            </div>
-                                                            <div class="d-flex justify-content-between mb-1">
-                                                                <strong>Nombre:</strong>
-                                                                <input type="text" id="cuenta_Nombres" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6">
-                                                            <div class="d-flex justify-content-between mb-1">
-                                                                <strong>Identificación:</strong>
-                                                                <input type="text" id="cuenta_IdentificacionCliente" class="text-Left border-0 requerido LimpiarControl" style="pointer-events: none;" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Sin resultados -->
-                                            <div id="cuenta_noResults" class="text-center py-4" style="display: none;">
-                                                <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
-                                                <h6 class="text-muted mb-2">No se encontraron pedidos</h6>
-                                                <p class="text-muted small">No hay pedidos registrados para los criterios de búsqueda ingresados</p>
-                                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="cuenta_mostrarFormularioNuevoPedido()">
-                                                    <i class="fas fa-plus mr-1"></i> Crear Nueva Cuenta
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                    
-                                    <!-- Acciones -->
-                                    <div id="cuenta_searchActions" class="cuenta_search-actions mt-4">
-                                        <div class="d-flex justify-content-end">
-                                            <button type="button" class="btn btn-primary" onclick="javascript:cuenta_guardarPedidoDetalle('cuenta_resultOrderForm');" id="cuenta_createOrderBtn">
-                                                <i class="fas fa-save mr-2"></i> Agrupar Cuentas
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div id="cuenta_modalComentario" class="modal fade" id="cuenta_default-example-modal-center" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">
-                    Ephimero Control V1.0 - Comentario Cuenta
-                </h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true"><i class="fal fa-times"></i></span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group d-flex flex-column align-items-left"> 
-                    <label for="cuenta_Observacion" class="required">Observación</label> 
-                    <textarea id="cuenta_Observacion" name="cuenta_Observacion" rows="4" cols="10"></textarea> 
-                    <input type="hidden" id="cuenta_ProductoId" name="cuenta_ProductoId" /> 
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-                <button type="button" class="btn btn-primary" onclick="cuenta_GuardarComentario();">Guardar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Estilos adicionales para los tabs -->
-<style>
-    /* Estilos específicos para cuentas */
-    #cuenta_qrModalTabs .nav-link {
-        padding: 12px 20px;
-        color: #6c757d;
-        font-weight: 500;
-        border: none;
-        border-bottom: 3px solid transparent;
-        transition: all 0.3s ease;
-    }
-
-        #cuenta_qrModalTabs .nav-link:hover {
-            color: #3498db;
-            background-color: #f8f9fa;
-        }
-
-        #cuenta_qrModalTabs .nav-link.active {
-            color: #3498db;
-            background-color: white;
-            border-bottom: 3px solid #3498db;
-            font-weight: 600;
-        }
-
-    /* Estilo para el video del escáner de cuentas */
-    #cuenta_productQRVideo {
-        width: 100%;
-        height: 250px;
-        object-fit: cover;
-        background: linear-gradient(45deg, #f5f5f5, #e9ecef) !important;
-        border: 2px dashed #3498db !important;
-        border-radius: 8px !important;
-    }
-
-    /* Estilos para las tarjetas de cuenta */
-    .cuenta_order-card {
-        background: white;
-        border-radius: 8px;
-        padding: 12px 15px;
-        margin-bottom: 10px;
-        border: 1px solid #e9ecef;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-        .cuenta_order-card:hover {
-            border-color: #9b59b6;
-            background: #f8fafc;
-            transform: translateX(3px);
-        }
-
-        .cuenta_order-card.selected {
-            border-color: #9b59b6;
-            background: #f5eef8;
-            border-left: 4px solid #9b59b6;
-        }
-
-    .cuenta_order-id {
-        font-weight: 600;
-        color: #2c3e50;
-        font-size: 1rem;
-    }
-
-    .cuenta_order-status {
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-weight: 500;
-    }
-
-    .cuenta_status-pendiente {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .cuenta_status-proceso {
-        background: #d4edf9;
-        color: #004085;
-    }
-
-    .cuenta_status-completado {
-        background: #d4edda;
-        color: #155724;
-    }
-
-    .cuenta_status-agrupado {
-        background: #e8daef;
-        color: #4a235a;
-    }
-</style>
-
 @section Styles {
     <style>
-        /* ESTILOS PARA SCROLL PERSONALIZADO PARA CUENTAS */
-        .cuenta_overflow-auto {
-            scrollbar-width: thin;
-            scrollbar-color: #9b59b6 #f8f9fa;
-        }
-
-            .cuenta_overflow-auto::-webkit-scrollbar {
-                width: 10px;
-                height: 10px;
-            }
-
-            .cuenta_overflow-auto::-webkit-scrollbar-track {
-                background: #f8f9fa;
-                border-radius: 5px;
-            }
-
-            .cuenta_overflow-auto::-webkit-scrollbar-thumb {
-                background: #9b59b6;
-                border-radius: 5px;
-            }
-
-                .cuenta_overflow-auto::-webkit-scrollbar-thumb:hover {
-                    background: #8e44ad;
-                }
-
-        /* ESTILOS ESPECÍFICOS PARA CUENTA PRODUCTOS */
-        .cuenta_producto-item {
+        /* ESTILOS ESPECÍFICOS PARA CUENTAS */
+        .cuenta_cuenta-item {
             transition: all 0.2s ease;
             border-left: 4px solid transparent;
         }
 
-            .cuenta_producto-item:hover {
+            .cuenta_cuenta-item:hover {
                 background-color: #f5f0f8;
                 border-left-color: #9b59b6;
-                transform: translateX(5px);
+                transform: translateX(3px);
             }
 
-            .cuenta_producto-item.selected {
-                background-color: #f0e6f5;
-                border-left-color: #8e44ad;
+        .cuenta_btn-agregar {
+            background-color: #9b59b6;
+            border-color: #9b59b6;
+            transition: all 0.3s ease;
+        }
+
+            .cuenta_btn-agregar:hover {
+                background-color: #8e44ad;
+                border-color: #8e44ad;
+                transform: scale(1.05);
             }
 
-        /* ANIMACIONES ESPECÍFICAS PARA CUENTAS */
+        .cuenta_btn-agregado {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+            cursor: not-allowed;
+        }
+
+        /* ANIMACIONES */
         @@keyframes cuenta_fadeIn {
             from {
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -685,58 +294,438 @@
         .cuenta_fade-in {
             animation: cuenta_fadeIn 0.3s ease;
         }
-
-        /* BOTONES ESPECÍFICOS PARA CUENTAS */
-        .cuenta_btn-agregar {
-            transition: all 0.3s ease;
-            background-color: #9b59b6;
-            border-color: #9b59b6;
-        }
-
-            .cuenta_btn-agregar:hover {
-                transform: scale(1.05);
-                background-color: #8e44ad;
-                border-color: #8e44ad;
-            }
-
-        /* COLORES DE CUENTAS */
-        .cuenta_bg-primary {
-            background-color: #9b59b6 !important;
-        }
-
-        .cuenta_text-primary {
-            color: #9b59b6 !important;
-        }
-
-        .cuenta_border-primary {
-            border-color: #9b59b6 !important;
-        }
     </style>
 }
 
 <script>
-    // Inicializar funciones específicas para cuentas
-    cuenta_actualizarHora();
-    setInterval(cuenta_actualizarHora, 1000);
+    // ==================== VARIABLES GLOBALES PARA CUENTAS ====================
+    var cuenta_cuentasSeleccionadas = [];
+    var cuenta_metodoAgrupamiento = "unica";
 
-    // Vincular eventos específicos para cuentas
-    cuenta_vincularEventos();
-
-    // Cargar productos desde localStorage para cuentas
-    cuenta_cargarDesdeLocalStorage();
-
-    // Inicializar estilos CSS para animación de cuentas
+    // ==================== FUNCIONES DE INICIALIZACIÓN ====================
     $(document).ready(function() {
-        $('<style>')
-            .prop('type', 'text/css')
-            .html(`
-                @@keyframes cuenta_slideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-            `)
-            .appendTo('head');
+        console.log("Inicializando vista de agrupación de cuentas...");
+        cuenta_inicializar();
+        cuenta_actualizarHora();
+        setInterval(cuenta_actualizarHora, 1000);
+        cuenta_cargarDesdeLocalStorage();
     });
 
-</script>
+    // Función para inicializar eventos
+    function cuenta_inicializar() {
+        console.log("Inicializando eventos...");
 
+        // Evento para búsqueda en tiempo real
+        $('#cuenta_filtroNombre').on('input', function() {
+            console.log("Filtrando cuentas...");
+            cuenta_filtrarCuentas();
+        });
+
+        // Evento para limpiar búsqueda
+        $('#cuenta_btnLimpiarBusqueda').click(function() {
+            $('#cuenta_filtroNombre').val('');
+            cuenta_filtrarCuentas();
+        });
+
+        // Evento para botón buscar
+        $('#cuenta_btnBuscar').click(function() {
+            cuenta_filtrarCuentas();
+        });
+
+        // Evento para cambio en método de agrupamiento
+        $('#cuenta_metodoAgrupamiento').change(function() {
+            cuenta_metodoAgrupamiento = $(this).val();
+            console.log('Método de agrupamiento cambiado a:', cuenta_metodoAgrupamiento);
+            cuenta_guardarEnLocalStorage();
+        });
+
+        console.log("Eventos inicializados correctamente");
+    }
+
+    // Función para filtrar cuentas - CORREGIDA
+    function cuenta_filtrarCuentas() {
+        var filtro = $('#cuenta_filtroNombre').val().toLowerCase().trim();
+        var cuentasVisibles = 0;
+
+        $('.cuenta_cuenta-item').each(function() {
+            var nombre = $(this).data('nombre') || '';
+            var identificacion = $(this).data('identificacion') || '';
+            var textoNombre = $(this).find('.cuenta_cuenta-nombre').text().toLowerCase();
+
+            // Asegurarse de que sean strings
+            nombre = String(nombre);
+            identificacion = String(identificacion);
+
+            var coincide = textoNombre.includes(filtro) ||
+                          nombre.includes(filtro) ||
+                          identificacion.includes(filtro);
+
+            if (coincide || filtro === '') {
+                $(this).show();
+                cuentasVisibles++;
+            } else {
+                $(this).hide();
+            }
+        });
+
+        // Actualizar contador
+        $('#cuenta_contadorProductos').text('Mostrando ' + cuentasVisibles + ' cuentas');
+
+        // Actualizar estado del filtro
+        var estadoFiltro = $('#cuenta_estadoFiltro');
+        if (filtro) {
+            estadoFiltro.html('<i class="fas fa-filter"></i> Filtrado por: "' + filtro + '"');
+        } else {
+            estadoFiltro.html('');
+        }
+    }
+
+    // Función para agregar cuenta - SIMPLIFICADA Y CORREGIDA
+    function cuenta_agregarCuenta(boton) {
+        console.log("Agregando cuenta...");
+
+        var cuentaCard = $(boton).closest('.cuenta_cuenta-card');
+        var reservacionPersonaId = cuentaCard.data('reservacionpersonaid');
+        var nombre = cuentaCard.data('nombre');
+        var identificacion = cuentaCard.data('identificacion');
+        var precioTotal = parseFloat(cuentaCard.data('preciototal'));
+        var cantidad = parseInt(cuentaCard.data('cantidad'));
+
+        console.log("Datos de la cuenta:", {
+            reservacionPersonaId: reservacionPersonaId,
+            nombre: nombre,
+            identificacion: identificacion,
+            precioTotal: precioTotal,
+            cantidad: cantidad
+        });
+
+        // Verificar si la cuenta ya está en la lista
+        var cuentaExistente = cuenta_cuentasSeleccionadas.find(function(cuenta) {
+            return cuenta.reservacionPersonaId == reservacionPersonaId;
+        });
+
+        if (cuentaExistente) {
+            alert('Esta cuenta ya fue agregada: ' + nombre);
+            return;
+        }
+
+        // Agregar nueva cuenta al array
+        var nuevaCuenta = {
+            reservacionPersonaId: reservacionPersonaId,
+            nombre: nombre,
+            identificacion: identificacion,
+            precioTotal: precioTotal,
+            cantidad: cantidad
+        };
+
+        cuenta_cuentasSeleccionadas.push(nuevaCuenta);
+        console.log("Cuenta agregada al array. Total:", cuenta_cuentasSeleccionadas.length);
+
+        // Actualizar la interfaz
+        cuenta_actualizarPanelDerecho();
+
+        // Actualizar el botón
+        $(boton).html('<i class="fas fa-check"></i> Agregada');
+        $(boton).removeClass('btn-primary cuenta_btn-agregar');
+        $(boton).addClass('btn-success cuenta_btn-agregado');
+        $(boton).prop('disabled', true);
+
+        // Marcar el item como seleccionado
+        $(cuentaCard).closest('.cuenta_cuenta-item').addClass('bg-light');
+
+        // Guardar en localStorage
+        cuenta_guardarEnLocalStorage();
+
+        console.log("Cuenta agregada exitosamente");
+    }
+
+    // Función para actualizar el panel derecho - REESCRITA
+    function cuenta_actualizarPanelDerecho() {
+        console.log("Actualizando panel derecho...");
+        console.log("Cuentas en array:", cuenta_cuentasSeleccionadas);
+
+        var cuerpo = $('#cuenta_cuerpoSeleccionados');
+        cuerpo.empty(); // Limpiar contenido anterior
+
+        var totalGeneral = 0;
+        var totalItems = 0;
+
+        if (cuenta_cuentasSeleccionadas.length === 0) {
+            // Mostrar estado vacío
+            $('#cuenta_estadoVacio').show();
+            $('#cuenta_contenidoSeleccionados').hide();
+            console.log("No hay cuentas, mostrando estado vacío");
+        } else {
+            // Ocultar estado vacío y mostrar contenido
+            $('#cuenta_estadoVacio').hide();
+            $('#cuenta_contenidoSeleccionados').removeClass('d-none').show();
+
+            console.log("Agregando", cuenta_cuentasSeleccionadas.length, "cuentas a la tabla");
+
+            // Agregar cada cuenta a la tabla
+            cuenta_cuentasSeleccionadas.forEach(function(cuenta, index) {
+                totalGeneral += cuenta.precioTotal;
+                totalItems += cuenta.cantidad;
+
+                var fila = `
+                    <tr class="cuenta_fade-in" data-id="${cuenta.reservacionPersonaId}">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <i class="fas fa-user-circle fa-2x text-muted"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">${cuenta.nombre}</h6>
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-id-card"></i> ${cuenta.identificacion}
+                                    </small>
+                                    <div class="mt-1">
+                                        <small class="text-success">
+                                            <i class="fas fa-file-invoice-dollar"></i> ${cuenta.cantidad} items -
+                                            Total: $${cuenta.precioTotal.toFixed(2)}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center align-middle">
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="cuenta_eliminarCuenta(${cuenta.reservacionPersonaId})"
+                                    title="Quitar de la lista">
+                                <i class="fas fa-times"></i> Quitar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+                cuerpo.append(fila);
+                console.log("Fila agregada para cuenta:", cuenta.nombre);
+            });
+        }
+
+        // Actualizar contadores y totales
+        $('#cuenta_contadorSeleccionados').text(cuenta_cuentasSeleccionadas.length);
+        $('#cuenta_totalPie').text('$' + totalGeneral.toFixed(2));
+
+        // Actualizar estado de botones
+        $('#cuenta_btnVaciar').prop('disabled', cuenta_cuentasSeleccionadas.length === 0);
+        $('#cuenta_btnFinalizar').prop('disabled', cuenta_cuentasSeleccionadas.length === 0);
+
+        // Actualizar resumen
+        if (cuenta_cuentasSeleccionadas.length > 0) {
+            $('#cuenta_resumenSeleccion').html(`
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    ${cuenta_cuentasSeleccionadas.length} cuentas seleccionadas -
+                    ${totalItems} items -
+                    Total: $${totalGeneral.toFixed(2)}
+                </small>
+            `);
+        } else {
+            $('#cuenta_resumenSeleccion').html(`
+                <small class="text-muted">
+                    <i class="fas fa-info-circle"></i> Seleccione cuentas de la lista izquierda
+                </small>
+            `);
+        }
+
+        console.log("Panel derecho actualizado exitosamente");
+    }
+
+    // Función para eliminar cuenta
+    function cuenta_eliminarCuenta(reservacionPersonaId) {
+        console.log("Eliminando cuenta ID:", reservacionPersonaId);
+
+        // Encontrar la cuenta a eliminar
+        var cuentaIndex = cuenta_cuentasSeleccionadas.findIndex(function(cuenta) {
+            return cuenta.reservacionPersonaId == reservacionPersonaId;
+        });
+
+        if (cuentaIndex !== -1) {
+            // Habilitar el botón de agregar en la lista izquierda
+            var selectorBoton = '.cuenta_cuenta-card[data-reservacionpersonaid="' + reservacionPersonaId + '"] .cuenta_btn-agregado';
+            $(selectorBoton)
+                .html('<i class="fas fa-plus"></i> Agregar')
+                .removeClass('btn-success cuenta_btn-agregado')
+                .addClass('btn-primary cuenta_btn-agregar')
+                .prop('disabled', false);
+
+            // Quitar el estilo de seleccionado
+            $('.cuenta_cuenta-item[data-reservacionpersonaid="' + reservacionPersonaId + '"]')
+                .removeClass('bg-light');
+
+            // Eliminar de la lista
+            cuenta_cuentasSeleccionadas.splice(cuentaIndex, 1);
+
+            // Actualizar la interfaz
+            cuenta_actualizarPanelDerecho();
+
+            // Guardar en localStorage
+            cuenta_guardarEnLocalStorage();
+
+            console.log("Cuenta eliminada exitosamente");
+        }
+    }
+
+    // Función para vaciar lista
+    function cuenta_vaciarLista() {
+        if (cuenta_cuentasSeleccionadas.length > 0) {
+            if (confirm('¿Está seguro de vaciar todas las cuentas seleccionadas?')) {
+                // Habilitar todos los botones de agregar
+                $('.cuenta_btn-agregado')
+                    .html('<i class="fas fa-plus"></i> Agregar')
+                    .removeClass('btn-success cuenta_btn-agregado')
+                    .addClass('btn-primary cuenta_btn-agregar')
+                    .prop('disabled', false);
+
+                // Quitar estilos de seleccionado
+                $('.cuenta_cuenta-item').removeClass('bg-light');
+
+                // Vaciar la lista
+                cuenta_cuentasSeleccionadas = [];
+
+                // Actualizar la interfaz
+                cuenta_actualizarPanelDerecho();
+
+                // Guardar en localStorage
+                cuenta_guardarEnLocalStorage();
+
+                console.log("Lista vaciada exitosamente");
+            }
+        }
+    }
+
+    // Función para finalizar agrupación
+    function cuenta_finalizarAgrupacion() {
+        if (cuenta_cuentasSeleccionadas.length === 0) {
+            alert('No hay cuentas seleccionadas para agrupar');
+            return;
+        }
+
+        // Obtener método seleccionado
+        var metodo = $('#cuenta_metodoAgrupamiento').val();
+        var metodoTexto = '';
+
+        switch(metodo) {
+            case 'unica':
+                metodoTexto = 'Una sola cuenta';
+                break;
+            case 'dividida':
+                metodoTexto = 'Cuenta dividida';
+                break;
+            case 'distributiva':
+                metodoTexto = 'Cuenta distributiva';
+                break;
+        }
+
+        // Mostrar resumen
+        var resumen = 'RESUMEN DE AGRUPACIÓN\n';
+        resumen += '=======================\n\n';
+        resumen += 'Método de agrupamiento: ' + metodoTexto + '\n\n';
+        resumen += 'Cuentas seleccionadas:\n';
+
+        var total = 0;
+        var totalItems = 0;
+
+        cuenta_cuentasSeleccionadas.forEach(function(cuenta, index) {
+            total += cuenta.precioTotal;
+            totalItems += cuenta.cantidad;
+            resumen += `${index + 1}. ${cuenta.nombre} (${cuenta.identificacion})\n`;
+            resumen += `   Items: ${cuenta.cantidad} - Total: $${cuenta.precioTotal.toFixed(2)}\n\n`;
+        });
+
+        resumen += `\nTOTAL GENERAL:\n`;
+        resumen += `Cuentas: ${cuenta_cuentasSeleccionadas.length}\n`;
+        resumen += `Items totales: ${totalItems}\n`;
+        resumen += `Monto total: $${total.toFixed(2)}\n\n`;
+
+        resumen += `¿Desea proceder con la agrupación usando el método "${metodoTexto}"?`;
+        mostrarModal("info", resumen);
+        if (confirm(resumen)) {
+            // Preparar datos para enviar al servidor
+            var datosAgrupacion = {
+                metodo: metodo,
+                metodoTexto: metodoTexto,
+                cuentas: cuenta_cuentasSeleccionadas,
+                totalCuentas: cuenta_cuentasSeleccionadas.length,
+                totalItems: totalItems,
+                totalMonto: total,
+                fecha: new Date().toISOString()
+            };
+
+            console.log('Datos para agrupar:', datosAgrupacion);
+
+            // Aquí iría la llamada AJAX para enviar al servidor
+            alert(`Agrupación exitosa!\n\nSe agruparon ${cuenta_cuentasSeleccionadas.length} cuentas usando el método "${metodoTexto}"\nMonto total: $${total.toFixed(2)}`);
+
+            // Limpiar después de procesar
+            cuenta_vaciarLista();
+        }
+    }
+
+    // Función para actualizar hora
+    function cuenta_actualizarHora() {
+        var ahora = new Date();
+        var hora = ahora.getHours().toString().padStart(2, '0');
+        var minutos = ahora.getMinutes().toString().padStart(2, '0');
+        var segundos = ahora.getSeconds().toString().padStart(2, '0');
+        $('#cuenta_horaActual').text(hora + ':' + minutos + ':' + segundos);
+    }
+
+    // ==================== FUNCIONES DE PERSISTENCIA ====================
+
+    // Función para guardar en localStorage
+    function cuenta_guardarEnLocalStorage() {
+        try {
+            localStorage.setItem('cuenta_cuentasSeleccionadas', JSON.stringify(cuenta_cuentasSeleccionadas));
+            localStorage.setItem('cuenta_metodoAgrupamiento', cuenta_metodoAgrupamiento);
+        } catch (e) {
+            console.error('Error guardando en localStorage:', e);
+        }
+    }
+
+    // Función para cargar desde localStorage
+    function cuenta_cargarDesdeLocalStorage() {
+        try {
+            // Cargar cuentas seleccionadas
+            var guardados = localStorage.getItem('cuenta_cuentasSeleccionadas');
+            if (guardados) {
+                cuenta_cuentasSeleccionadas = JSON.parse(guardados);
+                console.log("Cuentas cargadas desde localStorage:", cuenta_cuentasSeleccionadas);
+
+                // Actualizar panel derecho
+                cuenta_actualizarPanelDerecho();
+
+                // Actualizar estado de los botones en la lista izquierda
+                cuenta_cuentasSeleccionadas.forEach(function(cuenta) {
+                    var selector = '.cuenta_cuenta-card[data-reservacionpersonaid="' + cuenta.reservacionPersonaId + '"] .cuenta_btn-agregar';
+                    $(selector)
+                        .html('<i class="fas fa-check"></i> Agregada')
+                        .removeClass('btn-primary cuenta_btn-agregar')
+                        .addClass('btn-success cuenta_btn-agregado')
+                        .prop('disabled', true);
+
+                    $('.cuenta_cuenta-item[data-reservacionpersonaid="' + cuenta.reservacionPersonaId + '"]')
+                        .addClass('bg-light');
+                });
+            }
+
+            // Cargar método de agrupamiento
+            var metodoGuardado = localStorage.getItem('cuenta_metodoAgrupamiento');
+            if (metodoGuardado) {
+                cuenta_metodoAgrupamiento = metodoGuardado;
+                $('#cuenta_metodoAgrupamiento').val(cuenta_metodoAgrupamiento);
+            }
+        } catch (e) {
+            console.error('Error cargando desde localStorage:', e);
+            // Limpiar localStorage si hay error
+            localStorage.removeItem('cuenta_cuentasSeleccionadas');
+            localStorage.removeItem('cuenta_metodoAgrupamiento');
+        }
+    }
+
+    // Guardar automáticamente cuando se cierra la página
+    $(window).on('beforeunload', function() {
+        cuenta_guardarEnLocalStorage();
+    });
+</script>

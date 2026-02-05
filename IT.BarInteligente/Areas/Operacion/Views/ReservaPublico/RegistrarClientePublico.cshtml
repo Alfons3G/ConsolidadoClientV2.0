@@ -372,7 +372,7 @@
         <div class="reservation-container">
             <!-- Encabezado -->
             <div class="reservation-header">
-                <h1><i class="fas fa-calendar-alt me-2"></i>Ephimero Control - Solicitar Ingreso</h1>
+                <h1><i class="fas fa-calendar-alt me-2"></i>Solicitud Acceso - Ephimero Control</h1>
                 <p>Complete el formulario para reservar su cita. Todos los campos son obligatorios a menos que se indique lo contrario.</p>
             </div>
 
@@ -430,7 +430,7 @@
                         <div class="col-md-6">
                             <label class="form-label required-field" for="Identificacion">Número de Identificación</label>
                             <div class="input-wrapper">
-                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido LimpiarControl" onblur="javascript:ConsultarDatosPorCedula('../../Administracion/Persona/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
+                                <input type="text" id="Identificacion" name="Identificacion" class="form-control requerido LimpiarControl" onblur="javascript:ConsultarDatosPorCedula('../../Operacion/ReservaPublico/ConsultarIdentificacion?Identificacion=' + this.value, 'GET', 'frGenerico');">
                                 <input type="hidden" id="RepresentanteId" name="RepresentanteId" class="form-control"  >
                             </div>
                             <div class="info-note">Presione Tab después de ingresar para autocompletar sus datos</div>
